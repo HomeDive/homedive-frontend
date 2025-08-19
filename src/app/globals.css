@@ -434,6 +434,12 @@ img {
   color: var(--neutral-800);
   opacity: 0;
   white-space: nowrap;
+  text-align: center;
+  width: 83px; /* Fixed width for "HomeDive." */
+  font-display: swap;
+  will-change: transform, opacity;
+  font-kerning: none;
+  letter-spacing: -0.01em;
   animation: bottomTextFadeIn 600ms ease 2600ms forwards;
 }
 
@@ -469,7 +475,7 @@ img {
   animation: cardRise 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
     cardMoveUp 1000ms cubic-bezier(0.23, 1, 0.32, 1) 700ms forwards,
     cardExitCenter 1000ms cubic-bezier(0.23, 1, 0.32, 1) 2000ms forwards,
-    cardSqueeze 400ms cubic-bezier(0.23, 1, 0.32, 1) 2600ms forwards;
+    cardSqueeze 600ms cubic-bezier(0.23, 1, 0.32, 1) 2600ms forwards;
 }
 
 .loader-card-3 {
