@@ -1,3 +1,60 @@
+/* Font Face Declarations */
+@font-face {
+  font-family: "SF Pro Display";
+  src: url("/fonts/sf-pro-display-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro";
+  src: url("/fonts/sf-pro-text-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro";
+  src: url("/fonts/sf-pro-text-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* CSS Variables from Figma Design System */
+:root {
+  /* Neutral Colors */
+  --neutral-0: rgba(255, 255, 255, 1);
+  --neutral-50: rgba(246, 246, 246, 1);
+  --neutral-100: rgba(231, 231, 231, 1);
+  --neutral-200: rgba(218, 218, 218, 1);
+  --neutral-300: rgba(176, 176, 176, 1);
+  --neutral-400: rgba(136, 136, 136, 1);
+  --neutral-500: rgba(109, 109, 109, 1);
+  --neutral-600: rgba(93, 93, 93, 1);
+  --neutral-700: rgba(79, 79, 79, 1);
+  --neutral-800: rgba(69, 69, 69, 1);
+  --neutral-900: rgba(61, 61, 61, 1);
+  --neutral-950: rgba(10, 10, 10, 1);
+
+  /* Brand Colors */
+  --brand-0: rgba(255, 255, 255, 1);
+  --brand-50: rgba(241, 252, 248, 1);
+  --brand-100: rgba(209, 246, 235, 1);
+  --brand-200: rgba(162, 237, 217, 1);
+  --brand-300: rgba(108, 220, 194, 1);
+  --brand-400: rgba(64, 196, 170, 1);
+  --brand-500: rgba(36, 168, 144, 1);
+  --brand-600: rgba(27, 134, 117, 1);
+  --brand-700: rgba(25, 108, 95, 1);
+  --brand-800: rgba(25, 86, 78, 1);
+  --brand-900: rgba(25, 72, 66, 1);
+  --brand-950: rgba(8, 43, 40, 1);
+}
+
+/* Reset */
 * {
   margin: 0;
   padding: 0;
@@ -5,6 +62,751 @@
 }
 
 body {
-  background-color: #f8f8f8;
-  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--neutral-0);
+  color: var(--neutral-900);
+  font-family: "SF Pro", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Universal crisp image rendering */
+img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Display Styles - SF Pro Display */
+.display-x-large {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 56px;
+  line-height: 64px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.display-large {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.display-medium {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.display-small {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+
+.display-x-small {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+
+/* Heading Styles - SF Pro Display */
+.heading-large {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+
+.heading-medium {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+
+.heading-small {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+
+/* Label Styles - SF Pro */
+.label-large {
+  font-family: "SF Pro", sans-serif;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.label-medium {
+  font-family: "SF Pro", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.label-small {
+  font-family: "SF Pro", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.label-x-small {
+  font-family: "SF Pro", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Body Styles - SF Pro */
+.body-large {
+  font-family: "SF Pro", sans-serif;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.body-medium {
+  font-family: "SF Pro", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.body-small {
+  font-family: "SF Pro", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.body-x-small {
+  font-family: "SF Pro", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Utility Classes */
+.text-brand {
+  color: var(--brand-500);
+}
+.text-neutral {
+  color: var(--neutral-900);
+}
+.text-muted {
+  color: var(--neutral-600);
+}
+.bg-brand {
+  background-color: var(--brand-500);
+}
+.bg-neutral {
+  background-color: var(--neutral-50);
+}
+
+/* Layout Components */
+.page-wrapper {
+  width: 100%;
+  overflow: hidden;
+}
+
+.nav {
+  width: 100%;
+  background-color: var(--neutral-50);
+  border-bottom: 1px solid var(--neutral-100);
+}
+
+.nav-container {
+  width: 100%;
+  max-width: 1440px;
+  height: 120px;
+  padding-left: 32px;
+  padding-right: 32px;
+  position: relative;
+  margin: 0 auto;
+}
+
+.nav-pill-wrapper {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 40px;
+  padding: 2px;
+  display: flex;
+  gap: 10px;
+  border-radius: 999px;
+  background-color: var(--neutral-0);
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+  z-index: 1;
+}
+
+.background-pill {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  background-color: var(--neutral-50);
+  border-radius: 999px;
+  transition: opacity 300ms cubic-bezier(0.6, 0.6, 0, 1),
+    transform 300ms cubic-bezier(0.6, 0.6, 0, 1),
+    width 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  opacity: 0;
+  padding: 6px 12px 6px 8px;
+  height: 36px;
+  z-index: 0;
+}
+
+.nav-pill {
+  position: relative;
+  display: flex;
+  padding: 6px 12px 6px 8px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  text-decoration: none;
+  z-index: 1;
+}
+
+/* Nav pill hover states */
+.nav-pill .label-medium {
+  color: var(--neutral-800);
+  transition: color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.nav-pill .nav-icon {
+  color: var(--neutral-600);
+  transition: color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.nav-pill:hover .label-medium {
+  color: var(--neutral-950);
+}
+
+.nav-pill:hover .nav-icon {
+  color: var(--neutral-950);
+}
+
+/* Fixed widths for each nav pill to match Figma exactly */
+.nav-pill:nth-child(1) {
+  /* Search */
+  width: 103px;
+}
+
+.nav-pill:nth-child(2) {
+  /* Saved */
+  width: 97px;
+}
+
+.nav-pill:nth-child(3) {
+  /* History */
+  width: 106px;
+}
+
+.nav-pill:nth-child(4) {
+  /* Compare */
+  width: 120px;
+}
+
+.nav-pill:nth-child(5) {
+  /* Reports */
+  width: 110px;
+}
+
+.nav-flex {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nav-flex > * {
+  pointer-events: auto;
+}
+
+/* Loading Screen */
+.loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #f6f6f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.loader-card {
+  position: absolute;
+  display: flex;
+  width: 84px;
+  height: 56px;
+  padding: 2px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 0 0 0.735px rgba(0, 0, 0, 0.02),
+    0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04), 0 2.94px 5.88px 0 rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  transform: translateY(48px);
+  transform-origin: center bottom;
+  overflow: hidden;
+  left: 0;
+  top: 0;
+}
+
+.loader-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.loader-container {
+  position: relative;
+  width: 84px;
+  height: 56px;
+  margin-bottom: 80px;
+}
+
+.loader-text {
+  color: var(--neutral-400);
+  opacity: 0;
+  white-space: nowrap;
+  transform: translateY(8px);
+  animation: textFadeIn 600ms ease 800ms forwards,
+    textExit 600ms ease 2000ms forwards;
+}
+
+.loader-bottom-text {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  color: var(--neutral-800);
+  opacity: 0;
+  white-space: nowrap;
+  animation: bottomTextFadeIn 600ms ease 2600ms forwards;
+}
+
+.loader-card-1 {
+  z-index: 1;
+  animation: cardRiseOnly 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
+    cardFadeIn 100ms ease 700ms forwards,
+    cardFanLeft1 1000ms cubic-bezier(0.23, 1, 0.32, 1) 700ms forwards,
+    cardExitLeft1 1000ms cubic-bezier(0.23, 1, 0.32, 1) 2000ms forwards;
+}
+
+.loader-card-2 {
+  z-index: 3;
+  animation: cardRiseOnly 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
+    cardFadeIn 100ms ease 700ms forwards,
+    cardFanLeft2 1000ms cubic-bezier(0.23, 1, 0.32, 1) 700ms forwards,
+    cardExitLeft2 1000ms cubic-bezier(0.23, 1, 0.32, 1) 2000ms forwards;
+}
+
+/* Card 3 wrapper with perspective for flip effect */
+.loader-card-3-wrapper {
+  position: absolute;
+  width: 84px;
+  height: 56px;
+  left: 0;
+  top: 0;
+  perspective: 1000px;
+  z-index: 5;
+  transform-style: preserve-3d;
+  opacity: 0;
+  transform: translateY(48px);
+  transform-origin: center bottom;
+  animation: cardRise 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
+    cardMoveUp 1000ms cubic-bezier(0.23, 1, 0.32, 1) 700ms forwards,
+    cardExitCenter 1000ms cubic-bezier(0.23, 1, 0.32, 1) 2000ms forwards,
+    cardSqueeze 400ms cubic-bezier(0.23, 1, 0.32, 1) 2600ms forwards;
+}
+
+.loader-card-3 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  padding: 2px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 0 0 0.735px rgba(0, 0, 0, 0.02),
+    0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04), 0 2.94px 5.88px 0 rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: rotateY(0deg);
+  opacity: 1;
+  animation: cardFlipFront 600ms cubic-bezier(0.23, 1, 0.32, 1) 2600ms forwards;
+}
+
+.loader-card-3 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.loader-card-3-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  padding: 2px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 0 0 0.735px rgba(0, 0, 0, 0.02),
+    0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04), 0 2.94px 5.88px 0 rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+  animation: cardFlipBack 600ms cubic-bezier(0.23, 1, 0.32, 1) 2600ms forwards;
+}
+
+.loader-card-3-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.loader-card-4 {
+  z-index: 3;
+  animation: cardRiseOnly 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
+    cardFadeIn 100ms ease 700ms forwards,
+    cardFanRight2 1000ms cubic-bezier(0.23, 1, 0.32, 1) 700ms forwards,
+    cardExitRight2 1000ms cubic-bezier(0.23, 1, 0.32, 1) 2000ms forwards;
+}
+
+.loader-card-5 {
+  z-index: 1;
+  animation: cardRiseOnly 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
+    cardFadeIn 100ms ease 700ms forwards,
+    cardFanRight1 1000ms cubic-bezier(0.23, 1, 0.32, 1) 700ms forwards,
+    cardExitRight1 1000ms cubic-bezier(0.23, 1, 0.32, 1) 2000ms forwards;
+}
+
+/* Stage 1: Card 3 rises with opacity */
+@keyframes cardRise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stage 1: Cards 1,2,4,5 rise without opacity */
+@keyframes cardRiseOnly {
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Quick opacity fade-in for cards 1,2,4,5 */
+@keyframes cardFadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Card 3 moves up 24px during Stage 2 */
+@keyframes cardMoveUp {
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+/* Stage 2: Fan out animations (no opacity - handled separately) */
+@keyframes cardFanLeft1 {
+  to {
+    transform: rotate(-16deg) translateX(-130px);
+  }
+}
+
+@keyframes cardFanLeft2 {
+  to {
+    transform: rotate(-8deg) translateX(-65px);
+  }
+}
+
+@keyframes cardFanRight2 {
+  to {
+    transform: rotate(8deg) translateX(65px);
+  }
+}
+
+@keyframes cardFanRight1 {
+  to {
+    transform: rotate(16deg) translateX(130px);
+  }
+}
+
+/* Text fade-in after cards finish */
+@keyframes textFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bottom text fade-in animation */
+@keyframes bottomTextFadeIn {
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Card 3 squeeze animation */
+@keyframes cardSqueeze {
+  from {
+    width: 84px;
+    left: 0px;
+  }
+  to {
+    width: 56px;
+    left: 14px;
+  }
+}
+
+/* Card 3 flip animations */
+@keyframes cardFlipFront {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes cardFlipBack {
+  from {
+    transform: rotateY(180deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* Exit Animations */
+
+/* Card exit animations - reverse of fan animations at half speed */
+@keyframes cardExitLeft1 {
+  from {
+    transform: rotate(-16deg) translateX(-130px);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(0deg) translateX(0px);
+    opacity: 0;
+  }
+}
+
+@keyframes cardExitLeft2 {
+  from {
+    transform: rotate(-8deg) translateX(-65px);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(0deg) translateX(0px);
+    opacity: 0;
+  }
+}
+
+@keyframes cardExitCenter {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes cardExitRight2 {
+  from {
+    transform: rotate(8deg) translateX(65px);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(0deg) translateX(0px);
+    opacity: 0;
+  }
+}
+
+@keyframes cardExitRight1 {
+  from {
+    transform: rotate(16deg) translateX(130px);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(0deg) translateX(0px);
+    opacity: 0;
+  }
+}
+
+/* Text exit animation */
+@keyframes textExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Loader container exit animation */
+@keyframes loaderExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100px);
+  }
+}
+
+/* Hide loader completely after animations */
+@keyframes loaderHide {
+  0% {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Flex System */
+.flex-h-12 {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Profile Dropdown */
+.profile-dropdown-link {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+}
+
+.profile-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  z-index: 2;
+  opacity: 0;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transition: opacity 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.profile-dropdown-link:hover .profile-mask {
+  opacity: 1;
+}
+
+.profile-img {
+  width: 100%;
+  min-width: 100%;
+  object-fit: cover;
+}
+
+/* Navigation Menu Link */
+.nav-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background-color: var(--neutral-0);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+}
+
+.nav-menu-link:hover {
+  background-color: var(--neutral-50);
+}
+
+.burger-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-logo-link {
+  display: block;
+  text-decoration: none;
+  /* Remove all link styling - acts as clean wrapper */
+  color: inherit;
+  border: none;
+  outline: none;
+}
+
+.nav-logo-img {
+  width: 160.44px;
+  height: 40px;
+  object-fit: contain;
 }

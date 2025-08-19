@@ -1,20 +1,187 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+
 export default function Home() {
+  const pillWrapperRef = useRef<HTMLDivElement>(null);
+  const backgroundPillRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrapper = pillWrapperRef.current;
+    const backgroundPill = backgroundPillRef.current;
+    if (!wrapper || !backgroundPill) return;
+
+    const handlePillHover = (e: Event) => {
+      const pill = e.currentTarget as HTMLElement;
+      const { left } = pill.getBoundingClientRect();
+      const wrapperLeft = wrapper.getBoundingClientRect().left;
+
+      // Figma-exact widths for each nav pill
+      const pillWidths: { [key: string]: number } = {
+        'Search': 103,
+        'Saved': 97,
+        'History': 106,
+        'Compare': 120,
+        'Reports': 110
+      };
+
+      // Get the pill text to determine width
+      const pillText = pill.querySelector('.label-medium')?.textContent || '';
+      const designWidth = pillWidths[pillText] || pill.getBoundingClientRect().width;
+
+      // Position exactly behind the nav pill
+      const pillPosition = left - wrapperLeft;
+
+
+
+      // Show and position the pill with exact Figma width
+      backgroundPill.style.width = `${designWidth}px`;
+      backgroundPill.style.transform = `translateX(${pillPosition}px)`;
+      backgroundPill.style.opacity = '1';
+    };
+
+    const handlePillLeave = (e: Event) => {
+      const relatedTarget = (e as MouseEvent).relatedTarget as Element;
+      // Only fade out if we're not entering another pill
+      if (!relatedTarget?.closest('.nav-pill')) {
+        backgroundPill.style.opacity = '0';
+      }
+    };
+
+    // Listen for hover on each pill
+    const pills = wrapper.querySelectorAll('.nav-pill');
+    pills.forEach(pill => {
+      pill.addEventListener('mouseenter', handlePillHover);
+      pill.addEventListener('mouseleave', handlePillLeave);
+    });
+
+    return () => {
+      pills.forEach(pill => {
+        pill.removeEventListener('mouseenter', handlePillHover);
+        pill.removeEventListener('mouseleave', handlePillLeave);
+      });
+    };
+  }, []);
   return (
-    <div style={{
-      height: '100vh',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center'
-    }}>
-      <h1 style={{
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '16px',
-        color: '#bdbdbd',
-        fontWeight: 400,
-        margin: 0
-      }}>
-        HomeDive™
-      </h1>
+    <>
+      {/* Loading Screen */}
+      <div className="loader">
+        <div className="loader-content">
+          <div className="loader-container">
+            <div className="loader-card loader-card-1">
+              <img src="/loader/load1.png" alt="Card 1" />
+            </div>
+            <div className="loader-card loader-card-2">
+              <img src="/loader/load2.png" alt="Card 2" />
+            </div>
+            <div className="loader-card-3-wrapper">
+              <div className="loader-card loader-card-3">
+                <img src="/loader/load3.png" alt="Card 3" />
+              </div>
+              <div className="loader-card-3-back">
+                <img src="/loader/load-logo.svg" alt="HomeDive Logo" />
+              </div>
+            </div>
+            <div className="loader-card loader-card-4">
+              <img src="/loader/load4.png" alt="Card 4" />
+            </div>
+            <div className="loader-card loader-card-5">
+              <img src="/loader/load5.png" alt="Card 5" />
+            </div>
+          </div>
+          <div className="loader-text label-small">Because a Home is more than a house.</div>
+        </div>
+        <div className="loader-bottom-text label-medium">HomeDive.</div>
+      </div>
+      
+      <div className="page-wrapper">
+      <nav className="nav">
+        <div className="nav-container">
+          <div className="nav-pill-wrapper" ref={pillWrapperRef}>
+            <Link href="#" className="nav-pill">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="nav-icon">
+                <path d="M20.25 20.25L16.1265 16.1265M16.1265 16.1265C17.4385 14.8145 18.25 13.002 18.25 11C18.25 6.99594 15.0041 3.75 11 3.75C6.99594 3.75 3.75 6.99594 3.75 11C3.75 15.0041 6.99594 18.25 11 18.25C13.002 18.25 14.8145 17.4385 16.1265 16.1265Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span className="label-medium">
+                Search
+              </span>
+            </Link>
+            <Link href="#" className="nav-pill">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="nav-icon">
+                <path d="M12 5.57193C18.3331 -0.86765 29.1898 11.0916 12 20.75C-5.18982 11.0916 5.66687 -0.867651 12 5.57193Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+              </svg>
+              <span className="label-medium">
+                Saved
+              </span>
+            </Link>
+            <Link href="#" className="nav-pill">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="nav-icon">
+                <path d="M3.875 12.5C3.875 14.2059 4.38085 15.8734 5.32857 17.2918C6.2763 18.7102 7.62334 19.8157 9.19936 20.4685C10.7754 21.1213 12.5096 21.2921 14.1827 20.9593C15.8557 20.6265 17.3926 19.805 18.5988 18.5988C19.805 17.3926 20.6265 15.8557 20.9593 14.1827C21.2921 12.5096 21.1213 10.7754 20.4685 9.19936C19.8157 7.62334 18.7102 6.2763 17.2918 5.32857C15.8734 4.38085 14.2059 3.875 12.5 3.875C10.0888 3.88407 7.77443 4.82492 6.04083 6.50083L3.875 8.66667" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M3.875 3.875V8.66667H8.66667" stroke="currentColor" strokeWidth="1.4375" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M12.5 7.70837V12.5L16.3333 14.4167" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span className="label-medium">
+                History
+              </span>
+            </Link>
+            <Link href="#" className="nav-pill">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="nav-icon">
+                <path d="M11.9999 16.25V20.25M11.9999 16.25H6.03623C5.38639 16.25 4.77705 15.9343 4.4023 15.4034L2.81406 13.1534C2.32598 12.4619 2.32598 11.5381 2.81406 10.8466L4.4023 8.59663C4.77705 8.06573 5.38639 7.75 6.03623 7.75H10.9999C11.5522 7.75 11.9999 8.19772 11.9999 8.75V16.25ZM12.9999 3.75H17.9636C18.6135 3.75 19.2228 4.06573 19.5975 4.59663L21.1858 6.84663C21.6739 7.53809 21.6739 8.46191 21.1858 9.15337L19.5975 11.4034C19.2228 11.9343 18.6135 12.25 17.9636 12.25H12.9999C12.4476 12.25 11.9999 11.8023 11.9999 11.25V4.75C11.9999 4.19772 12.4476 3.75 12.9999 3.75Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span className="label-medium">
+                Compare
+              </span>
+            </Link>
+            <Link href="#" className="nav-pill">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="nav-icon">
+                <path d="M13.3358 3.33579L13.8661 2.80546L13.8661 2.80546L13.3358 3.33579ZM18.6642 8.66421L19.1945 8.13388L19.1945 8.13388L18.6642 8.66421ZM7.75 17.25C7.75 17.6642 8.08579 18 8.5 18C8.91421 18 9.25 17.6642 9.25 17.25H8.5H7.75ZM9.25 15.75C9.25 15.3358 8.91421 15 8.5 15C8.08579 15 7.75 15.3358 7.75 15.75H8.5H9.25ZM11.25 17.25C11.25 17.6642 11.5858 18 12 18C12.4142 18 12.75 17.6642 12.75 17.25H12H11.25ZM12.75 12.75C12.75 12.3358 12.4142 12 12 12C11.5858 12 11.25 12.3358 11.25 12.75H12H12.75ZM14.75 17.25C14.75 17.6642 15.0858 18 15.5 18C15.9142 18 16.25 17.6642 16.25 17.25H15.5H14.75ZM16.25 14.75C16.25 14.3358 15.9142 14 15.5 14C15.0858 14 14.75 14.3358 14.75 14.75H15.5H16.25ZM7.75 2.75V3.5H11.9216V2.75V2H7.75V2.75ZM19.25 10.0784H18.5V18.25H19.25H20V10.0784H19.25ZM13.3358 3.33579L12.8055 3.86612L18.1339 9.19454L18.6642 8.66421L19.1945 8.13388L13.8661 2.80546L13.3358 3.33579ZM4.75 18.25H5.5V5.75H4.75H4V18.25H4.75ZM16.25 21.25V20.5H7.75V21.25V22H16.25V21.25ZM4.75 18.25H4C4 20.3211 5.67893 22 7.75 22V21.25V20.5C6.50736 20.5 5.5 19.4926 5.5 18.25H4.75ZM19.25 10.0784H20C20 9.34908 19.7103 8.64961 19.1945 8.13388L18.6642 8.66421L18.1339 9.19454C18.3683 9.42896 18.5 9.74691 18.5 10.0784H19.25ZM11.9216 2.75V3.5C12.2531 3.5 12.571 3.6317 12.8055 3.86612L13.3358 3.33579L13.8661 2.80546C13.3504 2.28973 12.6509 2 11.9216 2V2.75ZM19.25 18.25H18.5C18.5 19.4926 17.4926 20.5 16.25 20.5V21.25V22C18.3211 22 20 20.3211 20 18.25H19.25ZM7.75 2.75V2C5.67893 2 4 3.67893 4 5.75H4.75H5.5C5.5 4.50736 6.50736 3.5 7.75 3.5V2.75ZM12.75 3.25H12V7.25H12.75H13.5V3.25H12.75ZM14.75 9.25V10H18.75V9.25V8.5H14.75V9.25ZM12.75 7.25H12C12 8.76878 13.2312 10 14.75 10V9.25V8.5C14.0596 8.5 13.5 7.94036 13.5 7.25H12.75ZM8.5 17.25H9.25V15.75H8.5H7.75V17.25H8.5ZM12 17.25H12.75V12.75H12H11.25V17.25H12ZM15.5 17.25H16.25V14.75H15.5H14.75V17.25H15.5Z" fill="currentColor"/>
+              </svg>
+              <span className="label-medium">
+                Reports
+              </span>
+            </Link>
+            <div className="background-pill" ref={backgroundPillRef} />
+          </div>
+          <div className="nav-flex">
+            <Link href="/" className="nav-logo-link">
+              <Image
+                src="/logo/wordmark.svg"
+                alt="HomeDive"
+                width={160.44}
+                height={40}
+                className="nav-logo-img"
+                priority
+              />
+            </Link>
+            <div className="flex-h-12">
+                              <Link href="#" className="profile-dropdown-link">
+                  <div className="profile-mask" />
+                  <Image
+                    src="/profile/profile-placeholder.png"
+                    alt="Profile"
+                    width={40}
+                    height={40}
+                    className="profile-img"
+                    quality={95}
+                  />
+                </Link>
+              <Link href="#" className="nav-menu-link">
+                <Image
+                  src="/logo/icons/burger.svg"
+                  alt="Menu"
+                  width={24}
+                  height={24}
+                  className="burger-svg"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </nav>
     </div>
+    </>
+  
   );
 }
