@@ -70,6 +70,21 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Custom Focus Styles */
+*:focus {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
 /* Universal crisp image rendering */
 img {
   image-rendering: -webkit-optimize-contrast;
@@ -373,7 +388,7 @@ img {
   align-items: center;
   z-index: 9999;
   animation: loaderFinalFadeOut 400ms ease 3600ms forwards,
-    loaderHide 1ms linear 4000ms forwards;
+    loaderHide 1ms linear 3990ms forwards;
 }
 
 .loader-content {
