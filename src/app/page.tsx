@@ -2,30 +2,50 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
+  const [lastSelectedImage, setLastSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
     const wrapper = pillWrapperRef.current;
     const backgroundPill = backgroundPillRef.current;
     if (!wrapper || !backgroundPill) return;
 
+    // Figma-exact widths for each nav pill
+    const pillWidths: { [key: string]: number } = {
+      'Search': 103,
+      'Saved': 97,
+      'History': 106,
+      'Compare': 120,
+      'Reports': 110
+    };
+
+    // Function to position background pill behind active pill (Search)
+    const setActivePosition = () => {
+      const activePill = wrapper.querySelector('.nav-pill.active') as HTMLElement;
+      if (activePill) {
+        const { left } = activePill.getBoundingClientRect();
+        const wrapperLeft = wrapper.getBoundingClientRect().left;
+        const pillText = activePill.querySelector('.label-medium')?.textContent || '';
+        const designWidth = pillWidths[pillText] || activePill.getBoundingClientRect().width;
+        const pillPosition = left - wrapperLeft;
+
+        backgroundPill.style.width = `${designWidth}px`;
+        backgroundPill.style.transform = `translateX(${pillPosition}px)`;
+        backgroundPill.style.opacity = '1';
+      }
+    };
+
+    // Initialize background pill behind active pill
+    setActivePosition();
+
     const handlePillHover = (e: Event) => {
       const pill = e.currentTarget as HTMLElement;
       const { left } = pill.getBoundingClientRect();
       const wrapperLeft = wrapper.getBoundingClientRect().left;
-
-      // Figma-exact widths for each nav pill
-      const pillWidths: { [key: string]: number } = {
-        'Search': 103,
-        'Saved': 97,
-        'History': 106,
-        'Compare': 120,
-        'Reports': 110
-      };
 
       // Get the pill text to determine width
       const pillText = pill.querySelector('.label-medium')?.textContent || '';
@@ -33,8 +53,6 @@ export default function Home() {
 
       // Position exactly behind the nav pill
       const pillPosition = left - wrapperLeft;
-
-
 
       // Show and position the pill with exact Figma width
       backgroundPill.style.width = `${designWidth}px`;
@@ -44,9 +62,9 @@ export default function Home() {
 
     const handlePillLeave = (e: Event) => {
       const relatedTarget = (e as MouseEvent).relatedTarget as Element;
-      // Only fade out if we're not entering another pill
+      // Only return to active position if we're not entering another pill
       if (!relatedTarget?.closest('.nav-pill')) {
-        backgroundPill.style.opacity = '0';
+        setActivePosition();
       }
     };
 
@@ -64,6 +82,44 @@ export default function Home() {
       });
     };
   }, []);
+
+  const handleMiniHover = (e: React.MouseEvent) => {
+    const img = e.currentTarget.querySelector('img') as HTMLImageElement;
+    const assetImages = [
+      'battersea.webp', 'barking.webp', 'beckenham+penge.webp', 'bexleyheath+crayford.webp',
+      'brent_east.webp', 'brent_west.webp', 'bromley+biggin_hill.webp', 'carshalton+wallington.webp',
+      'chelsea+fulham.webp', 'chingford+woodford_green.webp', 'chipping_barnet.webp', 'cities_of_london_and_westminster.webp',
+      'clapham+brixton_hill.webp', 'croydon_east.webp', 'croydon_south.webp', 'croydon_west.webp',
+      'dagenham+rainham.webp', 'dulwich+west_norwood.webp', 'ealing_central+acton.webp', 'ealing_north.webp',
+      'ealing_southall.webp', 'east_ham.webp', 'edmonton+winchmore_hill.webp', 'eltham+chislehurst.webp',
+      'enfield_north.webp', 'erith+thamesmead.webp', 'greenwich+woolwich.webp', 'hackney_north+stoke_newington.webp',
+      'hackney_south+shoreditch.webp', 'hammersmith+chiswick.webp', 'hampstead+highgate.webp', 'harrow_east.webp',
+      'harrow_west.webp', 'hayes+harlington.webp', 'hendon.webp', 'holborn+st_pancras.webp',
+      'hornchurch+upminster.webp', 'hornsey+friern_barnet.webp', 'ilford_north.webp', 'ilford_south.webp',
+      'islington_north.webp', 'islington_south+finsbury.webp', 'kensington+bayswater.webp', 'kingston+surbiton.webp',
+      'lewisham_east.webp', 'lewisham_north.webp', 'lewisham+west+east_dulwich.webp', 'leyton+wanstead.webp',
+      'mitcham+morden.webp', 'old_bexley+sidcup.webp', 'orpington.webp', 'peckham.webp',
+      'poplar+limehouse.webp', 'putney.webp', 'queen\'s_park+maida_vale.webp', 'richmond_park.webp',
+      'romford.webp', 'ruislip+northwood+pinner.webp', 'southgate+wood_green.webp', 'stratford+bow.webp',
+      'streatham+croydon_north.webp', 'sutton+cheam.webp', 'tooting.webp', 'tottenham.webp',
+      'twickenham.webp', 'uxbridge+south_ruislip.webp', 'vauxhall+camberwell_green.webp', 'walthamstow.webp',
+      'west_ham+beckton.webp', 'finchley+golders_green.webp', 'wimbledon.webp', 'brentford+isleworth.webp',
+      'feltham+heston.webp', 'bermondsey+old_southwark.webp', 'bethnal_green+stepney.webp'
+    ];
+    
+    // Filter out the last selected image to prevent consecutive duplicates
+    const availableImages = lastSelectedImage 
+      ? assetImages.filter(image => image !== lastSelectedImage)
+      : assetImages;
+    
+    const randomImage = availableImages[Math.floor(Math.random() * availableImages.length)];
+    
+    if (img) {
+      img.src = `/assets/${randomImage}`;
+      setLastSelectedImage(randomImage);
+    }
+  };
+
   return (
     <>
       {/* Loading Screen */}
@@ -100,7 +156,7 @@ export default function Home() {
       <nav className="nav">
         <div className="nav-container">
           <div className="nav-pill-wrapper" ref={pillWrapperRef}>
-            <Link href="#" className="nav-pill">
+            <Link href="#" className="nav-pill active">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="nav-icon">
                 <path d="M20.25 20.25L16.1265 16.1265M16.1265 16.1265C17.4385 14.8145 18.25 13.002 18.25 11C18.25 6.99594 15.0041 3.75 11 3.75C6.99594 3.75 3.75 6.99594 3.75 11C3.75 15.0041 6.99594 18.25 11 18.25C13.002 18.25 14.8145 17.4385 16.1265 16.1265Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
@@ -180,6 +236,65 @@ export default function Home() {
           </div>
         </div>
       </nav>
+      
+      <section className="section">
+        <div className="container flex-v-24">
+          <div className="flex-v-16 width-504">
+            <div className="minis">
+              <div className="mini-wrapper centre" onMouseEnter={handleMiniHover}>
+                <img src="/assets/leyton+wanstead.webp" alt="Mini Card" />
+              </div>
+              <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
+                <img src="/assets/bethnal_green+stepney.webp" alt="Mini Card Left" />
+              </div>
+              <div className="mini-wrapper right" onMouseEnter={handleMiniHover}>
+                <img src="/assets/kensington+bayswater.webp" alt="Mini Card Right" />
+              </div>
+            </div>
+            <div className="flex-v-8">
+              <h1 className="display-large text-center" style={{color: 'var(--neutral-950)'}}>
+                Find your perfect<br />
+                London neighbourhood
+              </h1>
+              <h2 className="body-large text-center" style={{color: 'var(--neutral-600)'}}>
+                Tell us what matters to you. Our AI analyses over six million hyperlocal data points to match you to the right area.
+              </h2>
+            </div>
+          </div>
+          <div className="flex-h-16">
+            <div className="hero-badge">
+              <div className="hero-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                Custom AI Model
+              </span>
+            </div>
+            <div className="hero-badge">
+              <div className="hero-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                Regularly Updated
+              </span>
+            </div>
+            <div className="hero-badge">
+              <div className="hero-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                Personalised Results
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
     </>
   
