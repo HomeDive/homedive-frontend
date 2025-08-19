@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
-  const [lastSelectedImage, setLastSelectedImage] = useState<string | null>(null);
+  const [imageIndex, setImageIndex] = useState(0);
 
   useEffect(() => {
     const wrapper = pillWrapperRef.current;
@@ -83,40 +83,55 @@ export default function Home() {
     };
   }, []);
 
+  // Curated 16 neighborhoods for optimal performance
+  const selectedImages = [
+    'beckenham+penge.webp',           // 0 - Left starts here
+    'bethnal_green+stepney.webp',     // 1
+    'brent_west.webp',                // 2
+    'brentford+isleworth.webp',       // 3
+    'chelsea+fulham.webp',            // 4
+    'chingford+woodford_green.webp',  // 5 - Centre starts here
+    'dagenham+rainham.webp',          // 6
+    'dulwich+west_norwood.webp',      // 7
+    'enfield_north.webp',             // 8
+    'hackney_north+stoke_newington.webp', // 9
+    'ilford_north.webp',              // 10
+    'islington_north.webp',           // 11 - Right starts here
+    'lewisham_east.webp',             // 12
+    'leyton+wanstead.webp',           // 13
+    'orpington.webp',                 // 14
+    'sutton+cheam.webp'               // 15
+  ];
+
+  // Preload all images during loader animation
+  useEffect(() => {
+    selectedImages.forEach(imageName => {
+      const preloadImg = new window.Image();
+      preloadImg.src = `/HQ-images/${imageName}`;
+    });
+  }, []);
+
   const handleMiniHover = (e: React.MouseEvent) => {
     const img = e.currentTarget.querySelector('img') as HTMLImageElement;
-    const assetImages = [
-      'battersea.webp', 'barking.webp', 'beckenham+penge.webp', 'bexleyheath+crayford.webp',
-      'brent_east.webp', 'brent_west.webp', 'bromley+biggin_hill.webp', 'carshalton+wallington.webp',
-      'chelsea+fulham.webp', 'chingford+woodford_green.webp', 'chipping_barnet.webp', 'cities_of_london_and_westminster.webp',
-      'clapham+brixton_hill.webp', 'croydon_east.webp', 'croydon_south.webp', 'croydon_west.webp',
-      'dagenham+rainham.webp', 'dulwich+west_norwood.webp', 'ealing_central+acton.webp', 'ealing_north.webp',
-      'ealing_southall.webp', 'east_ham.webp', 'edmonton+winchmore_hill.webp', 'eltham+chislehurst.webp',
-      'enfield_north.webp', 'erith+thamesmead.webp', 'greenwich+woolwich.webp', 'hackney_north+stoke_newington.webp',
-      'hackney_south+shoreditch.webp', 'hammersmith+chiswick.webp', 'hampstead+highgate.webp', 'harrow_east.webp',
-      'harrow_west.webp', 'hayes+harlington.webp', 'hendon.webp', 'holborn+st_pancras.webp',
-      'hornchurch+upminster.webp', 'hornsey+friern_barnet.webp', 'ilford_north.webp', 'ilford_south.webp',
-      'islington_north.webp', 'islington_south+finsbury.webp', 'kensington+bayswater.webp', 'kingston+surbiton.webp',
-      'lewisham_east.webp', 'lewisham_north.webp', 'lewisham+west+east_dulwich.webp', 'leyton+wanstead.webp',
-      'mitcham+morden.webp', 'old_bexley+sidcup.webp', 'orpington.webp', 'peckham.webp',
-      'poplar+limehouse.webp', 'putney.webp', 'queen\'s_park+maida_vale.webp', 'richmond_park.webp',
-      'romford.webp', 'ruislip+northwood+pinner.webp', 'southgate+wood_green.webp', 'stratford+bow.webp',
-      'streatham+croydon_north.webp', 'sutton+cheam.webp', 'tooting.webp', 'tottenham.webp',
-      'twickenham.webp', 'uxbridge+south_ruislip.webp', 'vauxhall+camberwell_green.webp', 'walthamstow.webp',
-      'west_ham+beckton.webp', 'finchley+golders_green.webp', 'wimbledon.webp', 'brentford+isleworth.webp',
-      'feltham+heston.webp', 'bermondsey+old_southwark.webp', 'bethnal_green+stepney.webp'
-    ];
+    const wrapper = e.currentTarget as HTMLElement;
     
-    // Filter out the last selected image to prevent consecutive duplicates
-    const availableImages = lastSelectedImage 
-      ? assetImages.filter(image => image !== lastSelectedImage)
-      : assetImages;
+    // Set starting indices with optimal spacing
+    let startingIndex = 0;
+    if (wrapper.classList.contains('centre')) {
+      startingIndex = 5;  // chingford+woodford_green.webp
+    } else if (wrapper.classList.contains('left')) {
+      startingIndex = 0;  // beckenham+penge.webp
+    } else if (wrapper.classList.contains('right')) {
+      startingIndex = 11; // islington_north.webp
+    }
     
-    const randomImage = availableImages[Math.floor(Math.random() * availableImages.length)];
+    // Calculate next image index sequentially
+    const currentImageSrc = img.src.split('/').pop();
+    const currentIndex = selectedImages.findIndex(image => image === currentImageSrc);
+    const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % selectedImages.length : startingIndex;
     
     if (img) {
-      img.src = `/LQ-images/${randomImage}`;
-      setLastSelectedImage(randomImage);
+      img.src = `/HQ-images/${selectedImages[nextIndex]}`;
     }
   };
 
@@ -242,13 +257,13 @@ export default function Home() {
           <div className="flex-v-16 width-504">
             <div className="minis">
               <div className="mini-wrapper centre" onMouseEnter={handleMiniHover}>
-                <img src="/LQ-images/leyton+wanstead.webp" alt="Mini Card" />
+                <img src="/HQ-images/chingford+woodford_green.webp" alt="Mini Card" />
               </div>
               <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
-                <img src="/LQ-images/bethnal_green+stepney.webp" alt="Mini Card Left" />
+                <img src="/HQ-images/beckenham+penge.webp" alt="Mini Card Left" />
               </div>
               <div className="mini-wrapper right" onMouseEnter={handleMiniHover}>
-                <img src="/LQ-images/kensington+bayswater.webp" alt="Mini Card Right" />
+                <img src="/HQ-images/islington_north.webp" alt="Mini Card Right" />
               </div>
             </div>
             <div className="flex-v-8">
