@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
-  const [imageIndex, setImageIndex] = useState(0);
+  const [imagesReady, setImagesReady] = useState(false);
+  const [minTimeReached, setMinTimeReached] = useState(false);
 
   useEffect(() => {
     const wrapper = pillWrapperRef.current;
@@ -103,12 +104,38 @@ export default function Home() {
     'sutton+cheam.webp'               // 15
   ];
 
-  // Preload all images during loader animation
+  // Bulletproof preload with decode completion tracking
   useEffect(() => {
-    selectedImages.forEach(imageName => {
-      const preloadImg = new window.Image();
-      preloadImg.src = `/HQ-images/${imageName}`;
+    // Minimum time gate (4 seconds)
+    const minTimer = setTimeout(() => setMinTimeReached(true), 4000);
+    
+    // Preload with forced decode completion
+    const preloadPromises = selectedImages.map(imageName => 
+      new Promise<void>((resolve, reject) => {
+        const img = new window.Image();
+        img.onload = async () => {
+          try {
+            await img.decode(); // Force decode completion!
+            resolve();
+          } catch (error) {
+            console.warn(`Failed to decode ${imageName}:`, error);
+            resolve(); // Continue even if decode fails
+          }
+        };
+        img.onerror = () => {
+          console.warn(`Failed to load ${imageName}`);
+          resolve(); // Continue even if load fails
+        };
+        img.src = `/HQ-images/${imageName}`;
+      })
+    );
+    
+    // Wait for all images to be decoded
+    Promise.all(preloadPromises).then(() => {
+      setImagesReady(true);
     });
+    
+    return () => clearTimeout(minTimer);
   }, []);
 
   const handleMiniHover = (e: React.MouseEvent) => {
@@ -135,10 +162,14 @@ export default function Home() {
     }
   };
 
+  // Only show main content when both conditions are met
+  const showMainContent = imagesReady && minTimeReached;
+
   return (
     <>
-      {/* Loading Screen */}
-      <div className="loader">
+      {/* Loading Screen - only show when not ready */}
+      {!showMainContent && (
+        <div className="loader">
         <div className="loader-content">
           <div className="loader-container">
             <div className="loader-card loader-card-1">
@@ -165,9 +196,12 @@ export default function Home() {
           <div className="loader-text label-small">Because a Home is more than a house.</div>
         </div>
         <div className="loader-bottom-text label-medium">HomeDive.</div>
-      </div>
+        </div>
+      )}
       
-      <div className="page-wrapper">
+      {/* Main Content - only show when ready */}
+      {showMainContent && (
+        <div className="page-wrapper">
       <nav className="nav">
         <div className="nav-container">
           <div className="nav-pill-wrapper" ref={pillWrapperRef}>
@@ -310,7 +344,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </div>
+        </div>
+      )}
     </>
   
   );

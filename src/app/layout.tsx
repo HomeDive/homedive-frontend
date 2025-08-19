@@ -29,6 +29,25 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        {/* Preload initial mini-wrapper images for faster decode */}
+        <link
+          rel="preload"
+          href="/HQ-images/chingford+woodford_green.webp"
+          as="image"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          href="/HQ-images/beckenham+penge.webp"
+          as="image"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          href="/HQ-images/islington_north.webp"
+          as="image"
+          fetchPriority="high"
+        />
       </head>
       <body>
         {children}
