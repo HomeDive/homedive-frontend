@@ -123,7 +123,7 @@ export default function Home() {
     // Preload the selected images
     imagesToFetch.forEach(imageName => {
       const preloadImg = new window.Image();
-      preloadImg.src = `/HQ-images/${imageName}`;
+      preloadImg.src = `/LQ-images/${imageName}`;
     });
   };
 
@@ -138,7 +138,7 @@ export default function Home() {
     const randomImage = availableImages[Math.floor(Math.random() * availableImages.length)];
     
     if (img) {
-      img.src = `/HQ-images/${randomImage}`;
+      img.src = `/LQ-images/${randomImage}`;
       setLastSelectedImage(randomImage);
       
       // Fetch next 3 random images for rolling cache
@@ -268,13 +268,13 @@ export default function Home() {
           <div className="flex-v-16 width-504">
             <div className="minis">
               <div className="mini-wrapper centre" onMouseEnter={handleMiniHover}>
-                <img src="/HQ-images/leyton+wanstead.webp" alt="Mini Card" />
+                <img src="/LQ-images/leyton+wanstead.webp" alt="Mini Card" />
               </div>
               <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
-                <img src="/HQ-images/bethnal_green+stepney.webp" alt="Mini Card Left" />
+                <img src="/LQ-images/bethnal_green+stepney.webp" alt="Mini Card Left" />
               </div>
               <div className="mini-wrapper right" onMouseEnter={handleMiniHover}>
-                <img src="/HQ-images/kensington+bayswater.webp" alt="Mini Card Right" />
+                <img src="/LQ-images/kensington+bayswater.webp" alt="Mini Card Right" />
               </div>
             </div>
             <div className="flex-v-8">
