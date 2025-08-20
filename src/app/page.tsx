@@ -140,21 +140,22 @@ export default function Home() {
       // Remove used image from prefetch queue
       const remainingPrefetched = prefetchedImages.slice(1);
       
-      // Add new image to prefetch queue if we haven't used all shuffled images
-      if (currentImageIndex < shuffledImages.length) {
-        const newImageToPrefetch = shuffledImages[currentImageIndex];
-        
-        // Preload the new image
-        const preloadImg = new window.Image();
-        preloadImg.src = `/LQ-images/${newImageToPrefetch}`;
-        
-        // Update state
-        setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
-        setCurrentImageIndex(currentImageIndex + 1);
-      } else {
-        // Just update prefetched queue without adding new images (we've used all)
-        setPrefetchedImages(remainingPrefetched);
+      // Add new image to prefetch queue (loop back to start if we've used all)
+      let nextIndex = currentImageIndex;
+      if (nextIndex >= shuffledImages.length) {
+        // We've used all images, loop back to the beginning
+        nextIndex = 0;
       }
+      
+      const newImageToPrefetch = shuffledImages[nextIndex];
+      
+      // Preload the new image
+      const preloadImg = new window.Image();
+      preloadImg.src = `/LQ-images/${newImageToPrefetch}`;
+      
+      // Update state
+      setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
+      setCurrentImageIndex(nextIndex + 1);
     }
   };
 
