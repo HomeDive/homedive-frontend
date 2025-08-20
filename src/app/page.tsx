@@ -7,7 +7,32 @@ import { useEffect, useRef, useState } from 'react';
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
-  const [lastSelectedImage, setLastSelectedImage] = useState<string | null>(null);
+  const [prefetchedImages, setPrefetchedImages] = useState<string[]>([]);
+  const [shuffledImages, setShuffledImages] = useState<string[]>([]);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // All 75 London neighborhoods
+  const allImages = [
+    'barking.webp', 'battersea.webp', 'beckenham+penge.webp', 'bermondsey+old_southwark.webp',
+    'bethnal_green+stepney.webp', 'bexleyheath+crayford.webp', 'brent_east.webp', 'brent_west.webp',
+    'brentford+isleworth.webp', 'bromley+biggin_hill.webp', 'carshalton+wallington.webp', 'chelsea+fulham.webp',
+    'chingford+woodford_green.webp', 'chipping_barnet.webp', 'cities_of_london_and_westminster.webp', 'clapham+brixton_hill.webp',
+    'croydon_east.webp', 'croydon_south.webp', 'croydon_west.webp', 'dagenham+rainham.webp',
+    'dulwich+west_norwood.webp', 'ealing_central+acton.webp', 'ealing_north.webp', 'ealing_southall.webp',
+    'east_ham.webp', 'edmonton+winchmore_hill.webp', 'eltham+chislehurst.webp', 'enfield_north.webp',
+    'erith+thamesmead.webp', 'feltham+heston.webp', 'finchley+golders_green.webp', 'greenwich+woolwich.webp',
+    'hackney_north+stoke_newington.webp', 'hackney_south+shoreditch.webp', 'hammersmith+chiswick.webp', 'hampstead+highgate.webp',
+    'harrow_east.webp', 'harrow_west.webp', 'hayes+harlington.webp', 'hendon.webp',
+    'holborn+st_pancras.webp', 'hornchurch+upminster.webp', 'hornsey+friern_barnet.webp', 'ilford_north.webp',
+    'ilford_south.webp', 'islington_north.webp', 'islington_south+finsbury.webp', 'kensington+bayswater.webp',
+    'kingston+surbiton.webp', 'lewisham_east.webp', 'lewisham_north.webp', 'lewisham+west+east_dulwich.webp',
+    'leyton+wanstead.webp', 'mitcham+morden.webp', 'old_bexley+sidcup.webp', 'orpington.webp',
+    'peckham.webp', 'poplar+limehouse.webp', 'putney.webp', 'queen\'s_park+maida_vale.webp',
+    'richmond_park.webp', 'romford.webp', 'ruislip+northwood+pinner.webp', 'southgate+wood_green.webp',
+    'stratford+bow.webp', 'streatham+croydon_north.webp', 'sutton+cheam.webp', 'tooting.webp',
+    'tottenham.webp', 'twickenham.webp', 'uxbridge+south_ruislip.webp', 'vauxhall+camberwell_green.webp',
+    'walthamstow.webp', 'west_ham+beckton.webp', 'wimbledon.webp'
+  ];
 
   useEffect(() => {
     const wrapper = pillWrapperRef.current;
@@ -83,66 +108,53 @@ export default function Home() {
     };
   }, []);
 
-  // All 75 London neighborhoods
-  const allImages = [
-    'barking.webp', 'battersea.webp', 'beckenham+penge.webp', 'bermondsey+old_southwark.webp',
-    'bethnal_green+stepney.webp', 'bexleyheath+crayford.webp', 'brent_east.webp', 'brent_west.webp',
-    'brentford+isleworth.webp', 'bromley+biggin_hill.webp', 'carshalton+wallington.webp', 'chelsea+fulham.webp',
-    'chingford+woodford_green.webp', 'chipping_barnet.webp', 'cities_of_london_and_westminster.webp', 'clapham+brixton_hill.webp',
-    'croydon_east.webp', 'croydon_south.webp', 'croydon_west.webp', 'dagenham+rainham.webp',
-    'dulwich+west_norwood.webp', 'ealing_central+acton.webp', 'ealing_north.webp', 'ealing_southall.webp',
-    'east_ham.webp', 'edmonton+winchmore_hill.webp', 'eltham+chislehurst.webp', 'enfield_north.webp',
-    'erith+thamesmead.webp', 'feltham+heston.webp', 'finchley+golders_green.webp', 'greenwich+woolwich.webp',
-    'hackney_north+stoke_newington.webp', 'hackney_south+shoreditch.webp', 'hammersmith+chiswick.webp', 'hampstead+highgate.webp',
-    'harrow_east.webp', 'harrow_west.webp', 'hayes+harlington.webp', 'hendon.webp',
-    'holborn+st_pancras.webp', 'hornchurch+upminster.webp', 'hornsey+friern_barnet.webp', 'ilford_north.webp',
-    'ilford_south.webp', 'islington_north.webp', 'islington_south+finsbury.webp', 'kensington+bayswater.webp',
-    'kingston+surbiton.webp', 'lewisham_east.webp', 'lewisham_north.webp', 'lewisham+west+east_dulwich.webp',
-    'leyton+wanstead.webp', 'mitcham+morden.webp', 'old_bexley+sidcup.webp', 'orpington.webp',
-    'peckham.webp', 'poplar+limehouse.webp', 'putney.webp', 'queen\'s_park+maida_vale.webp',
-    'richmond_park.webp', 'romford.webp', 'ruislip+northwood+pinner.webp', 'southgate+wood_green.webp',
-    'stratford+bow.webp', 'streatham+croydon_north.webp', 'sutton+cheam.webp', 'tooting.webp',
-    'tottenham.webp', 'twickenham.webp', 'uxbridge+south_ruislip.webp', 'vauxhall+camberwell_green.webp',
-    'walthamstow.webp', 'west_ham+beckton.webp', 'wimbledon.webp'
-  ];
-
-  // Rolling cache: fetch next 3 random images
-  const fetchNextImages = (currentImage: string) => {
-    // Get 3 random images different from current
-    const availableImages = allImages.filter(img => img !== currentImage);
-    const imagesToFetch = [];
+  // Initialize shuffled images and prefetch queue
+  useEffect(() => {
+    // Create shuffled array for better randomness
+    const shuffled = [...allImages].sort(() => Math.random() - 0.5);
+    setShuffledImages(shuffled);
     
-    for (let i = 0; i < 3; i++) {
-      if (availableImages.length > 0) {
-        const randomIndex = Math.floor(Math.random() * availableImages.length);
-        const selectedImage = availableImages.splice(randomIndex, 1)[0];
-        imagesToFetch.push(selectedImage);
-      }
-    }
+    // Prefetch first 3 images
+    const initialPrefetch = shuffled.slice(0, 3);
+    setPrefetchedImages(initialPrefetch);
+    setCurrentImageIndex(3); // Next index to use from shuffled array
     
-    // Preload the selected images
-    imagesToFetch.forEach(imageName => {
+    // Actually preload the images
+    initialPrefetch.forEach(imageName => {
       const preloadImg = new window.Image();
       preloadImg.src = `/LQ-images/${imageName}`;
     });
-  };
+  }, []);
 
   const handleMiniHover = (e: React.MouseEvent) => {
+    // Don't do anything if no prefetched images available yet
+    if (prefetchedImages.length === 0) return;
+    
     const img = e.currentTarget.querySelector('img') as HTMLImageElement;
     
-    // Filter out the last selected image to prevent consecutive duplicates
-    const availableImages = lastSelectedImage 
-      ? allImages.filter(image => image !== lastSelectedImage)
-      : allImages;
-    
-    const randomImage = availableImages[Math.floor(Math.random() * availableImages.length)];
-    
     if (img) {
-      img.src = `/LQ-images/${randomImage}`;
-      setLastSelectedImage(randomImage);
+      // Use the first prefetched image (guaranteed to be loaded)
+      const nextImage = prefetchedImages[0];
+      img.src = `/LQ-images/${nextImage}`;
       
-      // Fetch next 3 random images for rolling cache
-      fetchNextImages(randomImage);
+      // Remove used image from prefetch queue
+      const remainingPrefetched = prefetchedImages.slice(1);
+      
+      // Add new image to prefetch queue if we haven't used all shuffled images
+      if (currentImageIndex < shuffledImages.length) {
+        const newImageToPrefetch = shuffledImages[currentImageIndex];
+        
+        // Preload the new image
+        const preloadImg = new window.Image();
+        preloadImg.src = `/LQ-images/${newImageToPrefetch}`;
+        
+        // Update state
+        setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
+        setCurrentImageIndex(currentImageIndex + 1);
+      } else {
+        // Just update prefetched queue without adding new images (we've used all)
+        setPrefetchedImages(remainingPrefetched);
+      }
     }
   };
 
