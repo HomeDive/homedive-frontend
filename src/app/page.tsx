@@ -114,13 +114,22 @@ export default function Home() {
     const shuffled = [...allImages].sort(() => Math.random() - 0.5);
     setShuffledImages(shuffled);
     
-    // Prefetch first 3 images
+    // Also preload the current display images so first hover is instant
+    const currentDisplayImages = ['leyton+wanstead.webp', 'bethnal_green+stepney.webp', 'kensington+bayswater.webp'];
+    
+    // Prefetch first 3 shuffled images + current display images
     const initialPrefetch = shuffled.slice(0, 3);
     setPrefetchedImages(initialPrefetch);
     setCurrentImageIndex(3); // Next index to use from shuffled array
     
-    // Actually preload the images
+    // Actually preload the shuffled images
     initialPrefetch.forEach(imageName => {
+      const preloadImg = new window.Image();
+      preloadImg.src = `/LQ-images/${imageName}`;
+    });
+    
+    // Also preload current display images for instant first hover
+    currentDisplayImages.forEach(imageName => {
       const preloadImg = new window.Image();
       preloadImg.src = `/LQ-images/${imageName}`;
     });
