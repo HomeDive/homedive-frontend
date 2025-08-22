@@ -7,9 +7,22 @@ import { useEffect, useRef, useState } from 'react';
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLTextAreaElement>(null);
   const [prefetchedImages, setPrefetchedImages] = useState<string[]>([]);
   const [shuffledImages, setShuffledImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isClearing, setIsClearing] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [placeholderText, setPlaceholderText] = useState('');
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [isPlaceholderTyping, setIsPlaceholderTyping] = useState(true);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [wasInterrupted, setWasInterrupted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingTextIndex, setLoadingTextIndex] = useState(0);
+  const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
+  const [loadingTextTransform, setLoadingTextTransform] = useState('translateY(6px)');
+  const animationRef = useRef<NodeJS.Timeout | null>(null);
 
   // All 75 London neighborhoods
   const allImages = [
@@ -168,11 +181,195 @@ export default function Home() {
     }
   };
 
-  return (
+  const handleClearSearch = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    if (searchInputRef.current && searchInputRef.current.value.trim() !== '') {
+      setIsClearing(true);
+      
+      // Wait for animation to complete, then clear the text
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.value = '';
+          searchInputRef.current.focus(); // Keep the input focused
+        }
+        setIsClearing(false);
+        setIsTyping(false); // Reset typing state when cleared
+      }, 400); // Match animation duration
+    }
+  };
+
+  const placeholderExamples = [
+    "I'm looking for a detached house somewhere leafy and quiet. I'd like the crime levels to be super low and to be within 1 hour of a major airport. Our budget is about £400k, but could stretch to £450k for the perfect area.",
+    "I need somewhere with excellent schools and good transport links to central London. Air quality is really important to us, and we'd prefer an area that feels safe for evening walks.",
+    "I travel frequently for work so need to be within reasonable distance of an airport. Also looking for good broadband speeds and green space for weekend runs. Crime levels should be low."
+  ];
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setIsTyping(e.target.value.trim() !== '');
+  };
+
+  const handleInputFocus = () => {
+    setIsInputFocused(true);
+    setWasInterrupted(true); // Mark that we interrupted the current placeholder
+  };
+
+  const handleInputBlur = () => {
+    setIsInputFocused(false);
+    
+    // If user clicked out with no text, start the next placeholder in queue
+    if (searchInputRef.current && searchInputRef.current.value.trim() === '') {
+      setPlaceholderText('');
+      setPlaceholderIndex((prev) => (prev + 1) % placeholderExamples.length);
+      setIsPlaceholderTyping(true);
+      setWasInterrupted(false);
+    }
+  };
+
+  const loadingTexts = [
+    "Calibrating recommendations...",
+    "Mapping destinations...",
+    "Ranking locations...",
+    "Personalising results...",
+    "Analysing dataset..."
+  ];
+
+  const handleTestLoad = (e: React.MouseEvent) => {
+    e.preventDefault();
+    console.log('Test Load clicked!');
+    
+    // Clear any existing animation
+    if (animationRef.current) {
+      clearTimeout(animationRef.current);
+      animationRef.current = null;
+    }
+    
+    // Reset all states
+    setIsLoading(true);
+    setLoadingTextIndex(0);
+    setLoadingTextOpacity(0);
+    setLoadingTextTransform('translateY(6px)');
+    console.log('isLoading set to true');
+    
+    // After 5 seconds, start fade out
+    setTimeout(() => {
+      console.log('Starting fade out...');
+      const loadingDiv = document.querySelector('.loading-state') as HTMLElement;
+      if (loadingDiv) {
+        loadingDiv.style.opacity = '0';
+        
+        // After fade out completes, hide the element
+        setTimeout(() => {
+          loadingDiv.style.display = 'none';
+          setIsLoading(false);
+          // Clear animation ref when done
+          if (animationRef.current) {
+            clearTimeout(animationRef.current);
+            animationRef.current = null;
+          }
+          console.log('Loading state hidden');
+        }, 200);
+      }
+    }, 5000);
+  };
+
+  // Typing animation effect
+  useEffect(() => {
+    if (!isPlaceholderTyping || isInputFocused) return;
+
+    const currentExample = placeholderExamples[placeholderIndex];
+    let charIndex = 0;
+
+    const typeInterval = setInterval(() => {
+      if (charIndex < currentExample.length) {
+        setPlaceholderText(currentExample.slice(0, charIndex + 1));
+        charIndex++;
+      } else {
+        clearInterval(typeInterval);
+        
+        // Wait 1.5s, then fade out
+        setTimeout(() => {
+          setIsPlaceholderTyping(false);
+          
+          // Fade out animation (0.2s)
+          setTimeout(() => {
+            setPlaceholderText('');
+            setPlaceholderIndex((prev) => (prev + 1) % placeholderExamples.length);
+            setIsPlaceholderTyping(true);
+          }, 200);
+        }, 1500);
+      }
+    }, 35); // Faster typing pace
+
+    return () => clearInterval(typeInterval);
+  }, [placeholderIndex, isPlaceholderTyping, isInputFocused]);
+
+  // Loading text animation effect
+  useEffect(() => {
+    if (!isLoading) return;
+
+    const animateText = () => {
+      // Start with slide up and fade in
+      setLoadingTextOpacity(1);
+      setLoadingTextTransform('translateY(0px)');
+      
+      // After 1s, fade out and slide up
+      const fadeOutTimeout = setTimeout(() => {
+        setLoadingTextOpacity(0);
+        setLoadingTextTransform('translateY(-6px)');
+        
+        // After fade out, prepare next text
+        const nextTextTimeout = setTimeout(() => {
+          setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
+          setLoadingTextTransform('translateY(6px)');
+          
+          // Start next animation cycle
+          animationRef.current = setTimeout(animateText, 50);
+        }, 150);
+        
+        // Store timeout for cleanup
+        animationRef.current = nextTextTimeout;
+      }, 1000);
+      
+      // Store timeout for cleanup
+      animationRef.current = fadeOutTimeout;
+    };
+
+    // Start the animation cycle
+    animationRef.current = setTimeout(animateText, 50);
+
+    return () => {
+      // Cleanup animation on unmount or when isLoading changes
+      if (animationRef.current) {
+        clearTimeout(animationRef.current);
+        animationRef.current = null;
+      }
+    };
+  }, [isLoading, loadingTexts.length]);
+
+    return (
     <>
+                {/* Test Load State */}
+          {isLoading && (
+            <div className="loading-state">
+              <div className="loading-text-wrap">
+                <div 
+                  className="loading-text body-medium"
+                  style={{
+                    opacity: loadingTextOpacity,
+                    transform: loadingTextTransform,
+                    transition: 'opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)'
+                  }}
+                >
+                  {loadingTexts[loadingTextIndex] ? loadingTexts[loadingTextIndex] : ''}
+                </div>
+              </div>
+            </div>
+          )}
+      
       {/* Loading Screen */}
       <div className="loader">
-        <div className="loader-content">
+          <div className="loader-content">
           <div className="loader-container">
             <div className="loader-card loader-card-1">
               <img src="/loader/load1.png" alt="Card 1" />
@@ -309,36 +506,69 @@ export default function Home() {
               </h2>
             </div>
           </div>
-          <div className="flex-h-16">
-            <div className="hero-badge">
-              <div className="hero-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+          <div className="flex-v-36">
+            <div className="flex-h-16">
+              <div className="hero-badge">
+                <div className="hero-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                  Custom AI Model
+                </span>
               </div>
-              <span className="label-small" style={{color: 'var(--neutral-800)'}}>
-                Custom AI Model
-              </span>
+              <div className="hero-badge">
+                <div className="hero-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                  Regularly Updated
+                </span>
+              </div>
+              <div className="hero-badge">
+                <div className="hero-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                  Personalised Results
+                </span>
+              </div>
             </div>
-            <div className="hero-badge">
-              <div className="hero-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+            <div className="search-wrapper">
+              <div className="search-container">
+                <textarea 
+                  ref={searchInputRef}
+                  className={`search-input ${isClearing ? 'clearing' : ''} ${isInputFocused ? 'focused' : ''}`}
+                  rows={4}
+                  onChange={handleInputChange}
+                  onFocus={handleInputFocus}
+                  onBlur={handleInputBlur}
+                  placeholder={placeholderText}
+                />
+                <div className="search-bottom">
+                  <div className="clear-search-button body-x-small" onClick={handleClearSearch}>
+                    Clear Search
+                  </div>
+                  <div className={`submit-search-button ${isTyping ? 'active' : ''}`}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333" stroke="white" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
               </div>
-              <span className="label-small" style={{color: 'var(--neutral-800)'}}>
-                Regularly Updated
-              </span>
+              <div className="search-disclaimer body-x-small">
+                Smart recommendations, human decisions. Visit areas to confirm they&apos;re right for you.
+              </div>
             </div>
-            <div className="hero-badge">
-              <div className="hero-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <span className="label-small" style={{color: 'var(--neutral-800)'}}>
-                Personalised Results
-              </span>
+          </div>
+          <div className="test-load-container">
+            <div className="test-load body-x-small" onClick={handleTestLoad}>
+              Test Load
             </div>
           </div>
         </div>
