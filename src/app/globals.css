@@ -941,6 +941,120 @@ img {
   color: var(--neutral-500);
 }
 
+/* Card Shuffle Animation */
+@keyframes cardShuffle {
+  0% {
+    transform: rotate(0) translateX(0) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) translateX(105%) scale(0.96);
+  }
+  100% {
+    transform: rotate(0) translateX(0);
+  }
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 80px;
+}
+
+.card-shuffle-wrapper {
+  display: flex;
+  flex-direction: row;
+}
+
+.card-shuffle-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 30px;
+  list-style: none;
+  position: relative;
+}
+
+.card-shuffle-item {
+  position: absolute;
+  animation: none;
+  animation-fill-mode: forwards;
+}
+
+.card-shuffle-item[data-card="0"] {
+  z-index: 6;
+  margin-top: 0;
+}
+
+.card-shuffle-item[data-card="1"] {
+  z-index: 5;
+  margin-top: 4px;
+}
+
+.card-shuffle-item[data-card="2"] {
+  z-index: 4;
+  margin-top: 8px;
+}
+
+.is-shuffling .card-shuffle-item[data-card="0"] {
+  animation: cardShuffle 1s ease-in-out 0s 1 normal;
+  z-index: 2;
+  transition: z-index 0s ease-in-out 0.5s;
+}
+
+.is-shuffling .card-shuffle-item[data-card="1"] {
+  animation: cardShuffle 1s ease-in-out 1s 1 normal;
+  z-index: 1;
+  transition: z-index 0s ease-in-out 1.5s;
+}
+
+.is-shuffling .card-shuffle-item[data-card="2"] {
+  animation: cardShuffle 1s ease-in-out 2s 1 normal;
+  z-index: 0;
+  transition: z-index 0s ease-in-out 2.5s;
+}
+
+/* Continuous shuffle animation */
+.card-shuffle-list.is-shuffling {
+  animation: continuousShuffle 9s linear infinite;
+}
+
+@keyframes continuousShuffle {
+  0%,
+  33.33% {
+    /* First shuffle cycle */
+  }
+  33.34%,
+  66.66% {
+    /* Second shuffle cycle */
+  }
+  66.67%,
+  100% {
+    /* Third shuffle cycle */
+  }
+}
+
+.card-shuffle {
+  display: flex;
+  width: 84px;
+  height: 56px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--neutral-0);
+  box-shadow: 0 0 0 0.735px rgba(0, 0, 0, 0.02),
+    0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04), 0 2.94px 5.88px 0 rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.card-shuffle-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
 .submit-search-button {
   width: 32px;
   height: 32px;

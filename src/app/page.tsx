@@ -23,6 +23,9 @@ export default function Home() {
   const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
   const [loadingTextTransform, setLoadingTextTransform] = useState('translateY(6px)');
   const animationRef = useRef<NodeJS.Timeout | null>(null);
+  const shuffleRef = useRef<NodeJS.Timeout | null>(null);
+  const [isCardShuffling, setIsCardShuffling] = useState(false);
+
 
   // All 75 London neighborhoods
   const allImages = [
@@ -229,29 +232,119 @@ export default function Home() {
   const loadingTexts = [
     "Calibrating recommendations...",
     "Mapping destinations...",
-    "Ranking locations...",
-    "Personalising results...",
-    "Analysing dataset..."
+    "Ranking locations..."
   ];
+
+  // Random HQ images for card shuffle
+  const allHQImages = [
+    "/HQ-images/barking.webp",
+    "/HQ-images/battersea.webp",
+    "/HQ-images/beckenham+penge.webp",
+    "/HQ-images/bermondsey+old_southwark.webp",
+    "/HQ-images/bethnal_green+stepney.webp",
+    "/HQ-images/bexleyheath+crayford.webp",
+    "/HQ-images/brent_east.webp",
+    "/HQ-images/brent_west.webp",
+    "/HQ-images/brentford+isleworth.webp",
+    "/HQ-images/bromley+biggin_hill.webp",
+    "/HQ-images/carshalton+wallington.webp",
+    "/HQ-images/chelsea+fulham.webp",
+    "/HQ-images/chingford+woodford_green.webp",
+    "/HQ-images/chipping_barnet.webp",
+    "/HQ-images/cities_of_london_and_westminster.webp",
+    "/HQ-images/clapham+brixton_hill.webp",
+    "/HQ-images/croydon_east.webp",
+    "/HQ-images/croydon_south.webp",
+    "/HQ-images/croydon_west.webp",
+    "/HQ-images/dagenham+rainham.webp",
+    "/HQ-images/dulwich+west_norwood.webp",
+    "/HQ-images/ealing_central+acton.webp",
+    "/HQ-images/ealing_north.webp",
+    "/HQ-images/ealing_southall.webp",
+    "/HQ-images/east_ham.webp",
+    "/HQ-images/edmonton+winchmore_hill.webp",
+    "/HQ-images/eltham+chislehurst.webp",
+    "/HQ-images/enfield_north.webp",
+    "/HQ-images/erith+thamesmead.webp",
+    "/HQ-images/feltham+heston.webp",
+    "/HQ-images/finchley+golders_green.webp",
+    "/HQ-images/greenwich+woolwich.webp",
+    "/HQ-images/hackney_north+stoke_newington.webp",
+    "/HQ-images/hackney_south+shoreditch.webp",
+    "/HQ-images/hammersmith+chiswick.webp",
+    "/HQ-images/hampstead+highgate.webp",
+    "/HQ-images/harrow_east.webp",
+    "/HQ-images/harrow_west.webp",
+    "/HQ-images/hayes+harlington.webp",
+    "/HQ-images/hendon.webp",
+    "/HQ-images/holborn+st_pancras.webp",
+    "/HQ-images/hornchurch+upminster.webp",
+    "/HQ-images/hornsey+friern_barnet.webp",
+    "/HQ-images/ilford_north.webp",
+    "/HQ-images/ilford_south.webp",
+    "/HQ-images/islington_north.webp",
+    "/HQ-images/islington_south+finsbury.webp",
+    "/HQ-images/kensington+bayswater.webp",
+    "/HQ-images/kingston+surbiton.webp",
+    "/HQ-images/lewisham_east.webp",
+    "/HQ-images/lewisham_north.webp",
+    "/HQ-images/lewisham+west+east_dulwich.webp",
+    "/HQ-images/leyton+wanstead.webp",
+    "/HQ-images/mitcham+morden.webp",
+    "/HQ-images/old_bexley+sidcup.webp",
+    "/HQ-images/orpington.webp",
+    "/HQ-images/peckham.webp",
+    "/HQ-images/poplar+limehouse.webp",
+    "/HQ-images/putney.webp",
+    "/HQ-images/queen's_park+maida_vale.webp",
+    "/HQ-images/richmond_park.webp",
+    "/HQ-images/romford.webp",
+    "/HQ-images/ruislip+northwood+pinner.webp",
+    "/HQ-images/southgate+wood_green.webp",
+    "/HQ-images/stratford+bow.webp",
+    "/HQ-images/streatham+croydon_north.webp",
+    "/HQ-images/sutton+cheam.webp",
+    "/HQ-images/tooting.webp",
+    "/HQ-images/tottenham.webp",
+    "/HQ-images/twickenham.webp",
+    "/HQ-images/uxbridge+south_ruislip.webp",
+    "/HQ-images/vauxhall+camberwell_green.webp",
+    "/HQ-images/walthamstow.webp",
+    "/HQ-images/west_ham+beckton.webp",
+    "/HQ-images/wimbledon.webp"
+  ];
+
+  const getRandomShuffleImages = () => {
+    const shuffled = [...allHQImages].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 3);
+  };
+
+  const [shuffleImages, setShuffleImages] = useState(getRandomShuffleImages());
 
   const handleTestLoad = (e: React.MouseEvent) => {
     e.preventDefault();
     console.log('Test Load clicked!');
     
-    // Clear any existing animation
+    // Clear any existing animations
     if (animationRef.current) {
       clearTimeout(animationRef.current);
       animationRef.current = null;
     }
+    if (shuffleRef.current) {
+      clearTimeout(shuffleRef.current);
+      shuffleRef.current = null;
+    }
     
-    // Reset all states
+    // Reset all states and generate new random images
     setIsLoading(true);
     setLoadingTextIndex(0);
     setLoadingTextOpacity(0);
     setLoadingTextTransform('translateY(6px)');
+    setIsCardShuffling(false);
+    setShuffleImages(getRandomShuffleImages());
     console.log('isLoading set to true');
     
-    // After 5 seconds, start fade out
+    // After 8 seconds, start fade out
     setTimeout(() => {
       console.log('Starting fade out...');
       const loadingDiv = document.querySelector('.loading-state') as HTMLElement;
@@ -262,15 +355,19 @@ export default function Home() {
         setTimeout(() => {
           loadingDiv.style.display = 'none';
           setIsLoading(false);
-          // Clear animation ref when done
+          // Clear animation refs when done
           if (animationRef.current) {
             clearTimeout(animationRef.current);
             animationRef.current = null;
           }
+          if (shuffleRef.current) {
+            clearTimeout(shuffleRef.current);
+            shuffleRef.current = null;
+          }
           console.log('Loading state hidden');
         }, 200);
       }
-    }, 5000);
+    }, 8000);
   };
 
   // Typing animation effect
@@ -313,7 +410,7 @@ export default function Home() {
       setLoadingTextOpacity(1);
       setLoadingTextTransform('translateY(0px)');
       
-      // After 1s, fade out and slide up
+      // After 2s, fade out and slide up
       const fadeOutTimeout = setTimeout(() => {
         setLoadingTextOpacity(0);
         setLoadingTextTransform('translateY(-6px)');
@@ -329,14 +426,14 @@ export default function Home() {
         
         // Store timeout for cleanup
         animationRef.current = nextTextTimeout;
-      }, 1000);
+      }, 2000);
       
       // Store timeout for cleanup
       animationRef.current = fadeOutTimeout;
     };
 
     // Start the animation cycle
-    animationRef.current = setTimeout(animateText, 50);
+    animationRef.current = setTimeout(animateText, 500);
 
     return () => {
       // Cleanup animation on unmount or when isLoading changes
@@ -347,21 +444,74 @@ export default function Home() {
     };
   }, [isLoading, loadingTexts.length]);
 
+  // Card shuffle animation effect
+  useEffect(() => {
+    if (!isLoading) return;
+
+    const startShuffle = () => {
+      setIsCardShuffling(true);
+      
+      // Toggle shuffle state every 3 seconds
+      shuffleRef.current = setTimeout(() => {
+        setIsCardShuffling(false);
+        
+        // Start next shuffle cycle
+        shuffleRef.current = setTimeout(startShuffle, 100); // Brief pause before next shuffle
+      }, 3000); // Shuffle duration
+    };
+
+    // Start the shuffle cycle
+    shuffleRef.current = setTimeout(startShuffle, 500); // Start after 500ms
+
+    return () => {
+      // Cleanup shuffle animation on unmount or when isLoading changes
+      if (shuffleRef.current) {
+        clearTimeout(shuffleRef.current);
+        shuffleRef.current = null;
+      }
+    };
+  }, [isLoading]);
+
     return (
     <>
                 {/* Test Load State */}
           {isLoading && (
             <div className="loading-state">
-              <div className="loading-text-wrap">
-                <div 
-                  className="loading-text body-medium"
-                  style={{
-                    opacity: loadingTextOpacity,
-                    transform: loadingTextTransform,
-                    transition: 'opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)'
-                  }}
-                >
-                  {loadingTexts[loadingTextIndex] ? loadingTexts[loadingTextIndex] : ''}
+              <div className="loading-content">
+                {/* Card Shuffle Section */}
+                <div className="card-shuffle-wrapper">
+                  <ul className={`card-shuffle-list ${isCardShuffling ? 'is-shuffling' : ''}`}>
+                    {[0, 1, 2].map((cardIndex, index) => (
+                      <li 
+                        key={cardIndex} 
+                        className="card-shuffle-item" 
+                        data-card={index}
+                      >
+                        <div className="card-shuffle">
+                          <img 
+                            src={shuffleImages[cardIndex]} 
+                            alt={`Card ${cardIndex}`}
+                            className="card-shuffle-image"
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                
+                {/* Loading Text Section */}
+                <div className="loading-text-wrap">
+                  <div 
+                    className="loading-text body-medium"
+                    style={{
+                      opacity: loadingTextOpacity,
+                      transform: loadingTextTransform,
+                      transition: 'opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)',
+                      color: 'var(--neutral-400)'
+                    }}
+                  >
+                    {loadingTexts[loadingTextIndex] ? loadingTexts[loadingTextIndex] : ''}
+                  </div>
                 </div>
               </div>
             </div>
