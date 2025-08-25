@@ -28,28 +28,118 @@ export default function Home() {
   const [searchResults, setSearchResults] = useState<string>('');
   const [showResultsModal, setShowResultsModal] = useState(false);
 
+  // GSS Code mapping for constituency images
+  const getImagePath = (constituencyName: string, quality: 'hq' | 'lq' = 'hq') => {
+    const gssMapping: { [key: string]: string } = {
+      'barking': 'E14001073',
+      'battersea': 'E14001081',
+      'beckenham+penge': 'E14001083',
+      'bermondsey+old_southwark': 'E14001085',
+      'bethnal_green+stepney': 'E14001086',
+      'bexleyheath+crayford': 'E14001089',
+      'brent_east': 'E14001122',
+      'brent_west': 'E14001123',
+      'brentford+isleworth': 'E14001124',
+      'bromley+biggin_hill': 'E14001137',
+      'carshalton+wallington': 'E14001153',
+      'chelsea+fulham': 'E14001160',
+      'chingford+woodford_green': 'E14001167',
+      'chipping_barnet': 'E14001169',
+      'cities_of_london_and_westminster': 'E14001172',
+      'clapham+brixton_hill': 'E14001175',
+      'croydon_east': 'E14001186',
+      'croydon_south': 'E14001187',
+      'croydon_west': 'E14001188',
+      'dagenham+rainham': 'E14001189',
+      'dulwich+west_norwood': 'E14001205',
+      'ealing_central+acton': 'E14001207',
+      'ealing_north': 'E14001208',
+      'ealing_southall': 'E14001209',
+      'east_ham': 'E14001213',
+      'edmonton+winchmore_hill': 'E14001221',
+      'eltham+chislehurst': 'E14001223',
+      'enfield_north': 'E14001225',
+      'erith+thamesmead': 'E14001229',
+      'feltham+heston': 'E14001236',
+      'finchley+golders_green': 'E14001238',
+      'greenwich+woolwich': 'E14001257',
+      'hackney_north+stoke_newington': 'E14001259',
+      'hackney_south+shoreditch': 'E14001260',
+      'hammersmith+chiswick': 'E14001264',
+      'hampstead+highgate': 'E14001265',
+      'harrow_east': 'E14001270',
+      'harrow_west': 'E14001271',
+      'hayes+harlington': 'E14001276',
+      'hendon': 'E14001279',
+      'holborn+st_pancras': 'E14001290',
+      'hornchurch+upminster': 'E14001292',
+      'hornsey+friern_barnet': 'E14001293',
+      'ilford_north': 'E14001300',
+      'ilford_south': 'E14001301',
+      'islington_north': 'E14001305',
+      'islington_south+finsbury': 'E14001306',
+      'kensington+bayswater': 'E14001310',
+      'kingston+surbiton': 'E14001312',
+      'lewisham_east': 'E14001331',
+      'lewisham_north': 'E14001332',
+      'lewisham+west+east_dulwich': 'E14001333',
+      'leyton+wanstead': 'E14001334',
+      'mitcham+morden': 'E14001371',
+      'old_bexley+sidcup': 'E14001414',
+      'orpington': 'E14001417',
+      'peckham': 'E14001421',
+      'poplar+limehouse': 'E14001430',
+      'putney': 'E14001434',
+      'queen\'s_park+maida_vale': 'E14001435',
+      'richmond_park': 'E14001445',
+      'romford': 'E14001448',
+      'ruislip+northwood+pinner': 'E14001454',
+      'southgate+wood_green': 'E14001503',
+      'stratford+bow': 'E14001525',
+      'streatham+croydon_north': 'E14001527',
+      'sutton+cheam': 'E14001534',
+      'tooting': 'E14001550',
+      'tottenham': 'E14001553',
+      'twickenham': 'E14001556',
+      'uxbridge+south_ruislip': 'E14001558',
+      'vauxhall+camberwell_green': 'E14001559',
+      'walthamstow': 'E14001563',
+      'west_ham+beckton': 'E14001576',
+      'wimbledon': 'E14001586'
+    };
 
-  // All 75 London neighborhoods
+    const gssCode = gssMapping[constituencyName];
+    if (!gssCode) {
+      console.warn(`No GSS code found for constituency: ${constituencyName}`);
+      return `/${quality === 'hq' ? 'HQ-images' : 'LQ-images'}/${constituencyName}.webp`; // fallback to old path
+    }
+
+    // Convert constituency name to underscore format for new naming convention
+    const underscoreName = constituencyName.replace(/[+']/g, '_').toLowerCase();
+    return `/${quality === 'hq' ? 'HQ-images' : 'LQ-images'}/${gssCode}_${underscoreName}_${quality}.webp`;
+  };
+
+  // All 75 London neighborhoods - now using GSS codes
   const allImages = [
-    'barking.webp', 'battersea.webp', 'beckenham+penge.webp', 'bermondsey+old_southwark.webp',
-    'bethnal_green+stepney.webp', 'bexleyheath+crayford.webp', 'brent_east.webp', 'brent_west.webp',
-    'brentford+isleworth.webp', 'bromley+biggin_hill.webp', 'carshalton+wallington.webp', 'chelsea+fulham.webp',
-    'chingford+woodford_green.webp', 'chipping_barnet.webp', 'cities_of_london_and_westminster.webp', 'clapham+brixton_hill.webp',
-    'croydon_east.webp', 'croydon_south.webp', 'croydon_west.webp', 'dagenham+rainham.webp',
-    'dulwich+west_norwood.webp', 'ealing_central+acton.webp', 'ealing_north.webp', 'ealing_southall.webp',
-    'east_ham.webp', 'edmonton+winchmore_hill.webp', 'eltham+chislehurst.webp', 'enfield_north.webp',
-    'erith+thamesmead.webp', 'feltham+heston.webp', 'finchley+golders_green.webp', 'greenwich+woolwich.webp',
-    'hackney_north+stoke_newington.webp', 'hackney_south+shoreditch.webp', 'hammersmith+chiswick.webp', 'hampstead+highgate.webp',
-    'harrow_east.webp', 'harrow_west.webp', 'hayes+harlington.webp', 'hendon.webp',
-    'holborn+st_pancras.webp', 'hornchurch+upminster.webp', 'hornsey+friern_barnet.webp', 'ilford_north.webp',
-    'ilford_south.webp', 'islington_north.webp', 'islington_south+finsbury.webp', 'kensington+bayswater.webp',
-    'kingston+surbiton.webp', 'lewisham_east.webp', 'lewisham_north.webp', 'lewisham+west+east_dulwich.webp',
-    'leyton+wanstead.webp', 'mitcham+morden.webp', 'old_bexley+sidcup.webp', 'orpington.webp',
-    'peckham.webp', 'poplar+limehouse.webp', 'putney.webp', 'queen\'s_park+maida_vale.webp',
-    'richmond_park.webp', 'romford.webp', 'ruislip+northwood+pinner.webp', 'southgate+wood_green.webp',
-    'stratford+bow.webp', 'streatham+croydon_north.webp', 'sutton+cheam.webp', 'tooting.webp',
-    'tottenham.webp', 'twickenham.webp', 'uxbridge+south_ruislip.webp', 'vauxhall+camberwell_green.webp',
-    'walthamstow.webp', 'west_ham+beckton.webp', 'wimbledon.webp'
+    'barking', 'battersea', 'beckenham+penge', 'bermondsey+old_southwark',
+    'bethnal_green+stepney', 'bexleyheath+crayford', 'brent_east', 'brent_west',
+    'brentford+isleworth', 'bromley+biggin_hill', 'carshalton+wallington', 'chelsea+fulham',
+    'chingford+woodford_green', 'chipping_barnet', 'cities_of_london_and_westminster', 'clapham+brixton_hill',
+    'croydon_east', 'croydon_south', 'croydon_west', 'dagenham+rainham',
+    'dulwich+west_norwood', 'ealing_central+acton', 'ealing_north', 'ealing_southall',
+    'east_ham', 'edmonton+winchmore_hill', 'eltham+chislehurst', 'enfield_north',
+    'erith+thamesmead', 'feltham+heston', 'finchley+golders_green', 'greenwich+woolwich',
+    'hackney_north+stoke_newington', 'hackney_south+shoreditch', 'hammersmith+chiswick', 'hampstead+highgate',
+    'harrow_east', 'harrow_west', 'hayes+harlington', 'hendon',
+    'holborn+st_pancras', 'hornchurch+upminster', 'hornsey+friern_barnet', 'ilford_north',
+    'ilford_south', 'islington_north', 'islington_south+finsbury', 'kensington+bayswater',
+    'kingston+surbiton', 'lewisham_east', 'lewisham_north', 'lewisham+west+east_dulwich',
+    'leyton+wanstead', 'mitcham+morden', 'old_bexley+sidcup', 'orpington',
+    'peckham', 'poplar+limehouse', 'putney', 'queen\'s_park+maida_vale',
+    'richmond_park', 'romford', 'ruislip+northwood+pinner', 'southgate+wood_green',
+    'stratford+bow', 'streatham+croydon_north', 'sutton+cheam', 'tooting',
+    'tottenham', 'twickenham', 'uxbridge+south_ruislip', 'vauxhall+camberwell_green',
+    'walthamstow', 'west_ham+beckton', 'wimbledon'
   ];
 
   useEffect(() => {
@@ -133,7 +223,7 @@ export default function Home() {
     setShuffledImages(shuffled);
     
     // Also preload the current display images so first hover is instant
-    const currentDisplayImages = ['leyton+wanstead.webp', 'bethnal_green+stepney.webp', 'kensington+bayswater.webp'];
+    const currentDisplayImages = ['leyton+wanstead', 'bethnal_green+stepney', 'kensington+bayswater'];
     
     // Prefetch first 3 shuffled images + current display images
     const initialPrefetch = shuffled.slice(0, 3);
@@ -143,13 +233,13 @@ export default function Home() {
     // Actually preload the shuffled images
     initialPrefetch.forEach(imageName => {
       const preloadImg = new window.Image();
-      preloadImg.src = `/LQ-images/${imageName}`;
+      preloadImg.src = getImagePath(imageName, 'lq');
     });
     
     // Also preload current display images for instant first hover
     currentDisplayImages.forEach(imageName => {
       const preloadImg = new window.Image();
-      preloadImg.src = `/LQ-images/${imageName}`;
+      preloadImg.src = getImagePath(imageName, 'lq');
     });
   }, []);
 
@@ -162,7 +252,7 @@ export default function Home() {
     if (img) {
       // Use the first prefetched image (guaranteed to be loaded)
       const nextImage = prefetchedImages[0];
-      img.src = `/LQ-images/${nextImage}`;
+      img.src = getImagePath(nextImage, 'lq');
       
       // Remove used image from prefetch queue
       const remainingPrefetched = prefetchedImages.slice(1);
@@ -178,7 +268,7 @@ export default function Home() {
       
       // Preload the new image
       const preloadImg = new window.Image();
-      preloadImg.src = `/LQ-images/${newImageToPrefetch}`;
+      preloadImg.src = getImagePath(newImageToPrefetch, 'lq');
       
       // Update state
       setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
@@ -281,87 +371,31 @@ export default function Home() {
     "Ranking locations..."
   ];
 
-  // Random LQ images for card shuffle
-  const allHQImages = [
-    "/LQ-images/barking.webp",
-    "/LQ-images/battersea.webp",
-    "/LQ-images/beckenham+penge.webp",
-    "/LQ-images/bermondsey+old_southwark.webp",
-    "/LQ-images/bethnal_green+stepney.webp",
-    "/LQ-images/bexleyheath+crayford.webp",
-    "/LQ-images/brent_east.webp",
-    "/LQ-images/brent_west.webp",
-    "/LQ-images/brentford+isleworth.webp",
-    "/LQ-images/bromley+biggin_hill.webp",
-    "/LQ-images/carshalton+wallington.webp",
-    "/LQ-images/chelsea+fulham.webp",
-    "/LQ-images/chingford+woodford_green.webp",
-    "/LQ-images/chipping_barnet.webp",
-    "/LQ-images/cities_of_london_and_westminster.webp",
-    "/LQ-images/clapham+brixton_hill.webp",
-    "/LQ-images/croydon_east.webp",
-    "/LQ-images/croydon_south.webp",
-    "/LQ-images/croydon_west.webp",
-    "/LQ-images/dagenham+rainham.webp",
-    "/LQ-images/dulwich+west_norwood.webp",
-    "/LQ-images/ealing_central+acton.webp",
-    "/LQ-images/ealing_north.webp",
-    "/LQ-images/ealing_southall.webp",
-    "/LQ-images/east_ham.webp",
-    "/LQ-images/edmonton+winchmore_hill.webp",
-    "/LQ-images/eltham+chislehurst.webp",
-    "/LQ-images/enfield_north.webp",
-    "/LQ-images/erith+thamesmead.webp",
-    "/LQ-images/feltham+heston.webp",
-    "/LQ-images/finchley+golders_green.webp",
-    "/LQ-images/greenwich+woolwich.webp",
-    "/LQ-images/hackney_north+stoke_newington.webp",
-    "/LQ-images/hackney_south+shoreditch.webp",
-    "/LQ-images/hammersmith+chiswick.webp",
-    "/LQ-images/hampstead+highgate.webp",
-    "/LQ-images/harrow_east.webp",
-    "/LQ-images/harrow_west.webp",
-    "/LQ-images/hayes+harlington.webp",
-    "/LQ-images/hendon.webp",
-    "/LQ-images/holborn+st_pancras.webp",
-    "/LQ-images/hornchurch+upminster.webp",
-    "/LQ-images/hornsey+friern_barnet.webp",
-    "/LQ-images/ilford_north.webp",
-    "/LQ-images/ilford_south.webp",
-    "/LQ-images/islington_north.webp",
-    "/LQ-images/islington_south+finsbury.webp",
-    "/LQ-images/kensington+bayswater.webp",
-    "/LQ-images/kingston+surbiton.webp",
-    "/LQ-images/lewisham_east.webp",
-    "/LQ-images/lewisham_north.webp",
-    "/LQ-images/lewisham+west+east_dulwich.webp",
-    "/LQ-images/leyton+wanstead.webp",
-    "/LQ-images/mitcham+morden.webp",
-    "/LQ-images/old_bexley+sidcup.webp",
-    "/LQ-images/orpington.webp",
-    "/LQ-images/peckham.webp",
-    "/LQ-images/poplar+limehouse.webp",
-    "/LQ-images/putney.webp",
-    "/LQ-images/queen's_park+maida_vale.webp",
-    "/LQ-images/richmond_park.webp",
-    "/LQ-images/romford.webp",
-    "/LQ-images/ruislip+northwood+pinner.webp",
-    "/LQ-images/southgate+wood_green.webp",
-    "/LQ-images/stratford+bow.webp",
-    "/LQ-images/streatham+croydon_north.webp",
-    "/LQ-images/sutton+cheam.webp",
-    "/LQ-images/tooting.webp",
-    "/LQ-images/tottenham.webp",
-    "/LQ-images/twickenham.webp",
-    "/LQ-images/uxbridge+south_ruislip.webp",
-    "/LQ-images/vauxhall+camberwell_green.webp",
-    "/LQ-images/walthamstow.webp",
-    "/LQ-images/west_ham+beckton.webp",
-    "/LQ-images/wimbledon.webp"
+  // Random LQ images for card shuffle - now using constituency names that getImagePath will convert
+  const allLQImageNames = [
+    'barking', 'battersea', 'beckenham+penge', 'bermondsey+old_southwark',
+    'bethnal_green+stepney', 'bexleyheath+crayford', 'brent_east', 'brent_west',
+    'brentford+isleworth', 'bromley+biggin_hill', 'carshalton+wallington', 'chelsea+fulham',
+    'chingford+woodford_green', 'chipping_barnet', 'cities_of_london_and_westminster', 'clapham+brixton_hill',
+    'croydon_east', 'croydon_south', 'croydon_west', 'dagenham+rainham',
+    'dulwich+west_norwood', 'ealing_central+acton', 'ealing_north', 'ealing_southall',
+    'east_ham', 'edmonton+winchmore_hill', 'eltham+chislehurst', 'enfield_north',
+    'erith+thamesmead', 'feltham+heston', 'finchley+golders_green', 'greenwich+woolwich',
+    'hackney_north+stoke_newington', 'hackney_south+shoreditch', 'hammersmith+chiswick', 'hampstead+highgate',
+    'harrow_east', 'harrow_west', 'hayes+harlington', 'hendon',
+    'holborn+st_pancras', 'hornchurch+upminster', 'hornsey+friern_barnet', 'ilford_north',
+    'ilford_south', 'islington_north', 'islington_south+finsbury', 'kensington+bayswater',
+    'kingston+surbiton', 'lewisham_east', 'lewisham_north', 'lewisham+west+east_dulwich',
+    'leyton+wanstead', 'mitcham+morden', 'old_bexley+sidcup', 'orpington',
+    'peckham', 'poplar+limehouse', 'putney', 'queen\'s_park+maida_vale',
+    'richmond_park', 'romford', 'ruislip+northwood+pinner', 'southgate+wood_green',
+    'stratford+bow', 'streatham+croydon_north', 'sutton+cheam', 'tooting',
+    'tottenham', 'twickenham', 'uxbridge+south_ruislip', 'vauxhall+camberwell_green',
+    'walthamstow', 'west_ham+beckton', 'wimbledon'
   ];
 
   const getRandomShuffleImages = () => {
-    const shuffled = [...allHQImages].sort(() => Math.random() - 0.5);
+    const shuffled = [...allLQImageNames].sort(() => Math.random() - 0.5);
     return shuffled.slice(0, 3);
   };
 
@@ -535,7 +569,7 @@ export default function Home() {
                       >
                         <div className="card-shuffle">
                           <img 
-                            src={shuffleImages[cardIndex]} 
+                            src={getImagePath(shuffleImages[cardIndex], 'lq')} 
                             alt={`Card ${cardIndex}`}
                             className="card-shuffle-image"
                           />
@@ -683,13 +717,13 @@ export default function Home() {
           <div className="flex-v-16 width-504">
             <div className="minis">
               <div className="mini-wrapper centre" onMouseEnter={handleMiniHover}>
-                <img src="/LQ-images/leyton+wanstead.webp" alt="Mini Card" />
+                <img src={getImagePath('leyton+wanstead', 'lq')} alt="Mini Card" />
               </div>
               <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
-                <img src="/LQ-images/bethnal_green+stepney.webp" alt="Mini Card Left" />
+                <img src={getImagePath('bethnal_green+stepney', 'lq')} alt="Mini Card Left" />
               </div>
               <div className="mini-wrapper right" onMouseEnter={handleMiniHover}>
-                <img src="/LQ-images/kensington+bayswater.webp" alt="Mini Card Right" />
+                <img src={getImagePath('kensington+bayswater', 'lq')} alt="Mini Card Right" />
               </div>
             </div>
             <div className="flex-v-8">
