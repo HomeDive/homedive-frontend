@@ -685,6 +685,40 @@ img {
   width: 100%;
 }
 
+.flex-v-4 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.flex-v-4.lhs {
+  align-items: flex-start;
+}
+
+.flex-v-4.rhs {
+  align-items: flex-end;
+}
+
+.flex-v-6 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.flex-v-6.lhs {
+  align-items: flex-start;
+}
+
+.flex-v-6.rhs {
+  align-items: flex-end;
+}
+
 .flex-v-16 {
   display: flex;
   flex-direction: column;
@@ -692,6 +726,14 @@ img {
   align-items: center;
   gap: 16px;
   width: 100%;
+}
+
+.flex-v-16.lhs {
+  align-items: flex-start;
+}
+
+.flex-v-16.rhs {
+  align-items: flex-end;
 }
 
 .flex-v-8 {
@@ -787,6 +829,21 @@ img {
   gap: 16px;
   justify-content: center;
   align-items: center;
+}
+
+.flex-h-24 {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-h-24.lhs {
+  justify-content: flex-start;
+}
+
+.flex-h-24.rhs {
+  justify-content: flex-end;
 }
 
 .search-wrapper {
@@ -1349,7 +1406,8 @@ img {
   max-width: 800px;
   max-height: 80%;
   overflow: hidden;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .test-result-header {
@@ -1399,7 +1457,7 @@ img {
   margin: 0;
   white-space: pre-wrap;
   word-wrap: break-word;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
   font-size: 12px;
   line-height: 1.4;
   color: #374151;
@@ -1407,4 +1465,147 @@ img {
   padding: 16px;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
+}
+
+/* Search Results Styling */
+.result-div-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  padding: 32px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: all 400ms cubic-bezier(0.6, 0.6, 0, 1);
+  cursor: pointer;
+}
+
+.result-div-wrapper:hover {
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-50, #f6f6f6);
+}
+
+.result-div-lhs {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.result-div-lhs > * {
+  width: 100%;
+}
+
+.result-data-flex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+}
+
+.result-icon-pill {
+  display: flex;
+  padding: 6px 10px 6px 8px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-50, #f6f6f6);
+}
+
+.result-answer {
+  display: flex;
+  padding: 6px 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+  background: var(--brand-500, #24a890);
+}
+
+.constituency-name {
+  color: var(--neutral-950);
+}
+
+.constituency-description {
+  color: var(--neutral-600);
+}
+
+.feature-name {
+  color: var(--neutral-900);
+}
+
+.feature-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--brand-500);
+}
+
+.feature-score {
+  color: var(--neutral-0);
+}
+
+.result-image-div {
+  display: flex;
+  position: relative;
+  width: 440px;
+  height: 240px;
+  padding: 8px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 0 0 2.783px rgba(0, 0, 0, 0.02),
+    0 5.565px 16.695px 0 rgba(0, 0, 0, 0.04),
+    0 11.13px 22.26px 0 rgba(0, 0, 0, 0.1);
+}
+
+.result-image {
+  border-radius: 16px;
+  background-size: cover;
+  background-repeat: no-repeat;
+  width: 100%;
+  height: 100%;
+}
+
+.saved-button {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.saved-button svg {
+  transition: all 0.2s ease;
+}
+
+.saved-button:active {
+  transform: scale(0.9);
+  transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Test Styles - Remove after testing */
+.check-styles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: var(--neutral-0);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

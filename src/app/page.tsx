@@ -3,6 +3,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { getFeatureIcon } from '../components/icons/FeatureIcons';
+
+// Feature labels mapping for user-friendly display
+const FEATURE_LABELS = {
+  airport_distance: "Airport Distance",
+  public_transport: "Public Transport", 
+  hospital_distance: "Hospital Distance",
+  nature_access: "Nature Access",
+  female_safety: "Female Safety",
+  broadband_speed: "Broadband Speed",
+  air_quality: "Air Quality",
+  school_outcomes: "School Outcomes",
+  school_density: "School Density",
+  crime_rate: "Crime Rate",
+  house_price: "House Price"
+};
 
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
@@ -27,6 +43,20 @@ export default function Home() {
   const [isCardShuffling, setIsCardShuffling] = useState(false);
   const [searchResults, setSearchResults] = useState<string>('');
   const [showResultsModal, setShowResultsModal] = useState(false);
+  const [savedItems, setSavedItems] = useState<Set<string>>(new Set());
+
+  // Function to toggle saved state
+  const toggleSaved = (constituencyId: string) => {
+    setSavedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(constituencyId)) {
+        newSet.delete(constituencyId);
+      } else {
+        newSet.add(constituencyId);
+      }
+      return newSet;
+    });
+  };
 
   // GSS Code mapping for constituency images
   const getImagePath = (constituencyName: string, quality: 'hq' | 'lq' = 'hq') => {
@@ -823,6 +853,87 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Test Styles - Remove after testing */}
+      <div className="check-styles">
+        <div className="result-div-wrapper">
+          <div className="result-div-lhs">
+            <div className="flex-v-4 lhs">
+              <div className="constituency-name display-small">Battersea</div>
+              <div className="constituency-description body-medium">
+                Battersea is a vibrant and well-connected constituency, known for its riverside charm, thriving local communities, and proximity to central London and many other exciting parts of the city.
+              </div>
+            </div>
+            <div className="flex-v-16 lhs">
+              <div className="flex-h-16 lhs">
+                <div className="result-data-flex">
+                  <div className="result-icon-pill">
+                    <div className="feature-icon">
+                      {getFeatureIcon('distance_from_airport_km')}
+                    </div>
+                    <div className="feature-name label-small">Airport Distance</div>
+                  </div>
+                  <div className="result-answer">
+                    <div className="feature-score label-small">8.63km</div>
+                  </div>
+                </div>
+                <div className="result-data-flex">
+                  <div className="result-icon-pill">
+                    <div className="feature-icon">
+                      {getFeatureIcon('school_outcomes%')}
+                    </div>
+                    <div className="feature-name label-small">School Outcomes</div>
+                  </div>
+                  <div className="result-answer">
+                    <div className="feature-score label-small">74.46</div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex-h-16 lhs">
+                <div className="result-data-flex">
+                  <div className="result-icon-pill">
+                    <div className="feature-icon">
+                      {getFeatureIcon('air_quality%')}
+                    </div>
+                    <div className="feature-name label-small">Air Quality</div>
+                  </div>
+                  <div className="result-answer">
+                    <div className="feature-score label-small">24.38</div>
+                  </div>
+                </div>
+                <div className="result-data-flex">
+                  <div className="result-icon-pill">
+                    <div className="feature-icon">
+                      {getFeatureIcon('distance_from_hospital_km')}
+                    </div>
+                    <div className="feature-name label-small">Hospital Distance</div>
+                  </div>
+                  <div className="result-answer">
+                    <div className="feature-score label-small">24.38</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="result-image-div">
+            <div className="result-image" style={{backgroundImage: `url(${getImagePath('battersea', 'hq')})`}}></div>
+            <button 
+              className={`saved-button ${savedItems.has('battersea') ? 'saved' : ''}`}
+              onClick={() => toggleSaved('battersea')}
+            >
+              {savedItems.has('battersea') ? (
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z" fill="#FF4D70" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                </svg>
+              ) : (
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     </>
   
