@@ -25,6 +25,8 @@ export default function Home() {
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const [isCardShuffling, setIsCardShuffling] = useState(false);
+  const [searchResults, setSearchResults] = useState<string>('');
+  const [showResultsModal, setShowResultsModal] = useState(false);
 
 
   // All 75 London neighborhoods
@@ -186,19 +188,63 @@ export default function Home() {
 
   const handleClearSearch = (e: React.MouseEvent) => {
     e.preventDefault();
-    
-    if (searchInputRef.current && searchInputRef.current.value.trim() !== '') {
+    if (searchInputRef.current) {
+      searchInputRef.current.value = '';
+      setIsTyping(false);
       setIsClearing(true);
       
-      // Wait for animation to complete, then clear the text
+      // Reset placeholder typing
+      setPlaceholderText('');
+      setPlaceholderIndex(0);
+      setIsPlaceholderTyping(true);
+      
+      // Clear clearing state after animation
       setTimeout(() => {
-        if (searchInputRef.current) {
-          searchInputRef.current.value = '';
-          searchInputRef.current.focus(); // Keep the input focused
-        }
         setIsClearing(false);
         setIsTyping(false); // Reset typing state when cleared
       }, 400); // Match animation duration
+    }
+  };
+
+  const handleSubmitSearch = async () => {
+    const searchText = searchInputRef.current?.value || '';
+    
+    if (!searchText.trim()) return;
+    
+    console.log('Sending search request with text:', searchText);
+    console.log('Request URL:', '/api/search');
+    console.log('Request payload:', { userQuery: searchText });
+    
+    try {
+      // Use Next.js proxy route to avoid routing issues
+      const response = await fetch('/api/search', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userQuery: searchText })
+      });
+      
+          if (!response.ok) {
+      // Try to get the error response body to see what the backend is sending
+      try {
+        const errorData = await response.text();
+        console.log('Backend error response:', errorData);
+        throw new Error(`HTTP error! status: ${response.status} - Backend says: ${errorData}`);
+      } catch (parseError) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    }
+    
+          const data = await response.json();
+      console.log('Search response:', data);
+      
+      // Store results as plaintext and show modal
+      const resultsText = JSON.stringify(data, null, 2);
+      setSearchResults(resultsText);
+      setShowResultsModal(true);
+    } catch (error) {
+      console.error('Search failed:', error);
     }
   };
 
@@ -704,7 +750,7 @@ export default function Home() {
                   <div className="clear-search-button body-x-small" onClick={handleClearSearch}>
                     Clear Search
                   </div>
-                  <div className={`submit-search-button ${isTyping ? 'active' : ''}`}>
+                  <div className={`submit-search-button ${isTyping ? 'active' : ''}`} onClick={handleSubmitSearch}>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333" stroke="white" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
@@ -723,6 +769,26 @@ export default function Home() {
           </div>
         </div>
       </section>
+      
+      {/* Test Results Modal */}
+      {showResultsModal && (
+        <div className="test-result-modal">
+          <div className="test-result-content">
+            <div className="test-result-header">
+              <h3>Search Results (Raw Data)</h3>
+              <button 
+                className="test-result-close"
+                onClick={() => setShowResultsModal(false)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="test-result-body">
+              <pre>{searchResults}</pre>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
     </>
   

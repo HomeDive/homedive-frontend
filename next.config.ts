@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  devIndicators: false
+  devIndicators: false,
+  async rewrites() {
+    return [
+      {
+        source: '/api/search',
+        destination: 'http://localhost:8000/search',
+      },
+    ];
+  },
 };
 
 export default nextConfig;
