@@ -5,19 +5,19 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { getFeatureIcon } from '../components/icons/FeatureIcons';
 
-// Feature labels mapping for user-friendly display
+// Feature labels mapping for user-friendly display - matches backend FEATURE_COLUMNS exactly
 const FEATURE_LABELS = {
   distance_from_airport_km: "Airport Distance",
   ptal_23: "Public Transport", 
   distance_from_hospital_km: "Hospital Distance",
   constituency_good_access_nat: "Nature Access",
   avg_sexual_offences_pm: "Female Safety",
-  'broadband%': "Broadband Speed",
-  'air_quality%': "Air Quality",
-  'school_outcomes%': "School Outcomes",
+  "broadband%": "Broadband Speed",
+  "air_quality%": "Air Quality",
+  "school_outcomes%": "School Outcomes",
   schools_per_10k: "School Density",
   crimes_p1k_py: "Crime Rate",
-  'med_house_price_24£': "House Price",
+  "med_house_price_24£": "House Price",
   comm_art_gall_p100k: "Art Galleries",
   cinemas_p100k: "Cinemas",
   lgbt_venues_p100k: "LGBT Venues",
@@ -49,7 +49,8 @@ const formatFeatureValue = (featureName: string, value: number): string => {
   if (featureName === 'distance_from_airport_km' || featureName === 'distance_from_hospital_km') {
     return `${value.toFixed(2)}km`;
   } else if (featureName === 'med_house_price_24£') {
-    return `£${value.toFixed(0)}`;
+    // Format house price with £ and comma notation
+    return `£${value.toLocaleString()}`;
   } else {
     return value.toFixed(2);
   }
@@ -62,39 +63,21 @@ const getRandomFeatures = (allFeatures: string[], count: number): string[] => {
 };
 
 // Helper function to process search results
-const processSearchResults = (data: { featuresMean?: Record<string, number>; results?: Array<{ constituency_name?: string; name?: string }>; resultsSummary?: string }) => {
-  const extractedFeatures = data.featuresMean || {};
+const processSearchResults = (data: { featuresMean?: Record<string, number>; results?: Array<{ constituency_name?: string; name?: string; [key: string]: any }>; resultsSummary?: string }) => {
   const topResults = data.results || [];
   const resultsSummary = data.resultsSummary || '';
   
-  // Get all available features
-  const allFeatureNames = Object.keys(FEATURE_LABELS);
-  
-  const processedResults = topResults.slice(0, 3).map((result: { constituency_name?: string; name?: string }) => {
-    // Get extracted features for this result
-    const extractedFeatureNames = Object.keys(extractedFeatures);
-    let selectedFeatures: string[];
+  const processedResults = topResults.slice(0, 3).map((result: { constituency_name?: string; name?: string; [key: string]: any }) => {
+    // Get all feature names from FEATURE_LABELS that exist in this result
+    const availableFeatures = Object.keys(FEATURE_LABELS).filter(featureName => 
+      result.hasOwnProperty(featureName) && result[featureName] !== undefined
+    );
     
-    if (extractedFeatureNames.length === 4) {
-      selectedFeatures = extractedFeatureNames;
-    } else if (extractedFeatureNames.length > 4) {
-      // Randomly select 4 from extracted features
-      selectedFeatures = getRandomFeatures(extractedFeatureNames, 4);
-    } else {
-      // Supplement with random features to get to 4
-      const needed = 4 - extractedFeatureNames.length;
-      const randomFeatures = getRandomFeatures(
-        allFeatureNames.filter(f => !extractedFeatureNames.includes(f)), 
-        needed
-      );
-      selectedFeatures = [...extractedFeatureNames, ...randomFeatures];
-    }
-    
-    // Create feature objects
-    const features = selectedFeatures.map(featureName => ({
+    // Create feature objects using the individual constituency's data
+    const features = availableFeatures.map(featureName => ({
       name: featureName,
       displayName: FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] || featureName,
-      displayValue: formatFeatureValue(featureName, extractedFeatures[featureName] || Math.random())
+      displayValue: formatFeatureValue(featureName, result[featureName])
     }));
     
     return {
@@ -919,36 +902,19 @@ export default function Home() {
                         </div>
                       </div>
                       <div className="flex-v-16 lhs">
-                        <div className="flex-h-16 lhs">
-                          {result.features.slice(0, 2).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
-                            <div key={featureIndex} className="result-data-flex">
-                              <div className="result-icon-pill">
-                                <div className="feature-icon">
-                                  {getFeatureIcon(feature.name)}
-                                </div>
-                                <div className="feature-name label-small">{feature.displayName}</div>
+                        {result.features.map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
+                          <div key={featureIndex} className="result-data-flex">
+                            <div className="result-icon-pill">
+                              <div className="feature-icon">
+                                {getFeatureIcon(feature.name)}
                               </div>
-                              <div className="result-answer">
-                                <div className="feature-score label-small">{feature.displayValue}</div>
-                              </div>
+                              <div className="feature-name label-small">{feature.displayName}</div>
                             </div>
-                          ))}
-                        </div>
-                        <div className="flex-h-16 lhs">
-                          {result.features.slice(2, 4).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
-                            <div key={featureIndex + 2} className="result-data-flex">
-                              <div className="result-icon-pill">
-                                <div className="feature-icon">
-                                  {getFeatureIcon(feature.name)}
-                                </div>
-                                <div className="feature-name label-small">{feature.displayName}</div>
-                              </div>
-                              <div className="result-answer">
-                                <div className="feature-score label-small">{feature.displayValue}</div>
-                              </div>
+                            <div className="result-answer">
+                              <div className="feature-score label-small">{feature.displayValue}</div>
                             </div>
-                          ))}
-                        </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                     <div className="result-image-div">
