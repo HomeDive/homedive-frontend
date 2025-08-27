@@ -3,6 +3,91 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { getFeatureIcon } from '../components/icons/FeatureIcons';
+
+// Feature labels mapping for user-friendly display
+const FEATURE_LABELS = {
+  distance_from_airport_km: "Airport Distance",
+  ptal_23: "Public Transport", 
+  distance_from_hospital_km: "Hospital Distance",
+  constituency_good_access_nat: "Nature Access",
+  avg_sexual_offences_pm: "Female Safety",
+  'broadband%': "Broadband Speed",
+  'air_quality%': "Air Quality",
+  'school_outcomes%': "School Outcomes",
+  schools_per_10k: "School Density",
+  crimes_p1k_py: "Crime Rate",
+  'med_house_price_24£': "House Price"
+};
+
+// Helper function to format constituency name
+const formatConstituencyName = (name: string): string => {
+  return name
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+    .replace(/\s+and\s+/g, ' & ');
+};
+
+// Helper function to format feature values
+const formatFeatureValue = (featureName: string, value: number): string => {
+  if (featureName === 'distance_from_airport_km' || featureName === 'distance_from_hospital_km') {
+    return `${value.toFixed(2)}km`;
+  } else if (featureName === 'med_house_price_24£') {
+    return `£${value.toFixed(0)}`;
+  } else {
+    return value.toFixed(2);
+  }
+};
+
+// Helper function to get random features
+const getRandomFeatures = (allFeatures: string[], count: number): string[] => {
+  const shuffled = [...allFeatures].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count);
+};
+
+// Helper function to process search results
+const processSearchResults = (data: any) => {
+  const extractedFeatures = data.featuresMean || {};
+  const topResults = data.results || [];
+  
+  // Get all available features
+  const allFeatureNames = Object.keys(FEATURE_LABELS);
+  
+  return topResults.slice(0, 3).map((result: any) => {
+    // Get extracted features for this result
+    const extractedFeatureNames = Object.keys(extractedFeatures);
+    let selectedFeatures: string[];
+    
+    if (extractedFeatureNames.length === 4) {
+      selectedFeatures = extractedFeatureNames;
+    } else if (extractedFeatureNames.length > 4) {
+      // Randomly select 4 from extracted features
+      selectedFeatures = getRandomFeatures(extractedFeatureNames, 4);
+    } else {
+      // Supplement with random features to get to 4
+      const needed = 4 - extractedFeatureNames.length;
+      const randomFeatures = getRandomFeatures(
+        allFeatureNames.filter(f => !extractedFeatureNames.includes(f)), 
+        needed
+      );
+      selectedFeatures = [...extractedFeatureNames, ...randomFeatures];
+    }
+    
+    // Create feature objects
+    const features = selectedFeatures.map(featureName => ({
+      name: featureName,
+      displayName: FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] || featureName,
+      displayValue: formatFeatureValue(featureName, extractedFeatures[featureName] || Math.random())
+    }));
+    
+    return {
+      constituencyName: result.constituency_name || result.name,
+      displayName: formatConstituencyName(result.constituency_name || result.name),
+      features
+    };
+  });
+};
 
 export default function Home() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
@@ -25,8 +110,23 @@ export default function Home() {
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const [isCardShuffling, setIsCardShuffling] = useState(false);
-  const [searchResults, setSearchResults] = useState<string>('');
-  const [showResultsModal, setShowResultsModal] = useState(false);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [showResults, setShowResults] = useState(false);
+  const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [savedItems, setSavedItems] = useState<Set<string>>(new Set());
+
+  // Function to toggle saved state
+  const toggleSaved = (constituencyId: string) => {
+    setSavedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(constituencyId)) {
+        newSet.delete(constituencyId);
+      } else {
+        newSet.add(constituencyId);
+      }
+      return newSet;
+    });
+  };
 
   // GSS Code mapping for constituency images
   const getImagePath = (constituencyName: string, quality: 'hq' | 'lq' = 'hq') => {
@@ -92,6 +192,7 @@ export default function Home() {
       'putney': 'E14001434',
       'queen\'s_park+maida_vale': 'E14001435',
       'richmond_park': 'E14001445',
+      'richmond park': 'E14001445',
       'romford': 'E14001448',
       'ruislip+northwood+pinner': 'E14001454',
       'southgate+wood_green': 'E14001503',
@@ -301,6 +402,19 @@ export default function Home() {
     
     if (!searchText.trim()) return;
     
+    // Start loading state
+    setIsSearchLoading(true);
+    setShowResults(false);
+    
+    // Start card shuffling animation
+    setIsCardShuffling(true);
+    setLoadingTextIndex(0);
+    setLoadingTextOpacity(0);
+    setLoadingTextTransform('translateY(6px)');
+    
+    // Generate new random shuffle images
+    setShuffleImages(getRandomShuffleImages());
+    
     console.log('Sending search request with text:', searchText);
     console.log('Request URL:', '/api/search');
     console.log('Request payload:', { userQuery: searchText });
@@ -326,13 +440,15 @@ export default function Home() {
       }
     }
     
-          const data = await response.json();
-      console.log('Search response:', data);
-      
-      // Store results as plaintext and show modal
-      const resultsText = JSON.stringify(data, null, 2);
-      setSearchResults(resultsText);
-      setShowResultsModal(true);
+                  const data = await response.json();
+        console.log('Search response:', data);
+        
+        // Process the backend response
+        const processedResults = processSearchResults(data);
+        setSearchResults(processedResults);
+        setShowResults(true);
+        setIsSearchLoading(false);
+        setIsCardShuffling(false);
     } catch (error) {
       console.error('Search failed:', error);
     }
@@ -551,6 +667,77 @@ export default function Home() {
       }
     };
   }, [isLoading]);
+
+  // Search loading text animation effect (copied from test load)
+  useEffect(() => {
+    if (!isSearchLoading) return;
+
+    const animateText = () => {
+      // Start with slide up and fade in
+      setLoadingTextOpacity(1);
+      setLoadingTextTransform('translateY(0px)');
+      
+      // After 2s, fade out and slide up
+      const fadeOutTimeout = setTimeout(() => {
+        setLoadingTextOpacity(0);
+        setLoadingTextTransform('translateY(-6px)');
+        
+        // After fade out, prepare next text
+        const nextTextTimeout = setTimeout(() => {
+          setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
+          setLoadingTextTransform('translateY(6px)');
+          
+          // Start next animation cycle
+          animationRef.current = setTimeout(animateText, 50);
+        }, 150);
+        
+        // Store timeout for cleanup
+        animationRef.current = nextTextTimeout;
+      }, 2000);
+      
+      // Store timeout for cleanup
+      animationRef.current = fadeOutTimeout;
+    };
+
+    // Start the animation cycle
+    animationRef.current = setTimeout(animateText, 500);
+
+    return () => {
+      // Cleanup animation on unmount or when isSearchLoading changes
+      if (animationRef.current) {
+        clearTimeout(animationRef.current);
+        animationRef.current = null;
+      }
+    };
+  }, [isSearchLoading, loadingTexts.length]);
+
+  // Search card shuffle animation effect (copied from test load)
+  useEffect(() => {
+    if (!isSearchLoading) return;
+
+    const startShuffle = () => {
+      setIsCardShuffling(true);
+      
+      // Toggle shuffle state every 3 seconds
+      shuffleRef.current = setTimeout(() => {
+        setIsCardShuffling(false);
+        
+        // Start next shuffle cycle
+        shuffleRef.current = setTimeout(startShuffle, 100); // Brief pause before next shuffle
+      }, 3000); // Shuffle duration
+    };
+
+    // Start the shuffle cycle
+    shuffleRef.current = setTimeout(startShuffle, 500); // Start after 500ms
+
+    return () => {
+      // Cleanup shuffle animation on unmount or when isSearchLoading changes
+      if (shuffleRef.current) {
+        clearTimeout(shuffleRef.current);
+        shuffleRef.current = null;
+      }
+    };
+  }, [isSearchLoading]);
 
     return (
     <>
@@ -796,31 +983,110 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="test-load-container">
-            <div className="test-load body-x-small" onClick={handleTestLoad}>
-              Test Load
-            </div>
-          </div>
         </div>
       </section>
       
-      {/* Test Results Modal */}
-      {showResultsModal && (
-        <div className="test-result-modal">
-          <div className="test-result-content">
-            <div className="test-result-header">
-              <h3>Search Results (Raw Data)</h3>
-              <button 
-                className="test-result-close"
-                onClick={() => setShowResultsModal(false)}
-              >
-                ×
-              </button>
+      {/* Search Loading State */}
+      {isSearchLoading && (
+        <div className="search-loading-overlay">
+          <div className="loading-content">
+            {/* Card Shuffle Section */}
+            <div className="card-shuffle-wrapper">
+              <ul className={`card-shuffle-list ${isCardShuffling ? 'is-shuffling' : ''}`}>
+                {[0, 1, 2].map((cardIndex, index) => (
+                  <li 
+                    key={cardIndex} 
+                    className="card-shuffle-item" 
+                    data-card={index}
+                  >
+                    <div className="card-shuffle">
+                      <img 
+                        src={getImagePath(shuffleImages[cardIndex], 'lq')} 
+                        alt={`Card ${cardIndex}`}
+                        className="card-shuffle-image"
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="test-result-body">
-              <pre>{searchResults}</pre>
+            
+            {/* Loading Text Section */}
+            <div className="loading-text-wrap">
+              <div 
+                className="loading-text body-medium"
+                style={{
+                  opacity: loadingTextOpacity,
+                  transform: loadingTextTransform,
+                  transition: 'opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)',
+                  color: 'var(--neutral-400)'
+                }}
+              >
+                {loadingTexts[loadingTextIndex] ? loadingTexts[loadingTextIndex] : ''}
+              </div>
             </div>
           </div>
+        </div>
+      )}
+      
+      {/* Search Results */}
+      {showResults && searchResults.length > 0 && (
+        <div className="search-results-container">
+          {searchResults.map((result, index) => (
+            <div key={index} className="result-div-wrapper">
+              <div className="result-div-lhs">
+                <div className="flex-v-4 lhs">
+                  <div className="constituency-name display-small">{result.displayName}</div>
+                  <div className="constituency-description body-medium">
+                    This constituency is a vibrant and well-connected constituency, known for its riverside charm, thriving local communities, and proximity to central London and many other parts of the city.
+                  </div>
+                </div>
+                <div className="flex-v-16 lhs">
+                  <div className="flex-h-16 lhs">
+                    {result.features.slice(0, 2).map((feature: any, featureIndex: number) => (
+                      <div key={featureIndex} className="result-data-flex">
+                        <div className="result-icon-pill">
+                          <div className="feature-icon">
+                            {getFeatureIcon(feature.name)}
+                          </div>
+                          <div className="feature-name label-small">{feature.displayName}</div>
+                        </div>
+                        <div className="result-answer">
+                          <div className="feature-score label-small">{feature.displayValue}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex-h-16 lhs">
+                    {result.features.slice(2, 4).map((feature: any, featureIndex: number) => (
+                      <div key={featureIndex + 2} className="result-data-flex">
+                        <div className="result-icon-pill">
+                          <div className="feature-icon">
+                            {getFeatureIcon(feature.name)}
+                          </div>
+                          <div className="feature-name label-small">{feature.displayName}</div>
+                        </div>
+                        <div className="result-answer">
+                          <div className="feature-score label-small">{feature.displayValue}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="result-image-div">
+                <div className="result-image" style={{backgroundImage: `url(${getImagePath(result.constituencyName, 'hq')})`}}></div>
+                <button 
+                  className="saved-button"
+                  onClick={() => toggleSaved(result.constituencyName)}
+                >
+                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
