@@ -102,6 +102,7 @@ export default function Home() {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isPlaceholderTyping, setIsPlaceholderTyping] = useState(true);
   const [isInputFocused, setIsInputFocused] = useState(false);
+  const [wasInterrupted, setWasInterrupted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
@@ -111,8 +112,20 @@ export default function Home() {
   const [isCardShuffling, setIsCardShuffling] = useState(false);
   const [searchResults, setSearchResults] = useState<Array<{ constituencyName: string; displayName: string; features: Array<{ name: string; displayName: string; displayValue: string }> }>>([]);
   const [showResults, setShowResults] = useState(false);
+  const [savedItems, setSavedItems] = useState<Set<string>>(new Set());
 
-
+  // Function to toggle saved state
+  const toggleSaved = (constituencyId: string) => {
+    setSavedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(constituencyId)) {
+        newSet.delete(constituencyId);
+      } else {
+        newSet.add(constituencyId);
+      }
+      return newSet;
+    });
+  };
 
   // Convert backend constituency name to our image naming format
   const convertBackendNameToImageName = (backendName: string): string => {
@@ -374,18 +387,16 @@ export default function Home() {
 
   const handleClearSearch = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (searchInputRef.current) {
-      searchInputRef.current.value = '';
-      setIsTyping(false);
+    
+    if (searchInputRef.current && searchInputRef.current.value.trim() !== '') {
       setIsClearing(true);
       
-      // Reset placeholder typing
-      setPlaceholderText('');
-      setPlaceholderIndex(0);
-      setIsPlaceholderTyping(true);
-      
-      // Clear clearing state after animation
+      // Wait for animation to complete, then clear the text
       setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.value = '';
+          searchInputRef.current.focus(); // Keep the input focused
+        }
         setIsClearing(false);
         setIsTyping(false); // Reset typing state when cleared
       }, 400); // Match animation duration
@@ -461,6 +472,7 @@ export default function Home() {
 
   const handleInputFocus = () => {
     setIsInputFocused(true);
+    setWasInterrupted(true); // Mark that we interrupted the current placeholder
   };
 
   const handleInputBlur = () => {
@@ -471,6 +483,7 @@ export default function Home() {
       setPlaceholderText('');
       setPlaceholderIndex((prev) => (prev + 1) % placeholderExamples.length);
       setIsPlaceholderTyping(true);
+      setWasInterrupted(false);
     }
   };
 
@@ -913,11 +926,18 @@ export default function Home() {
               <div className="result-image-div">
                 <div className="result-image" style={{backgroundImage: `url(${getImagePath(convertBackendNameToImageName(result.constituencyName), 'hq')})`}}></div>
                 <button 
-                  className="saved-button"
+                  className={`saved-button ${savedItems.has(result.constituencyName) ? 'saved' : ''}`}
+                  onClick={() => toggleSaved(result.constituencyName)}
                 >
-                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
-                  </svg>
+                  {savedItems.has(result.constituencyName) ? (
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z" fill="#FF4D70" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                    </svg>
+                  ) : (
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
