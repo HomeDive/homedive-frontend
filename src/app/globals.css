@@ -1436,10 +1436,23 @@ img {
   background: var(--neutral-0);
   z-index: 9999;
   overflow-y: auto;
-  padding: 40px 32px;
+}
+
+
+.results-summary {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 32px auto;
+  text-align: center;
+  color: var(--neutral-800);
+}
+
+.results-flex {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  align-items: center;
+  gap: 32px;
 }
 
 /* Search Results Styling */

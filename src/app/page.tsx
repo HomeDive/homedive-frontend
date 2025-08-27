@@ -62,14 +62,15 @@ const getRandomFeatures = (allFeatures: string[], count: number): string[] => {
 };
 
 // Helper function to process search results
-const processSearchResults = (data: { featuresMean?: Record<string, number>; results?: Array<{ constituency_name?: string; name?: string }> }) => {
+const processSearchResults = (data: { featuresMean?: Record<string, number>; results?: Array<{ constituency_name?: string; name?: string }>; resultsSummary?: string }) => {
   const extractedFeatures = data.featuresMean || {};
   const topResults = data.results || [];
+  const resultsSummary = data.resultsSummary || '';
   
   // Get all available features
   const allFeatureNames = Object.keys(FEATURE_LABELS);
   
-  return topResults.slice(0, 3).map((result: { constituency_name?: string; name?: string }) => {
+  const processedResults = topResults.slice(0, 3).map((result: { constituency_name?: string; name?: string }) => {
     // Get extracted features for this result
     const extractedFeatureNames = Object.keys(extractedFeatures);
     let selectedFeatures: string[];
@@ -102,6 +103,11 @@ const processSearchResults = (data: { featuresMean?: Record<string, number>; res
       features
     };
   });
+
+  return {
+    results: processedResults,
+    resultsSummary
+  };
 };
 
 export default function Home() {
@@ -126,6 +132,7 @@ export default function Home() {
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const [isCardShuffling, setIsCardShuffling] = useState(false);
   const [searchResults, setSearchResults] = useState<Array<{ constituencyName: string; displayName: string; features: Array<{ name: string; displayName: string; displayValue: string }> }>>([]);
+  const [resultsSummary, setResultsSummary] = useState<string>('');
   const [showResults, setShowResults] = useState(false);
   const [savedItems, setSavedItems] = useState<Set<string>>(new Set());
 
@@ -465,8 +472,9 @@ export default function Home() {
         console.log('Search response:', data);
         
         // Process the backend response
-        const processedResults = processSearchResults(data);
-        setSearchResults(processedResults);
+        const processedData = processSearchResults(data);
+        setSearchResults(processedData.results);
+        setResultsSummary(processedData.resultsSummary);
         setShowResults(true);
         setIsLoading(false);
         setIsCardShuffling(false);
@@ -804,161 +812,172 @@ export default function Home() {
         </div>
       </nav>
       
-      <section className="section">
-        <div className="container flex-v-24">
-          <div className="flex-v-16 width-504">
-            <div className="minis">
-              <div className="mini-wrapper centre" onMouseEnter={handleMiniHover}>
-                <img src={getImagePath('leyton+wanstead', 'lq')} alt="Mini Card" />
-              </div>
-              <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
-                <img src={getImagePath('bethnal_green+stepney', 'lq')} alt="Mini Card Left" />
-              </div>
-              <div className="mini-wrapper right" onMouseEnter={handleMiniHover}>
-                <img src={getImagePath('kensington+bayswater', 'lq')} alt="Mini Card Right" />
-              </div>
-            </div>
-            <div className="flex-v-8">
-              <h1 className="display-large text-center" style={{color: 'var(--neutral-950)'}}>
-                Find your perfect<br />
-                London neighbourhood
-              </h1>
-              <h2 className="body-large text-center" style={{color: 'var(--neutral-600)'}}>
-                Tell us what matters to you. Our AI analyses over six million hyperlocal data points to match you to the right area.
-              </h2>
-            </div>
-          </div>
-          <div className="flex-v-36">
-            <div className="flex-h-16">
-              <div className="hero-badge">
-                <div className="hero-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-                <span className="label-small" style={{color: 'var(--neutral-800)'}}>
-                  Custom AI Model
-                </span>
-              </div>
-              <div className="hero-badge">
-                <div className="hero-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-                <span className="label-small" style={{color: 'var(--neutral-800)'}}>
-                  Regularly Updated
-                </span>
-              </div>
-              <div className="hero-badge">
-                <div className="hero-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-                <span className="label-small" style={{color: 'var(--neutral-800)'}}>
-                  Personalised Results
-                </span>
-              </div>
-            </div>
-            <div className="search-wrapper">
-              <div className="search-container">
-                <textarea 
-                  ref={searchInputRef}
-                  className={`search-input ${isClearing ? 'clearing' : ''} ${isInputFocused ? 'focused' : ''}`}
-                  rows={4}
-                  onChange={handleInputChange}
-                  onFocus={handleInputFocus}
-                  onBlur={handleInputBlur}
-                  placeholder={placeholderText}
-                />
-                <div className="search-bottom">
-                  <div className="clear-search-button body-x-small" onClick={handleClearSearch}>
-                    Clear Search
+        {/* Conditional content below nav */}
+        {!showResults ? (
+          <section className="section">
+            <div className="container flex-v-24">
+              <div className="flex-v-16 width-504">
+                <div className="minis">
+                  <div className="mini-wrapper centre" onMouseEnter={handleMiniHover}>
+                    <img src={getImagePath('leyton+wanstead', 'lq')} alt="Mini Card" />
                   </div>
-                  <div className={`submit-search-button ${isTyping ? 'active' : ''}`} onClick={handleSubmitSearch}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333" stroke="white" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+                  <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
+                    <img src={getImagePath('bethnal_green+stepney', 'lq')} alt="Mini Card Left" />
+                  </div>
+                  <div className="mini-wrapper right" onMouseEnter={handleMiniHover}>
+                    <img src={getImagePath('kensington+bayswater', 'lq')} alt="Mini Card Right" />
                   </div>
                 </div>
+                <div className="flex-v-8">
+                  <h1 className="display-large text-center" style={{color: 'var(--neutral-950)'}}>
+                    Find your perfect<br />
+                    London neighbourhood
+                  </h1>
+                  <h2 className="body-large text-center" style={{color: 'var(--neutral-600)'}}>
+                    Tell us what matters to you. Our AI analyses over six million hyperlocal data points to match you to the right area.
+                  </h2>
+                </div>
               </div>
-              <div className="search-disclaimer body-x-small">
-                Smart recommendations, human decisions. Visit areas to confirm they&apos;re right for you.
+              <div className="flex-v-36">
+                <div className="flex-h-16">
+                  <div className="hero-badge">
+                    <div className="hero-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                      Custom AI Model
+                    </span>
+                  </div>
+                  <div className="hero-badge">
+                    <div className="hero-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                      Regularly Updated
+                    </span>
+                  </div>
+                  <div className="hero-badge">
+                    <div className="hero-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z" stroke="#6D6D6D" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    <span className="label-small" style={{color: 'var(--neutral-800)'}}>
+                      Personalised Results
+                    </span>
+                  </div>
+                </div>
+                <div className="search-wrapper">
+                  <div className="search-container">
+                    <textarea 
+                      ref={searchInputRef}
+                      className={`search-input ${isClearing ? 'clearing' : ''} ${isInputFocused ? 'focused' : ''}`}
+                      rows={4}
+                      onChange={handleInputChange}
+                      onFocus={handleInputFocus}
+                      onBlur={handleInputBlur}
+                      placeholder={placeholderText}
+                    />
+                    <div className="search-bottom">
+                      <div className="clear-search-button body-x-small" onClick={handleClearSearch}>
+                        Clear Search
+                      </div>
+                      <div className={`submit-search-button ${isTyping ? 'active' : ''}`} onClick={handleSubmitSearch}>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333" stroke="white" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="search-disclaimer body-x-small">
+                    Smart recommendations, human decisions. Visit areas to confirm they&apos;re right for you.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <div className="search-results-content">
+            <div className="container">
+              {resultsSummary && (
+                <div className="results-summary body-medium">
+                  {resultsSummary}
+                </div>
+              )}
+              <div className="results-flex">
+                {searchResults.map((result, index) => (
+                  <div key={index} className="result-div-wrapper">
+                    <div className="result-div-lhs">
+                      <div className="flex-v-4 lhs">
+                        <div className="constituency-name display-small">{result.displayName}</div>
+                        <div className="constituency-description body-medium">
+                          This constituency is a vibrant and well-connected constituency, known for its riverside charm, thriving local communities, and proximity to central London and many other parts of the city.
+                        </div>
+                      </div>
+                      <div className="flex-v-16 lhs">
+                        <div className="flex-h-16 lhs">
+                          {result.features.slice(0, 2).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
+                            <div key={featureIndex} className="result-data-flex">
+                              <div className="result-icon-pill">
+                                <div className="feature-icon">
+                                  {getFeatureIcon(feature.name)}
+                                </div>
+                                <div className="feature-name label-small">{feature.displayName}</div>
+                              </div>
+                              <div className="result-answer">
+                                <div className="feature-score label-small">{feature.displayValue}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex-h-16 lhs">
+                          {result.features.slice(2, 4).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
+                            <div key={featureIndex + 2} className="result-data-flex">
+                              <div className="result-icon-pill">
+                                <div className="feature-icon">
+                                  {getFeatureIcon(feature.name)}
+                                </div>
+                                <div className="feature-name label-small">{feature.displayName}</div>
+                              </div>
+                              <div className="result-answer">
+                                <div className="feature-score label-small">{feature.displayValue}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="result-image-div">
+                      <div className="result-image" style={{backgroundImage: `url(${getImagePath(convertBackendNameToImageName(result.constituencyName), 'hq')})`}}></div>
+                      <button 
+                        className={`saved-button ${savedItems.has(result.constituencyName) ? 'saved' : ''}`}
+                        onClick={() => toggleSaved(result.constituencyName)}
+                      >
+                        {savedItems.has(result.constituencyName) ? (
+                          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z" fill="#FF4D70" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                          </svg>
+                        ) : (
+                          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        )}
       
 
       
-      {/* Search Results */}
-      {showResults && searchResults.length > 0 && (
-        <div className="search-results-container">
-          {searchResults.map((result, index) => (
-            <div key={index} className="result-div-wrapper">
-              <div className="result-div-lhs">
-                <div className="flex-v-4 lhs">
-                  <div className="constituency-name display-small">{result.displayName}</div>
-                  <div className="constituency-description body-medium">
-                    This constituency is a vibrant and well-connected constituency, known for its riverside charm, thriving local communities, and proximity to central London and many other parts of the city.
-                  </div>
-                </div>
-                <div className="flex-v-16 lhs">
-                  <div className="flex-h-16 lhs">
-                    {result.features.slice(0, 2).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
-                      <div key={featureIndex} className="result-data-flex">
-                        <div className="result-icon-pill">
-                          <div className="feature-icon">
-                            {getFeatureIcon(feature.name)}
-                          </div>
-                          <div className="feature-name label-small">{feature.displayName}</div>
-                        </div>
-                        <div className="result-answer">
-                          <div className="feature-score label-small">{feature.displayValue}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex-h-16 lhs">
-                    {result.features.slice(2, 4).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
-                      <div key={featureIndex + 2} className="result-data-flex">
-                        <div className="result-icon-pill">
-                          <div className="feature-icon">
-                            {getFeatureIcon(feature.name)}
-                          </div>
-                          <div className="feature-name label-small">{feature.displayName}</div>
-                        </div>
-                        <div className="result-answer">
-                          <div className="feature-score label-small">{feature.displayValue}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="result-image-div">
-                <div className="result-image" style={{backgroundImage: `url(${getImagePath(convertBackendNameToImageName(result.constituencyName), 'hq')})`}}></div>
-                <button 
-                  className={`saved-button ${savedItems.has(result.constituencyName) ? 'saved' : ''}`}
-                  onClick={() => toggleSaved(result.constituencyName)}
-                >
-                  {savedItems.has(result.constituencyName) ? (
-                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z" fill="#FF4D70" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
-                    </svg>
-                  ) : (
-                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+
     </div>
     </>
   
