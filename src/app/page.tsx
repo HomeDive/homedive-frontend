@@ -47,14 +47,14 @@ const getRandomFeatures = (allFeatures: string[], count: number): string[] => {
 };
 
 // Helper function to process search results
-const processSearchResults = (data: any) => {
+const processSearchResults = (data: { featuresMean?: Record<string, number>; results?: Array<{ constituency_name?: string; name?: string }> }) => {
   const extractedFeatures = data.featuresMean || {};
   const topResults = data.results || [];
   
   // Get all available features
   const allFeatureNames = Object.keys(FEATURE_LABELS);
   
-  return topResults.slice(0, 3).map((result: any) => {
+  return topResults.slice(0, 3).map((result: { constituency_name?: string; name?: string }) => {
     // Get extracted features for this result
     const extractedFeatureNames = Object.keys(extractedFeatures);
     let selectedFeatures: string[];
@@ -82,8 +82,8 @@ const processSearchResults = (data: any) => {
     }));
     
     return {
-      constituencyName: result.constituency_name || result.name,
-      displayName: formatConstituencyName(result.constituency_name || result.name),
+      constituencyName: result.constituency_name || result.name || '',
+      displayName: formatConstituencyName(result.constituency_name || result.name || ''),
       features
     };
   });
@@ -102,7 +102,6 @@ export default function Home() {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isPlaceholderTyping, setIsPlaceholderTyping] = useState(true);
   const [isInputFocused, setIsInputFocused] = useState(false);
-  const [wasInterrupted, setWasInterrupted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
@@ -110,22 +109,10 @@ export default function Home() {
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const [isCardShuffling, setIsCardShuffling] = useState(false);
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<Array<{ constituencyName: string; displayName: string; features: Array<{ name: string; displayName: string; displayValue: string }> }>>([]);
   const [showResults, setShowResults] = useState(false);
-  const [savedItems, setSavedItems] = useState<Set<string>>(new Set());
 
-  // Function to toggle saved state
-  const toggleSaved = (constituencyId: string) => {
-    setSavedItems(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(constituencyId)) {
-        newSet.delete(constituencyId);
-      } else {
-        newSet.add(constituencyId);
-      }
-      return newSet;
-    });
-  };
+
 
   // Convert backend constituency name to our image naming format
   const convertBackendNameToImageName = (backendName: string): string => {
@@ -443,7 +430,7 @@ export default function Home() {
         const errorData = await response.text();
         console.log('Backend error response:', errorData);
         throw new Error(`HTTP error! status: ${response.status} - Backend says: ${errorData}`);
-      } catch (parseError) {
+      } catch {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
     }
@@ -474,7 +461,6 @@ export default function Home() {
 
   const handleInputFocus = () => {
     setIsInputFocused(true);
-    setWasInterrupted(true); // Mark that we interrupted the current placeholder
   };
 
   const handleInputBlur = () => {
@@ -485,7 +471,6 @@ export default function Home() {
       setPlaceholderText('');
       setPlaceholderIndex((prev) => (prev + 1) % placeholderExamples.length);
       setIsPlaceholderTyping(true);
-      setWasInterrupted(false);
     }
   };
 
@@ -525,54 +510,7 @@ export default function Home() {
 
   const [shuffleImages, setShuffleImages] = useState(getRandomShuffleImages());
 
-  const handleTestLoad = (e: React.MouseEvent) => {
-    e.preventDefault();
-    console.log('Test Load clicked!');
-    
-    // Clear any existing animations
-    if (animationRef.current) {
-      clearTimeout(animationRef.current);
-      animationRef.current = null;
-    }
-    if (shuffleRef.current) {
-      clearTimeout(shuffleRef.current);
-      shuffleRef.current = null;
-    }
-    
-    // Reset all states and generate new random images
-    setIsLoading(true);
-    setLoadingTextIndex(0);
-    setLoadingTextOpacity(0);
-    setLoadingTextTransform('translateY(6px)');
-    setIsCardShuffling(false);
-    setShuffleImages(getRandomShuffleImages());
-    console.log('isLoading set to true');
-    
-    // After 8 seconds, start fade out
-    setTimeout(() => {
-      console.log('Starting fade out...');
-      const loadingDiv = document.querySelector('.loading-state') as HTMLElement;
-      if (loadingDiv) {
-        loadingDiv.style.opacity = '0';
-        
-        // After fade out completes, hide the element
-        setTimeout(() => {
-          loadingDiv.style.display = 'none';
-          setIsLoading(false);
-          // Clear animation refs when done
-          if (animationRef.current) {
-            clearTimeout(animationRef.current);
-            animationRef.current = null;
-          }
-          if (shuffleRef.current) {
-            clearTimeout(shuffleRef.current);
-            shuffleRef.current = null;
-          }
-          console.log('Loading state hidden');
-        }, 200);
-      }
-    }, 8000);
-  };
+
 
   // Typing animation effect
   useEffect(() => {
@@ -941,7 +879,7 @@ export default function Home() {
                 </div>
                 <div className="flex-v-16 lhs">
                   <div className="flex-h-16 lhs">
-                    {result.features.slice(0, 2).map((feature: any, featureIndex: number) => (
+                    {result.features.slice(0, 2).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
                       <div key={featureIndex} className="result-data-flex">
                         <div className="result-icon-pill">
                           <div className="feature-icon">
@@ -956,7 +894,7 @@ export default function Home() {
                     ))}
                   </div>
                   <div className="flex-h-16 lhs">
-                    {result.features.slice(2, 4).map((feature: any, featureIndex: number) => (
+                    {result.features.slice(2, 4).map((feature: { name: string; displayName: string; displayValue: string }, featureIndex: number) => (
                       <div key={featureIndex + 2} className="result-data-flex">
                         <div className="result-icon-pill">
                           <div className="feature-icon">
@@ -976,7 +914,6 @@ export default function Home() {
                 <div className="result-image" style={{backgroundImage: `url(${getImagePath(convertBackendNameToImageName(result.constituencyName), 'hq')})`}}></div>
                 <button 
                   className="saved-button"
-                  onClick={() => toggleSaved(result.constituencyName)}
                 >
                   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z" stroke="white" strokeWidth="2" strokeLinejoin="round"/>

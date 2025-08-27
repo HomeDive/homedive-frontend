@@ -3,12 +3,17 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   async rewrites() {
-    return [
-      {
-        source: '/api/search',
-        destination: 'http://localhost:8000/search',
-      },
-    ];
+    // Only use the rewrite in development
+    if (process.env.NODE_ENV === 'development') {
+      return [
+        {
+          source: '/api/search',
+          destination: 'http://localhost:8000/search',
+        },
+      ];
+    }
+    // In production, don't rewrite - let the API route handle it
+    return [];
   },
 };
 
