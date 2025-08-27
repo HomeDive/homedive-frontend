@@ -112,7 +112,6 @@ export default function Home() {
   const [isCardShuffling, setIsCardShuffling] = useState(false);
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [showResults, setShowResults] = useState(false);
-  const [isSearchLoading, setIsSearchLoading] = useState(false);
   const [savedItems, setSavedItems] = useState<Set<string>>(new Set());
 
   // Function to toggle saved state
@@ -126,6 +125,15 @@ export default function Home() {
       }
       return newSet;
     });
+  };
+
+  // Convert backend constituency name to our image naming format
+  const convertBackendNameToImageName = (backendName: string): string => {
+    // Convert "edmonton and winchmore hill" to "edmonton+winchmore_hill"
+    return backendName
+      .toLowerCase()
+      .replace(/\s+and\s+/g, '+')
+      .replace(/\s+/g, '_');
   };
 
   // GSS Code mapping for constituency images
@@ -190,7 +198,7 @@ export default function Home() {
       'peckham': 'E14001421',
       'poplar+limehouse': 'E14001430',
       'putney': 'E14001434',
-      'queen\'s_park+maida_vale': 'E14001435',
+      'queens_park+maida_vale': 'E14001435',
       'richmond_park': 'E14001445',
       'richmond park': 'E14001445',
       'romford': 'E14001448',
@@ -236,7 +244,7 @@ export default function Home() {
     'ilford_south', 'islington_north', 'islington_south+finsbury', 'kensington+bayswater',
     'kingston+surbiton', 'lewisham_east', 'lewisham_north', 'lewisham+west+east_dulwich',
     'leyton+wanstead', 'mitcham+morden', 'old_bexley+sidcup', 'orpington',
-    'peckham', 'poplar+limehouse', 'putney', 'queen\'s_park+maida_vale',
+    'peckham', 'poplar+limehouse', 'putney', 'queens_park+maida_vale',
     'richmond_park', 'romford', 'ruislip+northwood+pinner', 'southgate+wood_green',
     'stratford+bow', 'streatham+croydon_north', 'sutton+cheam', 'tooting',
     'tottenham', 'twickenham', 'uxbridge+south_ruislip', 'vauxhall+camberwell_green',
@@ -403,11 +411,11 @@ export default function Home() {
     if (!searchText.trim()) return;
     
     // Start loading state
-    setIsSearchLoading(true);
+    setIsLoading(true);
     setShowResults(false);
     
-    // Start card shuffling animation
-    setIsCardShuffling(true);
+    // Reset shuffle state and generate new random images
+    setIsCardShuffling(false);
     setLoadingTextIndex(0);
     setLoadingTextOpacity(0);
     setLoadingTextTransform('translateY(6px)');
@@ -447,7 +455,7 @@ export default function Home() {
         const processedResults = processSearchResults(data);
         setSearchResults(processedResults);
         setShowResults(true);
-        setIsSearchLoading(false);
+        setIsLoading(false);
         setIsCardShuffling(false);
     } catch (error) {
       console.error('Search failed:', error);
@@ -503,7 +511,7 @@ export default function Home() {
     'ilford_south', 'islington_north', 'islington_south+finsbury', 'kensington+bayswater',
     'kingston+surbiton', 'lewisham_east', 'lewisham_north', 'lewisham+west+east_dulwich',
     'leyton+wanstead', 'mitcham+morden', 'old_bexley+sidcup', 'orpington',
-    'peckham', 'poplar+limehouse', 'putney', 'queen\'s_park+maida_vale',
+    'peckham', 'poplar+limehouse', 'putney', 'queens_park+maida_vale',
     'richmond_park', 'romford', 'ruislip+northwood+pinner', 'southgate+wood_green',
     'stratford+bow', 'streatham+croydon_north', 'sutton+cheam', 'tooting',
     'tottenham', 'twickenham', 'uxbridge+south_ruislip', 'vauxhall+camberwell_green',
@@ -668,76 +676,7 @@ export default function Home() {
     };
   }, [isLoading]);
 
-  // Search loading text animation effect (copied from test load)
-  useEffect(() => {
-    if (!isSearchLoading) return;
 
-    const animateText = () => {
-      // Start with slide up and fade in
-      setLoadingTextOpacity(1);
-      setLoadingTextTransform('translateY(0px)');
-      
-      // After 2s, fade out and slide up
-      const fadeOutTimeout = setTimeout(() => {
-        setLoadingTextOpacity(0);
-        setLoadingTextTransform('translateY(-6px)');
-        
-        // After fade out, prepare next text
-        const nextTextTimeout = setTimeout(() => {
-          setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
-          setLoadingTextTransform('translateY(6px)');
-          
-          // Start next animation cycle
-          animationRef.current = setTimeout(animateText, 50);
-        }, 150);
-        
-        // Store timeout for cleanup
-        animationRef.current = nextTextTimeout;
-      }, 2000);
-      
-      // Store timeout for cleanup
-      animationRef.current = fadeOutTimeout;
-    };
-
-    // Start the animation cycle
-    animationRef.current = setTimeout(animateText, 500);
-
-    return () => {
-      // Cleanup animation on unmount or when isSearchLoading changes
-      if (animationRef.current) {
-        clearTimeout(animationRef.current);
-        animationRef.current = null;
-      }
-    };
-  }, [isSearchLoading, loadingTexts.length]);
-
-  // Search card shuffle animation effect (copied from test load)
-  useEffect(() => {
-    if (!isSearchLoading) return;
-
-    const startShuffle = () => {
-      setIsCardShuffling(true);
-      
-      // Toggle shuffle state every 3 seconds
-      shuffleRef.current = setTimeout(() => {
-        setIsCardShuffling(false);
-        
-        // Start next shuffle cycle
-        shuffleRef.current = setTimeout(startShuffle, 100); // Brief pause before next shuffle
-      }, 3000); // Shuffle duration
-    };
-
-    // Start the shuffle cycle
-    shuffleRef.current = setTimeout(startShuffle, 500); // Start after 500ms
-
-    return () => {
-      // Cleanup shuffle animation on unmount or when isSearchLoading changes
-      if (shuffleRef.current) {
-        clearTimeout(shuffleRef.current);
-        shuffleRef.current = null;
-      }
-    };
-  }, [isSearchLoading]);
 
     return (
     <>
@@ -986,48 +925,7 @@ export default function Home() {
         </div>
       </section>
       
-      {/* Search Loading State */}
-      {isSearchLoading && (
-        <div className="search-loading-overlay">
-          <div className="loading-content">
-            {/* Card Shuffle Section */}
-            <div className="card-shuffle-wrapper">
-              <ul className={`card-shuffle-list ${isCardShuffling ? 'is-shuffling' : ''}`}>
-                {[0, 1, 2].map((cardIndex, index) => (
-                  <li 
-                    key={cardIndex} 
-                    className="card-shuffle-item" 
-                    data-card={index}
-                  >
-                    <div className="card-shuffle">
-                      <img 
-                        src={getImagePath(shuffleImages[cardIndex], 'lq')} 
-                        alt={`Card ${cardIndex}`}
-                        className="card-shuffle-image"
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            
-            {/* Loading Text Section */}
-            <div className="loading-text-wrap">
-              <div 
-                className="loading-text body-medium"
-                style={{
-                  opacity: loadingTextOpacity,
-                  transform: loadingTextTransform,
-                  transition: 'opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)',
-                  color: 'var(--neutral-400)'
-                }}
-              >
-                {loadingTexts[loadingTextIndex] ? loadingTexts[loadingTextIndex] : ''}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+
       
       {/* Search Results */}
       {showResults && searchResults.length > 0 && (
@@ -1075,7 +973,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="result-image-div">
-                <div className="result-image" style={{backgroundImage: `url(${getImagePath(result.constituencyName, 'hq')})`}}></div>
+                <div className="result-image" style={{backgroundImage: `url(${getImagePath(convertBackendNameToImageName(result.constituencyName), 'hq')})`}}></div>
                 <button 
                   className="saved-button"
                   onClick={() => toggleSaved(result.constituencyName)}
