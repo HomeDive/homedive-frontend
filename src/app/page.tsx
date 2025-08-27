@@ -17,7 +17,22 @@ const FEATURE_LABELS = {
   'school_outcomes%': "School Outcomes",
   schools_per_10k: "School Density",
   crimes_p1k_py: "Crime Rate",
-  'med_house_price_24£': "House Price"
+  'med_house_price_24£': "House Price",
+  comm_art_gall_p100k: "Art Galleries",
+  cinemas_p100k: "Cinemas",
+  lgbt_venues_p100k: "LGBT Venues",
+  museums_pub_gall_p100k: "Public Museums",
+  music_venues_p100k: "Music Venues",
+  gp_per_10k: "GP Surgeries",
+  dental_prac_per_10k: "Dental Practices",
+  library_per_10k: "Libraries",
+  pharmacy_per_10k: "Pharmacies",
+  post_office_per_10k: "Post Offices",
+  rel_wor_per_10k: "Places of Worship",
+  restaurant_per_10k: "Restaurants",
+  bars_per_10k: "Bars",
+  clubs_per_10k: "Clubs",
+  sports_facility_per_10k: "Sports Facilities"
 };
 
 // Helper function to format constituency name
@@ -224,7 +239,7 @@ export default function Home() {
     }
 
     // Convert constituency name to underscore format for new naming convention
-    const underscoreName = constituencyName.replace(/[+']/g, '_').toLowerCase();
+    const underscoreName = constituencyName.replace(/[+']/g, '_').replace(/\s+and\s+/g, '_').toLowerCase();
     return `/${quality === 'hq' ? 'HQ-images' : 'LQ-images'}/${gssCode}_${underscoreName}_${quality}.webp`;
   };
 
