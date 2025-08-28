@@ -867,7 +867,7 @@ export default function Home() {
           <div className="search-results-content">
             <div className="container">
               {resultsSummary && (
-                <div className="results-summary body-medium">
+                <div className="results-summary body-small">
                   {resultsSummary}
                 </div>
               )}
