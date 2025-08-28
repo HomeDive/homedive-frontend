@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { getFeatureIcon } from "../components/icons/FeatureIcons";
 import {
   FEATURE_LABELS,
-  gssMapping,
   allImages,
   pillWidths,
   placeholderExamples,
@@ -18,7 +17,6 @@ import {
   formatFeatureValue,
   getRandomFeatures,
   processSearchResults,
-  convertBackendNameToImageName,
   getImagePath,
   getRandomShuffleImages,
 } from "../lib/utils";
@@ -48,6 +46,7 @@ export default function Home() {
   const [searchResults, setSearchResults] = useState<
     Array<{
       constituencyName: string;
+      constituency_code: string;
       displayName: string;
       features: Array<{
         name: string;
@@ -153,9 +152,9 @@ export default function Home() {
 
     // Also preload the current display images so first hover is instant
     const currentDisplayImages = [
-      "leyton+wanstead",
-      "bethnal_green+stepney",
-      "kensington+bayswater",
+      "E14001334", // leyton+wanstead
+      "E14001086", // bethnal_green+stepney
+      "E14001310", // kensington+bayswater
     ];
 
     // Prefetch first 3 shuffled images + current display images
@@ -652,7 +651,7 @@ export default function Home() {
                     onMouseEnter={handleMiniHover}
                   >
                     <img
-                      src={getImagePath("leyton+wanstead", "lq")}
+                      src={getImagePath("E14001334", "lq")}
                       alt="Mini Card"
                     />
                   </div>
@@ -661,7 +660,7 @@ export default function Home() {
                     onMouseEnter={handleMiniHover}
                   >
                     <img
-                      src={getImagePath("bethnal_green+stepney", "lq")}
+                      src={getImagePath("E14001086", "lq")}
                       alt="Mini Card Left"
                     />
                   </div>
@@ -670,7 +669,7 @@ export default function Home() {
                     onMouseEnter={handleMiniHover}
                   >
                     <img
-                      src={getImagePath("kensington+bayswater", "lq")}
+                      src={getImagePath("E14001310", "lq")}
                       alt="Mini Card Right"
                     />
                   </div>
@@ -884,9 +883,7 @@ export default function Home() {
                         className="result-image"
                         style={{
                           backgroundImage: `url(${getImagePath(
-                            convertBackendNameToImageName(
-                              result.constituencyName
-                            ),
+                            result.constituency_code,
                             "hq"
                           )})`,
                         }}
