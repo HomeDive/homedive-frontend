@@ -26,6 +26,30 @@ const getRandomFeatures = (allFeatures: string[], count: number): string[] => {
   return shuffled.slice(0, count);
 };
 
+// Helper function to select exactly 4 display features based on extractedFeatures
+const selectDisplayFeatures = (
+  extractedFeatures: string[],
+  totalNeeded: number = 4
+): string[] => {
+  const allFeatureNames = Object.keys(FEATURE_LABELS);
+
+  if (extractedFeatures.length === totalNeeded) {
+    // Exactly 4 extracted features - return them as-is
+    return extractedFeatures;
+  } else if (extractedFeatures.length < totalNeeded) {
+    // Less than 4 extracted features - prioritize extracted ones, then fill with random
+    const remainingCount = totalNeeded - extractedFeatures.length;
+    const availableFeatures = allFeatureNames.filter(
+      (feature) => !extractedFeatures.includes(feature)
+    );
+    const randomFeatures = getRandomFeatures(availableFeatures, remainingCount);
+    return [...extractedFeatures, ...randomFeatures];
+  } else {
+    // More than 4 extracted features - randomly select 4 from extracted ones
+    return getRandomFeatures(extractedFeatures, totalNeeded);
+  }
+};
+
 // Helper function to process search results
 const processSearchResults = (data: {
   featuresMean?: Record<string, number>;
@@ -35,10 +59,12 @@ const processSearchResults = (data: {
     constituency_code?: string;
     [key: string]: any;
   }>;
+  extractedFeatures?: string[];
   resultsSummary?: string;
 }) => {
   const topResults = data.results || [];
   const resultsSummary = data.resultsSummary || "";
+  const extractedFeatures = data.extractedFeatures || [];
 
   const processedResults = topResults
     .slice(0, 3)
@@ -49,12 +75,20 @@ const processSearchResults = (data: {
         constituency_code?: string;
         [key: string]: any;
       }) => {
-        // Get all feature names from FEATURE_LABELS that exist in this result
-        const availableFeatures = Object.keys(FEATURE_LABELS).filter(
+        console.log("🔍 Extracted features:", extractedFeatures);
+
+        // Select exactly 4 features to display
+        const selectedFeatures = selectDisplayFeatures(extractedFeatures, 4);
+        console.log("🎯 Selected features:", selectedFeatures);
+
+        // Filter to only include features that exist in this result
+        const availableFeatures = selectedFeatures.filter(
           (featureName) =>
             result.hasOwnProperty(featureName) &&
             result[featureName] !== undefined
         );
+        console.log("✅ Available features:", availableFeatures);
+        console.log("📊 Result keys:", Object.keys(result));
 
         // Create feature objects using the individual constituency's data
         const features = availableFeatures.map((featureName) => ({
@@ -113,6 +147,7 @@ export {
   formatConstituencyName,
   formatFeatureValue,
   getRandomFeatures,
+  selectDisplayFeatures,
   processSearchResults,
   getImagePath,
   getRandomShuffleImages,
