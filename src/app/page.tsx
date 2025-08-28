@@ -307,6 +307,16 @@ export default function Home() {
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Command+Enter (Mac) or Ctrl+Enter (Windows/Linux) to submit search
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (isTyping) {
+        handleSubmitSearch();
+      }
+    }
+  };
+
   const [shuffleImages, setShuffleImages] = useState(getRandomShuffleImages());
 
   // Typing animation effect
@@ -782,6 +792,7 @@ export default function Home() {
                       onChange={handleInputChange}
                       onFocus={handleInputFocus}
                       onBlur={handleInputBlur}
+                      onKeyDown={handleKeyDown}
                       placeholder={placeholderText}
                     />
                     <div className="search-bottom">
