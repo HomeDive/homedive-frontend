@@ -23,9 +23,9 @@ export const FEATURE_LABELS = {
   post_office_per_10k: "Post Offices",
   rel_wor_per_10k: "Places of Worship",
   restaurant_per_10k: "Restaurants",
-  bars_per_100k: "Bars",
-  clubs_per_100k: "Clubs",
-  sports_facility_per_100k: "Sports Facilities",
+  bars_per_10k: "Bars",
+  clubs_per_10k: "Clubs",
+  sports_facility_per_10k: "Sports Facilities",
 };
 
 // All 75 London neighborhoods - now using GSS codes directly

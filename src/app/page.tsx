@@ -891,36 +891,69 @@ export default function Home() {
                             London and many other parts of the city.
                           </div>
                         </div>
-                        <div className="flex-v-16 lhs">
-                          {result.features.map(
-                            (
-                              feature: {
-                                name: string;
-                                displayName: string;
-                                displayValue: string;
-                              },
-                              featureIndex: number
-                            ) => (
-                              <div
-                                key={featureIndex}
-                                className="result-data-flex"
-                              >
-                                <div className="result-icon-pill">
-                                  <div className="feature-icon">
-                                    {getFeatureIcon(feature.name)}
+                        <div className="features-grid">
+                          <div className="features-row">
+                            {result.features.slice(0, 2).map(
+                              (
+                                feature: {
+                                  name: string;
+                                  displayName: string;
+                                  displayValue: string;
+                                },
+                                featureIndex: number
+                              ) => (
+                                <div
+                                  key={featureIndex}
+                                  className="result-data-flex"
+                                >
+                                  <div className="result-icon-pill">
+                                    <div className="feature-icon">
+                                      {getFeatureIcon(feature.name)}
+                                    </div>
+                                    <div className="feature-name label-small">
+                                      {feature.displayName}
+                                    </div>
                                   </div>
-                                  <div className="feature-name label-small">
-                                    {feature.displayName}
+                                  <div className="result-answer">
+                                    <div className="feature-score label-small">
+                                      {feature.displayValue}
+                                    </div>
                                   </div>
                                 </div>
-                                <div className="result-answer">
-                                  <div className="feature-score label-small">
-                                    {feature.displayValue}
+                              )
+                            )}
+                          </div>
+                          <div className="features-row">
+                            {result.features.slice(2, 4).map(
+                              (
+                                feature: {
+                                  name: string;
+                                  displayName: string;
+                                  displayValue: string;
+                                },
+                                featureIndex: number
+                              ) => (
+                                <div
+                                  key={featureIndex + 2}
+                                  className="result-data-flex"
+                                >
+                                  <div className="result-icon-pill">
+                                    <div className="feature-icon">
+                                      {getFeatureIcon(feature.name)}
+                                    </div>
+                                    <div className="feature-name label-small">
+                                      {feature.displayName}
+                                    </div>
+                                  </div>
+                                  <div className="result-answer">
+                                    <div className="feature-score label-small">
+                                      {feature.displayValue}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            )
-                          )}
+                              )
+                            )}
+                          </div>
                         </div>
                       </div>
                       <div className="result-image-div">

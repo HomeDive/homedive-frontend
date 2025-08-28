@@ -1583,6 +1583,21 @@ img {
   transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
+/* Features Grid Layout */
+.features-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.features-row {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
 /* Flex Utilities for Results */
 .flex-v-4 {
   display: flex;

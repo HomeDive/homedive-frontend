@@ -75,11 +75,8 @@ const processSearchResults = (data: {
         constituency_code?: string;
         [key: string]: any;
       }) => {
-        console.log("🔍 Extracted features:", extractedFeatures);
-
         // Select exactly 4 features to display
         const selectedFeatures = selectDisplayFeatures(extractedFeatures, 4);
-        console.log("🎯 Selected features:", selectedFeatures);
 
         // Filter to only include features that exist in this result
         const availableFeatures = selectedFeatures.filter(
@@ -87,8 +84,6 @@ const processSearchResults = (data: {
             result.hasOwnProperty(featureName) &&
             result[featureName] !== undefined
         );
-        console.log("✅ Available features:", availableFeatures);
-        console.log("📊 Result keys:", Object.keys(result));
 
         // Create feature objects using the individual constituency's data
         const features = availableFeatures.map((featureName) => ({
