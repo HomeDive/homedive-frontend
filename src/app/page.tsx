@@ -354,20 +354,36 @@ export default function Home() {
 
   // Loading text animation effect
   useEffect(() => {
-    if (!isLoading) return;
+    if (!isLoading) {
+      // Immediately stop animations when loading ends
+      if (animationRef.current) {
+        clearTimeout(animationRef.current);
+        animationRef.current = null;
+      }
+      return;
+    }
 
     const animateText = () => {
+      // Check if still loading before continuing
+      if (!isLoading) return;
+
       // Start with slide up and fade in
       setLoadingTextOpacity(1);
       setLoadingTextTransform("translateY(0px)");
 
       // After 2s, fade out and slide up
       const fadeOutTimeout = setTimeout(() => {
+        // Check if still loading before continuing
+        if (!isLoading) return;
+
         setLoadingTextOpacity(0);
         setLoadingTextTransform("translateY(-6px)");
 
         // After fade out, prepare next text
         const nextTextTimeout = setTimeout(() => {
+          // Check if still loading before continuing
+          if (!isLoading) return;
+
           setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
           setLoadingTextTransform("translateY(6px)");
 
@@ -393,17 +409,30 @@ export default function Home() {
         animationRef.current = null;
       }
     };
-  }, [isLoading, loadingTexts.length]);
+  }, [isLoading]);
 
   // Card shuffle animation effect
   useEffect(() => {
-    if (!isLoading) return;
+    if (!isLoading) {
+      // Immediately stop animations when loading ends
+      if (shuffleRef.current) {
+        clearTimeout(shuffleRef.current);
+        shuffleRef.current = null;
+      }
+      return;
+    }
 
     const startShuffle = () => {
+      // Check if still loading before continuing
+      if (!isLoading) return;
+
       setIsCardShuffling(true);
 
       // Toggle shuffle state every 3 seconds
       shuffleRef.current = setTimeout(() => {
+        // Check if still loading before continuing
+        if (!isLoading) return;
+
         setIsCardShuffling(false);
 
         // Start next shuffle cycle
@@ -843,104 +872,109 @@ export default function Home() {
                 </div>
               )}
               <div className="results-flex">
-                {searchResults.map((result, index) => (
-                  <div key={index} className="result-div-wrapper">
-                    <div className="result-div-lhs">
-                      <div className="flex-v-4 lhs">
-                        <div className="constituency-name display-small">
-                          {result.displayName}
+                {searchResults.map((result, index) => {
+                  const imagePath = getImagePath(
+                    result.constituency_code,
+                    "hq"
+                  );
+                  return (
+                    <div key={index} className="result-div-wrapper">
+                      <div className="result-div-lhs">
+                        <div className="flex-v-4 lhs">
+                          <div className="constituency-name display-small">
+                            {result.displayName}
+                          </div>
+                          <div className="constituency-description body-medium">
+                            This constituency is a vibrant and well-connected
+                            constituency, known for its riverside charm,
+                            thriving local communities, and proximity to central
+                            London and many other parts of the city.
+                          </div>
                         </div>
-                        <div className="constituency-description body-medium">
-                          This constituency is a vibrant and well-connected
-                          constituency, known for its riverside charm, thriving
-                          local communities, and proximity to central London and
-                          many other parts of the city.
+                        <div className="flex-v-16 lhs">
+                          {result.features.map(
+                            (
+                              feature: {
+                                name: string;
+                                displayName: string;
+                                displayValue: string;
+                              },
+                              featureIndex: number
+                            ) => (
+                              <div
+                                key={featureIndex}
+                                className="result-data-flex"
+                              >
+                                <div className="result-icon-pill">
+                                  <div className="feature-icon">
+                                    {getFeatureIcon(feature.name)}
+                                  </div>
+                                  <div className="feature-name label-small">
+                                    {feature.displayName}
+                                  </div>
+                                </div>
+                                <div className="result-answer">
+                                  <div className="feature-score label-small">
+                                    {feature.displayValue}
+                                  </div>
+                                </div>
+                              </div>
+                            )
+                          )}
                         </div>
                       </div>
-                      <div className="flex-v-16 lhs">
-                        {result.features.map(
-                          (
-                            feature: {
-                              name: string;
-                              displayName: string;
-                              displayValue: string;
-                            },
-                            featureIndex: number
-                          ) => (
-                            <div
-                              key={featureIndex}
-                              className="result-data-flex"
+                      <div className="result-image-div">
+                        <div
+                          className="result-image"
+                          style={{
+                            backgroundImage: `url(${imagePath})`,
+                          }}
+                        ></div>
+                        <button
+                          className={`saved-button ${
+                            savedItems.has(result.constituencyName)
+                              ? "saved"
+                              : ""
+                          }`}
+                          onClick={() => toggleSaved(result.constituencyName)}
+                        >
+                          {savedItems.has(result.constituencyName) ? (
+                            <svg
+                              width="32"
+                              height="32"
+                              viewBox="0 0 32 32"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
                             >
-                              <div className="result-icon-pill">
-                                <div className="feature-icon">
-                                  {getFeatureIcon(feature.name)}
-                                </div>
-                                <div className="feature-name label-small">
-                                  {feature.displayName}
-                                </div>
-                              </div>
-                              <div className="result-answer">
-                                <div className="feature-score label-small">
-                                  {feature.displayValue}
-                                </div>
-                              </div>
-                            </div>
-                          )
-                        )}
+                              <path
+                                d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z"
+                                fill="#FF4D70"
+                                stroke="white"
+                                strokeWidth="2"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          ) : (
+                            <svg
+                              width="32"
+                              height="32"
+                              viewBox="0 0 32 32"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z"
+                                stroke="white"
+                                strokeWidth="2"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          )}
+                        </button>
                       </div>
                     </div>
-                    <div className="result-image-div">
-                      <div
-                        className="result-image"
-                        style={{
-                          backgroundImage: `url(${getImagePath(
-                            result.constituency_code,
-                            "hq"
-                          )})`,
-                        }}
-                      ></div>
-                      <button
-                        className={`saved-button ${
-                          savedItems.has(result.constituencyName) ? "saved" : ""
-                        }`}
-                        onClick={() => toggleSaved(result.constituencyName)}
-                      >
-                        {savedItems.has(result.constituencyName) ? (
-                          <svg
-                            width="32"
-                            height="32"
-                            viewBox="0 0 32 32"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z"
-                              fill="#FF4D70"
-                              stroke="white"
-                              strokeWidth="2"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            width="32"
-                            height="32"
-                            viewBox="0 0 32 32"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z"
-                              stroke="white"
-                              strokeWidth="2"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
