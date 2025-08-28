@@ -2,11 +2,7 @@ import { FEATURE_LABELS, gssMapping, allLQImageNames } from './constants';
 
 // Helper function to format constituency name
 const formatConstituencyName = (name: string): string => {
-  return name
-    .split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-    .replace(/\s+and\s+/g, ' & ');
+  return name.replace(/\s+and\s+/g, ' & ');
 };
 
 // Helper function to format feature values
