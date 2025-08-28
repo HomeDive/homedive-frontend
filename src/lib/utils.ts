@@ -66,6 +66,11 @@ const convertBackendNameToImageName = (backendName: string): string => {
 // GSS Code mapping for constituency images
 const getImagePath = (constituencyName: string, quality: 'hq' | 'lq' = 'hq') => {
 
+  // Special case for Queen's Park - force the correct image path
+  if (constituencyName === "Queen's Park and Maida Vale") {
+    return `/${quality === 'hq' ? 'HQ-images' : 'LQ-images'}/E14001435_queens_park_maida_vale_${quality}.webp`;
+  }
+
   const gssCode = gssMapping[constituencyName as keyof typeof gssMapping];
   if (!gssCode) {
     console.warn(`No GSS code found for constituency: ${constituencyName}`);
