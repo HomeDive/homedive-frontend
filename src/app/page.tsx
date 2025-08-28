@@ -4,36 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { getFeatureIcon } from '../components/icons/FeatureIcons';
+import { FEATURE_LABELS, gssMapping, allImages, pillWidths, placeholderExamples, loadingTexts, allLQImageNames } from '../lib/constants';
 
-// Feature labels mapping for user-friendly display - matches backend FEATURE_COLUMNS exactly
-const FEATURE_LABELS = {
-  distance_from_airport_km: "Airport Distance",
-  ptal_23: "Public Transport", 
-  distance_from_hospital_km: "Hospital Distance",
-  constituency_good_access_nat: "Nature Access",
-  avg_sexual_offences_pm: "Female Safety",
-  "broadband%": "Broadband Speed",
-  "air_quality%": "Air Quality",
-  "school_outcomes%": "School Outcomes",
-  schools_per_10k: "School Density",
-  crimes_p1k_py: "Crime Rate",
-  "med_house_price_24£": "House Price",
-  comm_art_gall_p100k: "Art Galleries",
-  cinemas_p100k: "Cinemas",
-  lgbt_venues_p100k: "LGBT Venues",
-  museums_pub_gall_p100k: "Public Museums",
-  music_venues_p100k: "Music Venues",
-  gp_per_10k: "GP Surgeries",
-  dental_prac_per_10k: "Dental Practices",
-  library_per_10k: "Libraries",
-  pharmacy_per_10k: "Pharmacies",
-  post_office_per_10k: "Post Offices",
-  rel_wor_per_10k: "Places of Worship",
-  restaurant_per_10k: "Restaurants",
-  bars_per_10k: "Bars",
-  clubs_per_10k: "Clubs",
-  sports_facility_per_10k: "Sports Facilities"
-};
 
 // Helper function to format constituency name
 const formatConstituencyName = (name: string): string => {
@@ -143,86 +115,8 @@ export default function Home() {
 
   // GSS Code mapping for constituency images
   const getImagePath = (constituencyName: string, quality: 'hq' | 'lq' = 'hq') => {
-    const gssMapping: { [key: string]: string } = {
-      'barking': 'E14001073',
-      'battersea': 'E14001081',
-      'beckenham+penge': 'E14001083',
-      'bermondsey+old_southwark': 'E14001085',
-      'bethnal_green+stepney': 'E14001086',
-      'bexleyheath+crayford': 'E14001089',
-      'brent_east': 'E14001122',
-      'brent_west': 'E14001123',
-      'brentford+isleworth': 'E14001124',
-      'bromley+biggin_hill': 'E14001137',
-      'carshalton+wallington': 'E14001153',
-      'chelsea+fulham': 'E14001160',
-      'chingford+woodford_green': 'E14001167',
-      'chipping_barnet': 'E14001169',
-      'cities_of_london_and_westminster': 'E14001172',
-      'clapham+brixton_hill': 'E14001175',
-      'croydon_east': 'E14001186',
-      'croydon_south': 'E14001187',
-      'croydon_west': 'E14001188',
-      'dagenham+rainham': 'E14001189',
-      'dulwich+west_norwood': 'E14001205',
-      'ealing_central+acton': 'E14001207',
-      'ealing_north': 'E14001208',
-      'ealing_southall': 'E14001209',
-      'east_ham': 'E14001213',
-      'edmonton+winchmore_hill': 'E14001221',
-      'eltham+chislehurst': 'E14001223',
-      'enfield_north': 'E14001225',
-      'erith+thamesmead': 'E14001229',
-      'feltham+heston': 'E14001236',
-      'finchley+golders_green': 'E14001238',
-      'greenwich+woolwich': 'E14001257',
-      'hackney_north+stoke_newington': 'E14001259',
-      'hackney_south+shoreditch': 'E14001260',
-      'hammersmith+chiswick': 'E14001264',
-      'hampstead+highgate': 'E14001265',
-      'harrow_east': 'E14001270',
-      'harrow_west': 'E14001271',
-      'hayes+harlington': 'E14001276',
-      'hendon': 'E14001279',
-      'holborn+st_pancras': 'E14001290',
-      'hornchurch+upminster': 'E14001292',
-      'hornsey+friern_barnet': 'E14001293',
-      'ilford_north': 'E14001300',
-      'ilford_south': 'E14001301',
-      'islington_north': 'E14001305',
-      'islington_south+finsbury': 'E14001306',
-      'kensington+bayswater': 'E14001310',
-      'kingston+surbiton': 'E14001312',
-      'lewisham_east': 'E14001331',
-      'lewisham_north': 'E14001332',
-      'lewisham+west+east_dulwich': 'E14001333',
-      'leyton+wanstead': 'E14001334',
-      'mitcham+morden': 'E14001371',
-      'old_bexley+sidcup': 'E14001414',
-      'orpington': 'E14001417',
-      'peckham': 'E14001421',
-      'poplar+limehouse': 'E14001430',
-      'putney': 'E14001434',
-      'queens_park+maida_vale': 'E14001435',
-      'richmond_park': 'E14001445',
-      'richmond park': 'E14001445',
-      'romford': 'E14001448',
-      'ruislip+northwood+pinner': 'E14001454',
-      'southgate+wood_green': 'E14001503',
-      'stratford+bow': 'E14001525',
-      'streatham+croydon_north': 'E14001527',
-      'sutton+cheam': 'E14001534',
-      'tooting': 'E14001550',
-      'tottenham': 'E14001553',
-      'twickenham': 'E14001556',
-      'uxbridge+south_ruislip': 'E14001558',
-      'vauxhall+camberwell_green': 'E14001559',
-      'walthamstow': 'E14001563',
-      'west_ham+beckton': 'E14001576',
-      'wimbledon': 'E14001586'
-    };
 
-    const gssCode = gssMapping[constituencyName];
+    const gssCode = gssMapping[constituencyName as keyof typeof gssMapping];
     if (!gssCode) {
       console.warn(`No GSS code found for constituency: ${constituencyName}`);
       return `/${quality === 'hq' ? 'HQ-images' : 'LQ-images'}/${constituencyName}.webp`; // fallback to old path
@@ -233,42 +127,14 @@ export default function Home() {
     return `/${quality === 'hq' ? 'HQ-images' : 'LQ-images'}/${gssCode}_${underscoreName}_${quality}.webp`;
   };
 
-  // All 75 London neighborhoods - now using GSS codes
-  const allImages = [
-    'barking', 'battersea', 'beckenham+penge', 'bermondsey+old_southwark',
-    'bethnal_green+stepney', 'bexleyheath+crayford', 'brent_east', 'brent_west',
-    'brentford+isleworth', 'bromley+biggin_hill', 'carshalton+wallington', 'chelsea+fulham',
-    'chingford+woodford_green', 'chipping_barnet', 'cities_of_london_and_westminster', 'clapham+brixton_hill',
-    'croydon_east', 'croydon_south', 'croydon_west', 'dagenham+rainham',
-    'dulwich+west_norwood', 'ealing_central+acton', 'ealing_north', 'ealing_southall',
-    'east_ham', 'edmonton+winchmore_hill', 'eltham+chislehurst', 'enfield_north',
-    'erith+thamesmead', 'feltham+heston', 'finchley+golders_green', 'greenwich+woolwich',
-    'hackney_north+stoke_newington', 'hackney_south+shoreditch', 'hammersmith+chiswick', 'hampstead+highgate',
-    'harrow_east', 'harrow_west', 'hayes+harlington', 'hendon',
-    'holborn+st_pancras', 'hornchurch+upminster', 'hornsey+friern_barnet', 'ilford_north',
-    'ilford_south', 'islington_north', 'islington_south+finsbury', 'kensington+bayswater',
-    'kingston+surbiton', 'lewisham_east', 'lewisham_north', 'lewisham+west+east_dulwich',
-    'leyton+wanstead', 'mitcham+morden', 'old_bexley+sidcup', 'orpington',
-    'peckham', 'poplar+limehouse', 'putney', 'queens_park+maida_vale',
-    'richmond_park', 'romford', 'ruislip+northwood+pinner', 'southgate+wood_green',
-    'stratford+bow', 'streatham+croydon_north', 'sutton+cheam', 'tooting',
-    'tottenham', 'twickenham', 'uxbridge+south_ruislip', 'vauxhall+camberwell_green',
-    'walthamstow', 'west_ham+beckton', 'wimbledon'
-  ];
+
 
   useEffect(() => {
     const wrapper = pillWrapperRef.current;
     const backgroundPill = backgroundPillRef.current;
     if (!wrapper || !backgroundPill) return;
 
-    // Figma-exact widths for each nav pill
-    const pillWidths: { [key: string]: number } = {
-      'Search': 103,
-      'Saved': 97,
-      'History': 106,
-      'Compare': 120,
-      'Reports': 110
-    };
+
 
     // Function to position background pill behind active pill (Search)
     const setActivePosition = () => {
@@ -277,7 +143,7 @@ export default function Home() {
         const { left } = activePill.getBoundingClientRect();
         const wrapperLeft = wrapper.getBoundingClientRect().left;
         const pillText = activePill.querySelector('.label-medium')?.textContent || '';
-        const designWidth = pillWidths[pillText] || activePill.getBoundingClientRect().width;
+        const designWidth = pillWidths[pillText as keyof typeof pillWidths] || activePill.getBoundingClientRect().width;
         const pillPosition = left - wrapperLeft;
 
         backgroundPill.style.width = `${designWidth}px`;
@@ -296,7 +162,7 @@ export default function Home() {
 
       // Get the pill text to determine width
       const pillText = pill.querySelector('.label-medium')?.textContent || '';
-      const designWidth = pillWidths[pillText] || pill.getBoundingClientRect().width;
+      const designWidth = pillWidths[pillText as keyof typeof pillWidths] || pill.getBoundingClientRect().width;
 
       // Position exactly behind the nav pill
       const pillPosition = left - wrapperLeft;
@@ -466,11 +332,7 @@ export default function Home() {
     }
   };
 
-  const placeholderExamples = [
-    "I'm looking for a detached house somewhere leafy and quiet. I'd like the crime levels to be super low and to be within 1 hour of a major airport. Our budget is about £400k, but could stretch to £450k for the perfect area.",
-    "I need somewhere with excellent schools and good transport links to central London. Air quality is really important to us, and we'd prefer an area that feels safe for evening walks.",
-    "I travel frequently for work so need to be within reasonable distance of an airport. Also looking for good broadband speeds and green space for weekend runs. Crime levels should be low."
-  ];
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setIsTyping(e.target.value.trim() !== '');
@@ -493,34 +355,9 @@ export default function Home() {
     }
   };
 
-  const loadingTexts = [
-    "Calibrating recommendations...",
-    "Mapping destinations...",
-    "Ranking locations..."
-  ];
 
-  // Random LQ images for card shuffle - now using constituency names that getImagePath will convert
-  const allLQImageNames = [
-    'barking', 'battersea', 'beckenham+penge', 'bermondsey+old_southwark',
-    'bethnal_green+stepney', 'bexleyheath+crayford', 'brent_east', 'brent_west',
-    'brentford+isleworth', 'bromley+biggin_hill', 'carshalton+wallington', 'chelsea+fulham',
-    'chingford+woodford_green', 'chipping_barnet', 'cities_of_london_and_westminster', 'clapham+brixton_hill',
-    'croydon_east', 'croydon_south', 'croydon_west', 'dagenham+rainham',
-    'dulwich+west_norwood', 'ealing_central+acton', 'ealing_north', 'ealing_southall',
-    'east_ham', 'edmonton+winchmore_hill', 'eltham+chislehurst', 'enfield_north',
-    'erith+thamesmead', 'feltham+heston', 'finchley+golders_green', 'greenwich+woolwich',
-    'hackney_north+stoke_newington', 'hackney_south+shoreditch', 'hammersmith+chiswick', 'hampstead+highgate',
-    'harrow_east', 'harrow_west', 'hayes+harlington', 'hendon',
-    'holborn+st_pancras', 'hornchurch+upminster', 'hornsey+friern_barnet', 'ilford_north',
-    'ilford_south', 'islington_north', 'islington_south+finsbury', 'kensington+bayswater',
-    'kingston+surbiton', 'lewisham_east', 'lewisham_north', 'lewisham+west+east_dulwich',
-    'leyton+wanstead', 'mitcham+morden', 'old_bexley+sidcup', 'orpington',
-    'peckham', 'poplar+limehouse', 'putney', 'queens_park+maida_vale',
-    'richmond_park', 'romford', 'ruislip+northwood+pinner', 'southgate+wood_green',
-    'stratford+bow', 'streatham+croydon_north', 'sutton+cheam', 'tooting',
-    'tottenham', 'twickenham', 'uxbridge+south_ruislip', 'vauxhall+camberwell_green',
-    'walthamstow', 'west_ham+beckton', 'wimbledon'
-  ];
+
+
 
   const getRandomShuffleImages = () => {
     const shuffled = [...allLQImageNames].sort(() => Math.random() - 0.5);
