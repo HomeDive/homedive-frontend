@@ -41,5 +41,5 @@ docker build -t homedive .
 
 Run:
 ```
-docker run -p 3000:3000 homedive
+docker run -p 3000:3000 --rm homedive
 ```
