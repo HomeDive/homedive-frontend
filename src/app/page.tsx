@@ -3,6 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import {
+  SignInButton,
+  SignUpButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+} from "@clerk/nextjs";
 import { getFeatureIcon } from "../components/icons/FeatureIcons";
 import {
   FEATURE_LABELS,
@@ -537,6 +544,25 @@ export default function Home() {
       </div>
 
       <div className="page-wrapper">
+        {/* Authentication Header */}
+        <div className="auth-header">
+          <SignedOut>
+            <div className="auth-buttons">
+              <SignInButton mode="modal">
+                <button className="auth-button signin-button">Sign In</button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="auth-button signup-button">Sign Up</button>
+              </SignUpButton>
+            </div>
+          </SignedOut>
+          <SignedIn>
+            <div className="user-section">
+              <UserButton />
+            </div>
+          </SignedIn>
+        </div>
+
         <nav className="nav">
           <div className="nav-container">
             <div className="nav-pill-wrapper" ref={pillWrapperRef}>

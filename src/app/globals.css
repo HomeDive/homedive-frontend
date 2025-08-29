@@ -1599,6 +1599,60 @@ img {
   align-items: flex-start;
 }
 
+/* Authentication Header */
+.auth-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.auth-buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.auth-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.signin-button {
+  background: transparent;
+  color: var(--neutral-700);
+  border: 1px solid var(--neutral-200);
+}
+
+.signin-button:hover {
+  background: var(--neutral-50);
+  border-color: var(--neutral-300);
+}
+
+.signup-button {
+  background: var(--brand-500);
+  color: white;
+}
+
+.signup-button:hover {
+  background: var(--brand-600);
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+}
+
 /* Flex Utilities for Results */
 .flex-v-4 {
   display: flex;
