@@ -1,0 +1,40 @@
+/* Display Styles - SF Pro Display */
+.display-x-large {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 56px;
+  line-height: 64px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.display-large {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.display-medium {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.display-small {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+
+.display-x-small {
+  font-family: "SF Pro Display", sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: 0em;
+}

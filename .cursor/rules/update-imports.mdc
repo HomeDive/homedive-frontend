@@ -1,0 +1,44 @@
+---
+description: File refactoring, folder reorganization, component renaming, moving files
+alwaysApply: false
+---
+
+# Import Safety Rule
+
+## CRITICAL: Always update imports when renaming or moving files
+
+### When renaming files or folders:
+
+1. **Search for all imports** of the old filename/path before making changes
+2. **Update ALL import statements** that reference the renamed file
+3. **Verify no broken imports** remain after the change
+4. **Check both relative imports** (./filename) and absolute imports (src/components/filename)
+
+### When moving files to different folders:
+
+1. **Find all files** that import from the old location
+2. **Update the import paths** to match the new folder structure
+3. **Test that imports still work** after the move
+
+### NEVER:
+
+- Rename or move files without updating their imports
+- Assume VS Code will automatically fix all imports
+- Leave broken import statements
+
+### IF UNSURE:
+
+**Search the entire codebase for the old filename before making changes, then ask me to confirm which files need import updates.**
+
+### Tasks this applies to:
+
+File refactoring, folder reorganization, component renaming, moving files between directories
+
+Example of what to check:
+
+```tsx
+// Before renaming FeatureIcons.tsx to feature-icons.tsx
+// Search for: "FeatureIcons" or "./FeatureIcons" or "components/icons/FeatureIcons"
+// Update all found imports to use the new name
+import FeatureIcons from "./feature-icons"; // ✅ Updated
+```

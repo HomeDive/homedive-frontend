@@ -1,0 +1,78 @@
+/* CSS Variables from Figma Design System */
+:root {
+  /* Neutral Colors */
+  --neutral-0: rgba(255, 255, 255, 1);
+  --neutral-50: rgba(246, 246, 246, 1);
+  --neutral-100: rgba(231, 231, 231, 1);
+  --neutral-200: rgba(218, 218, 218, 1);
+  --neutral-300: rgba(176, 176, 176, 1);
+  --neutral-400: rgba(136, 136, 136, 1);
+  --neutral-500: rgba(109, 109, 109, 1);
+  --neutral-600: rgba(93, 93, 93, 1);
+  --neutral-700: rgba(79, 79, 79, 1);
+  --neutral-800: rgba(69, 69, 69, 1);
+  --neutral-900: rgba(61, 61, 61, 1);
+  --neutral-950: rgba(10, 10, 10, 1);
+
+  /* Brand Colors */
+  --brand-0: rgba(255, 255, 255, 1);
+  --brand-50: rgba(241, 252, 248, 1);
+  --brand-100: rgba(209, 246, 235, 1);
+  --brand-200: rgba(162, 237, 217, 1);
+  --brand-300: rgba(108, 220, 194, 1);
+  --brand-400: rgba(64, 196, 170, 1);
+  --brand-500: rgba(36, 168, 144, 1);
+  --brand-600: rgba(27, 134, 117, 1);
+  --brand-700: rgba(25, 108, 95, 1);
+  --brand-800: rgba(25, 86, 78, 1);
+  --brand-900: rgba(25, 72, 66, 1);
+  --brand-950: rgba(8, 43, 40, 1);
+}
+
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Global text selection color */
+::selection {
+  background-color: #e5f5f2;
+}
+
+::-moz-selection {
+  background-color: #e5f5f2;
+}
+
+body {
+  background-color: var(--neutral-0);
+  color: var(--neutral-900);
+  font-family: "SF Pro", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Custom Focus Styles */
+*:focus {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+/* Universal crisp image rendering */
+img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}

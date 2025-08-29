@@ -10,7 +10,7 @@ import {
   SignedOut,
   UserButton,
 } from "@clerk/nextjs";
-import { getFeatureIcon } from "../components/icons/FeatureIcons";
+import { getFeatureIcon } from "../components/icons/feature-icons";
 import {
   FEATURE_LABELS,
   allImages,

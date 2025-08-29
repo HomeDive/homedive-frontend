@@ -23,218 +23,13 @@
   font-display: swap;
 }
 
-/* CSS Variables from Figma Design System */
-:root {
-  /* Neutral Colors */
-  --neutral-0: rgba(255, 255, 255, 1);
-  --neutral-50: rgba(246, 246, 246, 1);
-  --neutral-100: rgba(231, 231, 231, 1);
-  --neutral-200: rgba(218, 218, 218, 1);
-  --neutral-300: rgba(176, 176, 176, 1);
-  --neutral-400: rgba(136, 136, 136, 1);
-  --neutral-500: rgba(109, 109, 109, 1);
-  --neutral-600: rgba(93, 93, 93, 1);
-  --neutral-700: rgba(79, 79, 79, 1);
-  --neutral-800: rgba(69, 69, 69, 1);
-  --neutral-900: rgba(61, 61, 61, 1);
-  --neutral-950: rgba(10, 10, 10, 1);
-
-  /* Brand Colors */
-  --brand-0: rgba(255, 255, 255, 1);
-  --brand-50: rgba(241, 252, 248, 1);
-  --brand-100: rgba(209, 246, 235, 1);
-  --brand-200: rgba(162, 237, 217, 1);
-  --brand-300: rgba(108, 220, 194, 1);
-  --brand-400: rgba(64, 196, 170, 1);
-  --brand-500: rgba(36, 168, 144, 1);
-  --brand-600: rgba(27, 134, 117, 1);
-  --brand-700: rgba(25, 108, 95, 1);
-  --brand-800: rgba(25, 86, 78, 1);
-  --brand-900: rgba(25, 72, 66, 1);
-  --brand-950: rgba(8, 43, 40, 1);
-}
-
-/* Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-/* Global text selection color */
-::selection {
-  background-color: #e5f5f2;
-}
-
-::-moz-selection {
-  background-color: #e5f5f2;
-}
-
-body {
-  background-color: var(--neutral-0);
-  color: var(--neutral-900);
-  font-family: "SF Pro", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-/* Custom Focus Styles */
-*:focus {
-  outline: 2px solid var(--brand-500);
-  outline-offset: 2px;
-}
-
-*:focus:not(:focus-visible) {
-  outline: none;
-}
-
-*:focus-visible {
-  outline: 2px solid var(--brand-500);
-  outline-offset: 2px;
-}
-
-/* Universal crisp image rendering */
-img {
-  image-rendering: -webkit-optimize-contrast;
-  image-rendering: crisp-edges;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-}
-
-/* Display Styles - SF Pro Display */
-.display-x-large {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 56px;
-  line-height: 64px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.display-large {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 48px;
-  line-height: 56px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.display-medium {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 40px;
-  line-height: 48px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.display-small {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 32px;
-  line-height: 40px;
-  font-weight: 500;
-  letter-spacing: 0em;
-}
-
-.display-x-small {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 500;
-  letter-spacing: 0em;
-}
-
-/* Heading Styles - SF Pro Display */
-.heading-large {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: 0em;
-}
-
-.heading-medium {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 500;
-  letter-spacing: 0em;
-}
-
-.heading-small {
-  font-family: "SF Pro Display", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-  letter-spacing: 0em;
-}
-
-/* Label Styles - SF Pro */
-.label-large {
-  font-family: "SF Pro", sans-serif;
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.label-medium {
-  font-family: "SF Pro", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.label-small {
-  font-family: "SF Pro", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.label-x-small {
-  font-family: "SF Pro", sans-serif;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-/* Body Styles - SF Pro */
-.body-large {
-  font-family: "SF Pro", sans-serif;
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-.body-medium {
-  font-family: "SF Pro", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-.body-small {
-  font-family: "SF Pro", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-.body-x-small {
-  font-family: "SF Pro", sans-serif;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/* Utility Classes */
+/* Import Typography and Design System */
+@import url("../styles/typography/display.css");
+@import url("../styles/typography/headings.css");
+@import url("../styles/typography/labels.css");
+@import url("../styles/typography/body.css");
+@import url("../styles/variables/design-system.css");
+@import url("../styles/components/utilities.css");
 .text-brand {
   color: var(--brand-500);
 }
@@ -662,58 +457,6 @@ img {
   background: var(--neutral-0);
 }
 
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 60px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 24px;
-  position: relative;
-}
-
-/* Flex Utilities */
-.flex-v-12 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
-.flex-v-16 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-}
-
-.flex-v-8 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-/* Width Utilities */
-.width-504 {
-  width: 100%;
-  max-width: 504px;
-}
-
-/* Text Utilities */
-.text-center {
-  text-align: center;
-}
-
 /* Mini Card Components */
 .minis {
   position: relative;
@@ -773,21 +516,6 @@ img {
 }
 
 /* Hero Badge Components */
-.flex-v-36 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 36px;
-  width: 100%;
-}
-
-.flex-h-16 {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  align-items: center;
-}
 
 .search-wrapper {
   display: flex;
@@ -1237,14 +965,6 @@ img {
   }
 }
 
-/* Flex System */
-.flex-h-12 {
-  display: flex;
-  flex-direction: row;
-  gap: 12px;
-  align-items: center;
-}
-
 /* Profile Dropdown */
 .profile-dropdown-link {
   position: relative;
@@ -1651,62 +1371,4 @@ img {
 .user-section {
   display: flex;
   align-items: center;
-}
-
-/* Flex Utilities for Results */
-.flex-v-4 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-}
-
-.flex-v-4.lhs {
-  align-items: flex-start;
-}
-
-.flex-v-4.rhs {
-  align-items: flex-end;
-}
-
-.flex-v-6 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.flex-v-6.lhs {
-  align-items: flex-start;
-}
-
-.flex-v-6.rhs {
-  align-items: flex-end;
-}
-
-.flex-v-16.lhs {
-  align-items: flex-start;
-}
-
-.flex-v-16.rhs {
-  align-items: flex-end;
-}
-
-.flex-h-24 {
-  display: flex;
-  gap: 24px;
-  justify-content: center;
-  align-items: center;
-}
-
-.flex-h-24.lhs {
-  justify-content: flex-start;
-}
-
-.flex-h-24.rhs {
-  justify-content: flex-end;
 }
