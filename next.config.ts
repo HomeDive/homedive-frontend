@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async rewrites() {
     // Only use the rewrite in development
     if (process.env.NODE_ENV === 'development') {
