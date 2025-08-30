@@ -1,0 +1,58 @@
+/* Mini Card Components */
+
+.minis {
+  position: relative;
+}
+
+.mini-wrapper {
+  width: 84px;
+  height: 56px;
+  border-radius: 5px;
+  padding: 2px;
+  background: var(--neutral-0);
+  box-shadow: 0 0 0 0.735px rgba(0, 0, 0, 0.02),
+    0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04), 0 2.94px 5.88px 0 rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.mini-wrapper:hover {
+  transform: scale(1.02) rotate(-2deg);
+}
+
+.mini-wrapper.centre {
+  position: relative;
+  z-index: 2;
+}
+
+.mini-wrapper.left {
+  position: absolute;
+  left: -58px;
+  top: -10px;
+  transform: rotate(2deg);
+}
+
+.mini-wrapper.right {
+  position: absolute;
+  right: -58px;
+  top: -10px;
+  transform: rotate(-2deg);
+}
+
+.mini-wrapper.left:hover {
+  transform: scale(1.02) rotate(3deg);
+}
+
+.mini-wrapper.right:hover {
+  transform: scale(1.02) rotate(-3deg);
+}
+
+.mini-wrapper img {
+  width: 80px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 3px;
+  image-rendering: crisp-edges;
+  backface-visibility: hidden;
+}
