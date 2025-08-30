@@ -1,4 +1,4 @@
-/* Loader Components */
+/* Page Load Components */
 
 /* Loading Screen */
 .loader {
@@ -368,5 +368,31 @@
   to {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+
+/* Loader container exit animation */
+@keyframes loaderExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100px);
+  }
+}
+
+/* Hide loader completely after animations */
+@keyframes loaderHide {
+  0% {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 }

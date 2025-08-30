@@ -1,0 +1,211 @@
+/* Navigation Components */
+
+/* Navigation Container */
+.nav-container {
+  width: 100%;
+  max-width: 1440px;
+  height: 100px;
+  padding-left: 32px;
+  padding-right: 32px;
+  position: relative;
+  margin: 0 auto;
+}
+
+/* Navigation Pill Wrapper */
+.nav-pill-wrapper {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 40px;
+  padding: 2px;
+  display: flex;
+  gap: 10px;
+  border-radius: 999px;
+  background-color: var(--neutral-0);
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+  z-index: 1;
+}
+
+/* Background Pill Animation */
+.background-pill {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  background-color: var(--neutral-50);
+  border-radius: 999px;
+  transition: opacity 300ms cubic-bezier(0.645, 0.045, 0.355, 1),
+    transform 300ms cubic-bezier(0.645, 0.045, 0.355, 1),
+    width 300ms cubic-bezier(0.645, 0.045, 0.355, 1);
+  opacity: 0;
+  padding: 6px 12px 6px 8px;
+  height: 36px;
+  z-index: 0;
+}
+
+/* Navigation Pills */
+.nav-pill {
+  position: relative;
+  display: flex;
+  padding: 6px 12px 6px 8px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  text-decoration: none;
+  z-index: 1;
+}
+
+/* Nav pill hover states */
+.nav-pill .label-medium {
+  color: var(--neutral-800);
+  transition: color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.nav-pill .nav-icon {
+  color: var(--neutral-600);
+  transition: color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.nav-pill:hover .label-medium {
+  color: var(--neutral-950);
+}
+
+.nav-pill:hover .nav-icon {
+  color: var(--brand-500);
+}
+
+/* Active state for current page */
+.nav-pill.active .label-medium {
+  color: var(--neutral-950);
+}
+
+.nav-pill.active .nav-icon {
+  color: var(--brand-500);
+}
+
+/* Fixed widths for each nav pill to match Figma exactly */
+.nav-pill:nth-child(1) {
+  /* Search */
+  width: 103px;
+}
+
+.nav-pill:nth-child(2) {
+  /* Saved */
+  width: 97px;
+}
+
+.nav-pill:nth-child(3) {
+  /* History */
+  width: 106px;
+}
+
+.nav-pill:nth-child(4) {
+  /* Compare */
+  width: 120px;
+}
+
+.nav-pill:nth-child(5) {
+  /* Reports */
+  width: 110px;
+}
+
+/* Navigation Flex Layout */
+.nav-flex {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nav-flex > * {
+  pointer-events: auto;
+}
+
+/* Profile Dropdown */
+.profile-dropdown-link {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+}
+
+.profile-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  z-index: 2;
+  opacity: 0;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transition: opacity 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.profile-dropdown-link:hover .profile-mask {
+  opacity: 1;
+}
+
+.profile-img {
+  width: 100%;
+  min-width: 100%;
+  object-fit: cover;
+}
+
+/* Navigation Menu Link */
+.nav-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background-color: var(--neutral-0);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+}
+
+.nav-menu-link:hover {
+  background-color: var(--neutral-50);
+}
+
+.burger-svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Navigation Logo */
+.nav-logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  /* Remove all link styling - acts as clean wrapper */
+  color: inherit;
+  border: none;
+  outline: none;
+}
+
+.nav-logo-img {
+  width: 144.4px;
+  height: 36px;
+  object-fit: contain;
+}
