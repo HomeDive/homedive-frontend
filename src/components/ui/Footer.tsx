@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-container">
         <div className="footer-copyright body-small">© 2025, HomeDive Inc.</div>
-        <div className="homedive-plus-link">
+        <Link href="/homedive-plus" className="homedive-plus-link">
           <span className="label-small" style={{ color: "var(--neutral-950)" }}>
             HomeDive
           </span>
@@ -21,7 +21,7 @@ export default function Footer() {
               fill="#24A890"
             />
           </svg>
-        </div>
+        </Link>
         <div className="footer-flex">
           <Link href="/terms" className="footer-link body-small">
             Terms & Conditions

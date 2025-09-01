@@ -57,3 +57,9 @@
   width: 100%;
   background: var(--neutral-0);
 }
+
+/* Remove underlines from all links */
+a {
+  text-decoration: none;
+  color: inherit;
+}
