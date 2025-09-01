@@ -2,16 +2,41 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  // Define the main navigation routes
+  const mainRoutes = ['/', '/saved', '/history', '/compare', '/reports'];
+  
+  // Get the current active route or default to search for external pages
+  const getActiveRoute = () => {
+    if (mainRoutes.includes(pathname)) {
+      return pathname;
+    }
+    // For external pages (like /results, /privacy-policy, etc.), default to search
+    return '/';
+  };
+
+  const activeRoute = getActiveRoute();
 
   useEffect(() => {
     const wrapper = pillWrapperRef.current;
     const backgroundPill = backgroundPillRef.current;
     if (!wrapper || !backgroundPill) return;
+
+    // Set the active pill based on current route
+    const allPills = wrapper.querySelectorAll(".nav-pill");
+    allPills.forEach((pill) => {
+      pill.classList.remove("active");
+      if (pill.getAttribute("href") === activeRoute) {
+        pill.classList.add("active");
+      }
+    });
 
     const setActivePosition = () => {
       const activePill = wrapper.querySelector(
@@ -33,7 +58,8 @@ export default function Nav() {
       }
     };
 
-    setActivePosition();
+    // Set initial position after a brief delay to ensure DOM is ready
+    setTimeout(setActivePosition, 0);
 
     const handlePillHover = (e: Event) => {
       const pill = e.currentTarget as HTMLElement;
@@ -68,13 +94,13 @@ export default function Nav() {
         pill.removeEventListener("mouseleave", handlePillLeave);
       });
     };
-  }, []);
+  }, [activeRoute]);
 
   return (
     <nav className="nav">
       <div className="nav-container">
         <div className="nav-pill-wrapper" ref={pillWrapperRef}>
-          <Link href="/" className="nav-pill active">
+          <Link href="/" className="nav-pill">
             <svg
               width="24"
               height="24"
