@@ -3,13 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-} from "@clerk/nextjs";
+
 import {
   FEATURE_LABELS,
   allImages,
@@ -37,8 +31,6 @@ export default function Home() {
   const [isPlaceholderTyping, setIsPlaceholderTyping] = useState(true);
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [wasInterrupted, setWasInterrupted] = useState(false);
-  
-
 
   // Initialize shuffled images and prefetch queue
   useEffect(() => {
@@ -125,7 +117,7 @@ export default function Home() {
   const handleSubmitSearch = async () => {
     const searchText = searchInputRef.current?.value || "";
     if (!searchText.trim()) return;
-    
+
     // Redirect to results page with query
     window.location.href = `/results?q=${encodeURIComponent(searchText)}`;
   };
@@ -161,7 +153,6 @@ export default function Home() {
     }
   };
 
-
   // Typing animation effect
   useEffect(() => {
     if (!isPlaceholderTyping || isInputFocused) return;
@@ -195,12 +186,8 @@ export default function Home() {
     return () => clearInterval(typeInterval);
   }, [placeholderIndex, isPlaceholderTyping, isInputFocused]);
 
- 
-
   return (
     <>
-      
-
       {/* Loading Screen */}
       <div className="loader">
         <div className="loader-content">
@@ -234,209 +221,186 @@ export default function Home() {
       </div>
 
       <div className="page-wrapper">
-        {/* Authentication Header */}
-        <div className="auth-header">
-          <SignedOut>
-            <div className="auth-buttons">
-              <SignInButton mode="modal">
-                <button className="auth-button signin-button">Sign In</button>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <button className="auth-button signup-button">Sign Up</button>
-              </SignUpButton>
-            </div>
-          </SignedOut>
-          <SignedIn>
-            <div className="user-section">
-              <UserButton />
-            </div>
-          </SignedIn>
-        </div>
-
         {/* Home Content */}
-          <section className="section is-hero">
-            <div className="container flex-v-24">
-              <div className="flex-v-16 width-504">
-                <div className="minis">
-                  <div
-                    className="mini-wrapper centre"
-                    onMouseEnter={handleMiniHover}
-                  >
-                    <img
-                      src={getImagePath("E14001334", "lq")}
-                      alt="Mini Card"
-                    />
-                  </div>
-                  <div
-                    className="mini-wrapper left"
-                    onMouseEnter={handleMiniHover}
-                  >
-                    <img
-                      src={getImagePath("E14001086", "lq")}
-                      alt="Mini Card Left"
-                    />
-                  </div>
-                  <div
-                    className="mini-wrapper right"
-                    onMouseEnter={handleMiniHover}
-                  >
-                    <img
-                      src={getImagePath("E14001310", "lq")}
-                      alt="Mini Card Right"
-                    />
-                  </div>
+        <section className="section is-hero">
+          <div className="container flex-v-24">
+            <div className="flex-v-16 width-504">
+              <div className="minis">
+                <div
+                  className="mini-wrapper centre"
+                  onMouseEnter={handleMiniHover}
+                >
+                  <img src={getImagePath("E14001334", "lq")} alt="Mini Card" />
                 </div>
-                <div className="flex-v-8">
-                  <h1
-                    className="display-large text-center"
-                    style={{ color: "var(--neutral-950)" }}
-                  >
-                    Find your perfect
-                    <br />
-                    London neighbourhood
-                  </h1>
-                  <h2
-                    className="body-large text-center"
-                    style={{ color: "var(--neutral-600)" }}
-                  >
-                    Tell us what matters to you. Our AI analyses over six
-                    million hyperlocal data points to match you to the right
-                    area.
-                  </h2>
+                <div
+                  className="mini-wrapper left"
+                  onMouseEnter={handleMiniHover}
+                >
+                  <img
+                    src={getImagePath("E14001086", "lq")}
+                    alt="Mini Card Left"
+                  />
+                </div>
+                <div
+                  className="mini-wrapper right"
+                  onMouseEnter={handleMiniHover}
+                >
+                  <img
+                    src={getImagePath("E14001310", "lq")}
+                    alt="Mini Card Right"
+                  />
                 </div>
               </div>
-              <div className="flex-v-36">
-                <div className="flex-h-16">
-                  <div className="hero-badge">
-                    <div className="hero-icon">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                      >
-                        <path
-                          d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z"
-                          stroke="#6D6D6D"
-                          strokeWidth="1.25"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <span
-                      className="label-small"
-                      style={{ color: "var(--neutral-800)" }}
+              <div className="flex-v-8">
+                <h1
+                  className="display-large text-center"
+                  style={{ color: "var(--neutral-950)" }}
+                >
+                  Find your perfect
+                  <br />
+                  London neighbourhood
+                </h1>
+                <h2
+                  className="body-large text-center"
+                  style={{ color: "var(--neutral-600)" }}
+                >
+                  Tell us what matters to you. Our AI analyses over six million
+                  hyperlocal data points to match you to the right area.
+                </h2>
+              </div>
+            </div>
+            <div className="flex-v-36">
+              <div className="flex-h-16">
+                <div className="hero-badge">
+                  <div className="hero-icon">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 20 20"
+                      fill="none"
                     >
-                      Custom AI Model
-                    </span>
+                      <path
+                        d="M3.125 15.2083H6.04167M3.125 9.99996H7.70833M3.125 4.79163H16.875M14.1667 8.74996L15.4167 11.25L17.9167 12.5L15.4167 13.75L14.1667 16.25L12.9167 13.75L10.4167 12.5L12.9167 11.25L14.1667 8.74996Z"
+                        stroke="#6D6D6D"
+                        strokeWidth="1.25"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </div>
-                  <div className="hero-badge">
-                    <div className="hero-icon">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667"
-                          stroke="#6D6D6D"
-                          strokeWidth="1.25"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <span
-                      className="label-small"
-                      style={{ color: "var(--neutral-800)" }}
+                  <span
+                    className="label-small"
+                    style={{ color: "var(--neutral-800)" }}
+                  >
+                    Custom AI Model
+                  </span>
+                </div>
+                <div className="hero-badge">
+                  <div className="hero-icon">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 20 20"
+                      fill="none"
                     >
-                      Regularly Updated
-                    </span>
+                      <path
+                        d="M16.0515 3.125V6.45833H12.7182M3.95833 16.875V13.5417H7.29167M3.17819 10.8594C3.14308 10.5778 3.125 10.291 3.125 10C3.125 6.20304 6.20304 3.125 10 3.125C12.2305 3.125 14.2593 4.18719 15.5268 5.83333M16.8218 9.14062C16.8569 9.42215 16.875 9.70896 16.875 10C16.875 13.797 13.797 16.875 10 16.875C7.76951 16.875 5.74073 15.8128 4.4732 14.1667"
+                        stroke="#6D6D6D"
+                        strokeWidth="1.25"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </div>
-                  <div className="hero-badge">
-                    <div className="hero-icon">
+                  <span
+                    className="label-small"
+                    style={{ color: "var(--neutral-800)" }}
+                  >
+                    Regularly Updated
+                  </span>
+                </div>
+                <div className="hero-badge">
+                  <div className="hero-icon">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                    >
+                      <path
+                        d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z"
+                        stroke="#6D6D6D"
+                        strokeWidth="1.25"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <span
+                    className="label-small"
+                    style={{ color: "var(--neutral-800)" }}
+                  >
+                    Personalised Results
+                  </span>
+                </div>
+              </div>
+              <div className="search-wrapper">
+                <div className="search-container">
+                  <textarea
+                    ref={searchInputRef}
+                    className={`search-input ${isClearing ? "clearing" : ""} ${
+                      isInputFocused ? "focused" : ""
+                    }`}
+                    rows={4}
+                    onChange={handleInputChange}
+                    onFocus={handleInputFocus}
+                    onBlur={handleInputBlur}
+                    onKeyDown={handleKeyDown}
+                    placeholder={placeholderText}
+                  />
+                  <div className="search-bottom">
+                    <div
+                      className="clear-search-button body-x-small"
+                      onClick={handleClearSearch}
+                    >
+                      Clear Search
+                    </div>
+                    <div
+                      className={`submit-search-button ${
+                        isTyping ? "active" : ""
+                      }`}
+                      onClick={handleSubmitSearch}
+                    >
                       <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 20 20"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
                         fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
                       >
                         <path
-                          d="M11.0417 11.1207C10.7063 11.0687 10.3587 11.0416 10.0001 11.0416C7.51802 11.0416 5.56201 12.3365 4.52786 14.26C3.83027 15.5575 5.02297 16.875 6.49611 16.875H10.217M15.0001 17.7314C15.2258 17.7314 17.7084 16.4525 17.7084 14.7222C17.7084 13.5185 16.9561 12.9166 16.2038 12.9166C15.4515 12.9166 15.0001 13.368 15.0001 13.368C15.0001 13.368 14.5487 12.9166 13.7964 12.9166C13.044 12.9166 12.2917 13.5185 12.2917 14.7222C12.2917 16.4525 14.7744 17.7314 15.0001 17.7314ZM13.1251 5.41663C13.1251 7.14252 11.726 8.54163 10.0001 8.54163C8.27417 8.54163 6.87506 7.14252 6.87506 5.41663C6.87506 3.69074 8.27417 2.29163 10.0001 2.29163C11.726 2.29163 13.1251 3.69074 13.1251 5.41663Z"
-                          stroke="#6D6D6D"
-                          strokeWidth="1.25"
+                          d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
+                          stroke="white"
+                          strokeWidth="1.33333"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
                       </svg>
                     </div>
-                    <span
-                      className="label-small"
-                      style={{ color: "var(--neutral-800)" }}
-                    >
-                      Personalised Results
-                    </span>
                   </div>
                 </div>
-                <div className="search-wrapper">
-                  <div className="search-container">
-                    <textarea
-                      ref={searchInputRef}
-                      className={`search-input ${
-                        isClearing ? "clearing" : ""
-                      } ${isInputFocused ? "focused" : ""}`}
-                      rows={4}
-                      onChange={handleInputChange}
-                      onFocus={handleInputFocus}
-                      onBlur={handleInputBlur}
-                      onKeyDown={handleKeyDown}
-                      placeholder={placeholderText}
-                    />
-                    <div className="search-bottom">
-                      <div
-                        className="clear-search-button body-x-small"
-                        onClick={handleClearSearch}
-                      >
-                        Clear Search
-                      </div>
-                      <div
-                        className={`submit-search-button ${
-                          isTyping ? "active" : ""
-                        }`}
-                        onClick={handleSubmitSearch}
-                      >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
-                            stroke="white"
-                            strokeWidth="1.33333"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="search-disclaimer body-x-small">
-                    Smart recommendations, human decisions. Visit areas to
-                    confirm they&apos;re right for you.
-                  </div>
+                <div className="search-disclaimer body-x-small">
+                  Smart recommendations, human decisions. Visit areas to confirm
+                  they&apos;re right for you.
                 </div>
               </div>
             </div>
-          </section>
           </div>
+        </section>
+      </div>
     </>
   );
 }

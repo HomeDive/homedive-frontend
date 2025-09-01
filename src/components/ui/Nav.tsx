@@ -4,22 +4,24 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
+import { UserButton, SignInButton, SignUpButton, useAuth } from "@clerk/nextjs";
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const { isSignedIn } = useAuth();
 
   // Define the main navigation routes
-  const mainRoutes = ['/', '/saved', '/history', '/compare', '/reports'];
-  
+  const mainRoutes = ["/", "/saved", "/history", "/compare", "/reports"];
+
   // Get the current active route or default to search for external pages
   const getActiveRoute = () => {
     if (mainRoutes.includes(pathname)) {
       return pathname;
     }
     // For external pages (like /results, /privacy-policy, etc.), default to search
-    return '/';
+    return "/";
   };
 
   const activeRoute = getActiveRoute();
@@ -214,31 +216,32 @@ export default function Nav() {
             />
           </Link>
           <div className="flex-h-12">
-            <Link href="#" className="profile-dropdown-link">
-              <div className="profile-mask" />
-              <Image
-                src="/profile/profile-placeholder.png"
-                alt="Profile"
-                width={40}
-                height={40}
-                className="profile-img"
-                quality={95}
+            {!isSignedIn ? (
+              <>
+                <SignInButton mode="modal">
+                  <button className="auth-button signin-button label-medium">
+                    Sign in
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="auth-button signup-button label-medium">
+                    <div className="sign-up-glow"></div>
+                    Sign up
+                  </button>
+                </SignUpButton>
+              </>
+            ) : (
+              <UserButton
+                appearance={{
+                  elements: {
+                    avatarBox: "w-10 h-10", // 40x40 pixels (w-10 = 40px, h-10 = 40px)
+                  },
+                }}
               />
-            </Link>
-            <Link href="#" className="nav-menu-link">
-              <Image
-                src="/logo/icons/burger.svg"
-                alt="Menu"
-                width={24}
-                height={24}
-                className="burger-svg"
-              />
-            </Link>
+            )}
           </div>
         </div>
       </div>
     </nav>
   );
 }
-
-
