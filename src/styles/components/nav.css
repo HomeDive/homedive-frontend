@@ -297,17 +297,6 @@
   opacity: 1;
 }
 
-/* Clerk Modal Styling */
-.cl-modalContent,
-.cl-userButtonPopoverCard,
-.cl-signIn-root,
-.cl-signUp-root {
-  background-color: var(--neutral-0) !important;
-  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
-    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7) !important;
-  border-radius: 16px !important;
-}
-
 /* User Dropdown Text Styling */
 .cl-userButtonPopoverUserPreview {
   font-family: "SF Pro", sans-serif !important;
@@ -329,6 +318,12 @@
 
 .cl-userButtonPopoverActionButton:hover {
   background-color: var(--neutral-50) !important;
+}
+
+/* Modal Backdrop Customization */
+.cl-modalBackdrop {
+  backdrop-filter: blur(4px) !important;
+  background-color: rgba(217, 217, 217, 0.5) !important;
 }
 
 /* Clerk UserButton Customization */

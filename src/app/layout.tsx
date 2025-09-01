@@ -10,7 +10,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorPrimary: "#24A890",
+        },
+      }}
+    >
       <html lang="en">
         <head>
           <link
