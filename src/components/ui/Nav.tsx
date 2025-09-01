@@ -231,13 +231,7 @@ export default function Nav() {
                 </SignUpButton>
               </>
             ) : (
-              <UserButton
-                appearance={{
-                  elements: {
-                    avatarBox: "w-10 h-10", // 40x40 pixels (w-10 = 40px, h-10 = 40px)
-                  },
-                }}
-              />
+              <UserButton />
             )}
           </div>
         </div>

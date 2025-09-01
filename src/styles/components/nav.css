@@ -296,3 +296,51 @@
 .signup-button:hover .sign-up-glow {
   opacity: 1;
 }
+
+/* Clerk Modal Styling */
+.cl-modalContent,
+.cl-userButtonPopoverCard,
+.cl-signIn-root,
+.cl-signUp-root {
+  background-color: var(--neutral-0) !important;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7) !important;
+  border-radius: 16px !important;
+}
+
+/* User Dropdown Text Styling */
+.cl-userButtonPopoverUserPreview {
+  font-family: "SF Pro", sans-serif !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--neutral-950) !important;
+}
+
+.cl-userButtonPopoverActionButton {
+  font-family: "SF Pro", sans-serif !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--neutral-600) !important;
+}
+
+.cl-userButtonPopoverActionButton:hover {
+  background-color: var(--neutral-50) !important;
+}
+
+/* Clerk UserButton Customization */
+.cl-userButtonBox {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7) !important;
+}
+
+.cl-userButtonAvatarBox {
+  width: 36px !important;
+  height: 36px !important;
+}
