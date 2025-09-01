@@ -1,5 +1,10 @@
 /* Utility Classes */
 
+/* Hero Section */
+.section.is-hero {
+  min-height: 100vh;
+}
+
 /* Container */
 .container {
   width: 100%;

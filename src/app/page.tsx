@@ -488,10 +488,9 @@ export default function Home() {
           </SignedIn>
         </div>
 
-
         {/* Conditional content below nav */}
         {!showResults ? (
-          <section className="section">
+          <section className="section is-hero">
             <div className="container flex-v-24">
               <div className="flex-v-16 width-504">
                 <div className="minis">
