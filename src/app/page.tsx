@@ -396,6 +396,15 @@ export default function Home() {
                   Smart recommendations, human decisions. Visit areas to confirm
                   they&apos;re right for you.
                 </div>
+                <div className="error-message">
+                  <span
+                    className="label-small"
+                    style={{ color: "var(--brand-600)" }}
+                  >
+                    Try searching for specific features like 'good schools' or
+                    'low crime areas.'
+                  </span>
+                </div>
               </div>
             </div>
           </div>
