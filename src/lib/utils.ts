@@ -6,17 +6,23 @@ const formatConstituencyName = (name: string): string => {
 };
 
 // Helper function to format feature values
-const formatFeatureValue = (featureName: string, value: number): string => {
-  if (
-    featureName === "distance_from_airport_km" ||
-    featureName === "distance_from_hospital_km"
-  ) {
-    return `${value.toFixed(2)}km`;
-  } else if (featureName === "med_house_price_24£") {
-    // Format house price with £ and comma notation
-    return `£${value.toLocaleString()}`;
+const formatFeatureValue = (featureName: string, value: any): string => {
+  // Ensure value is a valid number before calling numeric methods
+  if (typeof value === "number" && !isNaN(value)) {
+    if (
+      featureName === "distance_from_airport_km" ||
+      featureName === "distance_from_hospital_km"
+    ) {
+      return `${value.toFixed(2)}km`;
+    } else if (featureName === "med_house_price_24£") {
+      // Format house price with £ and comma notation
+      return `£${value.toLocaleString()}`;
+    } else {
+      return value.toFixed(2);
+    }
   } else {
-    return value.toFixed(2);
+    // Fallback for non-numeric values - convert to string
+    return String(value || "N/A");
   }
 };
 
