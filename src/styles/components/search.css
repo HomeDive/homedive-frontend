@@ -191,3 +191,18 @@
   opacity: 1;
   transform: translateY(0px);
 }
+
+/* Page fade-in effect when skipping loader */
+.page-wrapper.fade-in {
+  opacity: 0;
+  animation: fadeIn 300ms ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

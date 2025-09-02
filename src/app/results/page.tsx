@@ -127,19 +127,51 @@ export default function Results() {
           body: JSON.stringify({ userQuery: query }),
         });
 
+        // Handle HTTP errors (500, 404, etc.) - redirect to homepage
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          console.log(`API error: ${response.status}`);
+          const url = new URL("/", window.location.origin);
+          url.searchParams.set("error", "user-input");
+          url.searchParams.set("redirect", "true");
+          router.push(url.toString());
+          return; // EXIT EARLY
         }
 
         const data = await response.json();
+
+        // Handle successful API calls with bad/missing data
+        if (
+          data.error ||
+          !data.extractedFeatures ||
+          data.extractedFeatures.length === 0 ||
+          !data.results ||
+          data.results.length === 0 ||
+          !data.resultsSummary
+        ) {
+          console.log(
+            "User input issue detected:",
+            data.error || "Missing/empty data"
+          );
+          const url = new URL("/", window.location.origin);
+          url.searchParams.set("error", "user-input");
+          url.searchParams.set("redirect", "true");
+          router.push(url.toString());
+          return; // EXIT EARLY
+        }
+
+        // If we get here, everything is good - process normally
         const processedData = processSearchResults(data);
         setSearchResults(processedData.results);
         setResultsSummary(processedData.resultsSummary);
         setIsLoading(false);
         setIsCardShuffling(false);
       } catch (error) {
+        // Handle network errors, JSON parsing errors, etc.
         console.error("Search failed:", error);
-        setIsLoading(false);
+        const url = new URL("/", window.location.origin);
+        url.searchParams.set("error", "user-input");
+        url.searchParams.set("redirect", "true");
+        router.push(url.toString());
       }
     };
 
