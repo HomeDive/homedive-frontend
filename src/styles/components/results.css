@@ -6,9 +6,9 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   background: var(--neutral-0);
-  z-index: 9999;
+  z-index: 999;
   overflow-y: auto;
 }
 
@@ -17,6 +17,18 @@
   text-align: center;
   color: var(--neutral-800);
   white-space: pre-wrap;
+}
+
+/* Entry animations for results content */
+@keyframes resultsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .results-summary-div {
@@ -30,8 +42,12 @@
   align-items: center;
   gap: 6px;
   border-radius: 20px;
-  border: 1px solid var(--neutral-100, #E7E7E7);
+  border: 1px solid var(--neutral-100, #e7e7e7);
   background: #f9f9f9;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: resultsFadeUp 600ms ease forwards;
+  animation-fill-mode: both;
 }
 .results-div-icon {
   position: absolute;
@@ -61,7 +77,11 @@
   gap: 16px;
   border-radius: 36px;
   background: #f9f9f9;
-  border: 1px solid var(--neutral-100, #E7E7E7);
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: resultsFadeUp 600ms ease 300ms forwards;
+  animation-fill-mode: both;
 }
 
 /* Search Results Styling */
