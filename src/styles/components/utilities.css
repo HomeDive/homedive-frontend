@@ -23,6 +23,41 @@
   padding: 0 60px 60px 60px;
 }
 
+.container.is-gap-60 {
+  gap: 60px;
+}
+
+.container.padding-bottom-120 {
+  padding-bottom: 120px;
+}
+
+/* Link Utilities */
+.mail-link {
+  text-decoration: underline;
+  color: var(--neutral-500);
+  cursor: pointer;
+  transition: color 350ms ease;
+}
+
+.mail-link:hover {
+  color: var(--brand-500);
+}
+
+/* Page entry animations */
+@keyframes fadeInOpacity {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-wrapper.is-fade-in {
+  opacity: 0;
+  animation: fadeInOpacity 1s ease forwards;
+}
+
 /* Flex Utilities */
 .flex-v-12 {
   display: flex;
@@ -42,6 +77,23 @@
   width: 100%;
 }
 
+.flex-v-24 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.flex-v-24.is-lhs {
+  align-items: flex-start;
+}
+
+.flex-v-24.is-740 {
+  max-width: 740px;
+}
+
 .flex-v-8 {
   display: flex;
   flex-direction: column;
@@ -58,6 +110,19 @@
   align-items: center;
   gap: 36px;
   width: 100%;
+}
+
+.flex-v-10 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.flex-v-10.is-lhs {
+  align-items: flex-start;
 }
 
 .flex-h-16 {
