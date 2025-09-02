@@ -14,26 +14,59 @@
 
 .results-summary {
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto 32px auto;
   text-align: center;
   color: var(--neutral-800);
   white-space: pre-wrap;
 }
 
+.results-summary-div {
+  display: flex;
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  padding: 30px 32px 16px 32px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  background: #f9f9f9;
+}
+.results-div-icon {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 0.472px rgba(0, 0, 0, 0.02),
+    0 0.945px 2.835px 0 rgba(0, 0, 0, 0.04),
+    0 1.89px 3.78px 0 rgba(0, 0, 0, 0.1);
+}
+
 .results-flex {
   width: 100%;
+  margin-top: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 16px;
+  border-radius: 36px;
+  background: #f9f9f9;
 }
 
 /* Search Results Styling */
 .result-div-wrapper {
   width: 100%;
   max-width: 1100px;
-  padding: 32px 40px;
+  padding: 32px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -46,7 +79,7 @@
 
 .result-div-wrapper:hover {
   border: 1px solid var(--neutral-100, #e7e7e7);
-  background: var(--neutral-50, #f6f6f6);
+  background: #eeeeee;
 }
 
 .result-div-lhs {

@@ -232,7 +232,31 @@ export default function Results() {
         <div className="search-results-content">
           <div className="container">
             {resultsSummary && (
-              <div className="results-summary body-small">{resultsSummary}</div>
+              <div className="results-summary-div">
+                <div className="results-div-icon">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M10.8673 22.0231C11.5204 22.5773 12.4786 22.5773 13.1317 22.0231L20.3817 15.8716C20.7736 15.5391 20.9995 15.0511 20.9995 14.5372L20.9995 4.75018C20.9995 3.78369 20.216 3.00018 19.2495 3.00018H15.7495C14.783 3.00018 13.9995 3.78369 13.9995 4.75018V8.74102C13.9995 8.87909 13.8876 8.99102 13.7495 8.99102L10.2495 8.99102C10.1114 8.99102 9.99951 8.87909 9.99951 8.74102V4.75018C9.99951 3.78369 9.21601 3.00018 8.24951 3.00018L4.74951 3.00018C3.78301 3.00018 2.99951 3.78368 2.99951 4.75018L2.99951 14.5372C2.99951 15.0511 3.22542 15.5391 3.6173 15.8716L10.8673 22.0231Z"
+                      fill="#24A890"
+                    />
+                  </svg>
+                </div>
+                <div
+                  className="label-medium"
+                  style={{ color: "var(--neutral-950)" }}
+                >
+                  HomeDive Summary
+                </div>
+                <div className="results-summary body-small">
+                  {resultsSummary}
+                </div>
+              </div>
             )}
             <div className="results-flex">
               {searchResults.map((result, index) => {
