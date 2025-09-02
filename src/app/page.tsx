@@ -49,6 +49,25 @@ export default function Home() {
     }
   }, []);
 
+  // Check if user has already seen the page-loading animation
+  useEffect(() => {
+    const hasSeenAnimation = localStorage.getItem('homedive-has-seen-animation');
+    if (hasSeenAnimation === 'true') {
+      setSkipPageLoad(true);
+    }
+  }, []);
+
+  // Set localStorage flag after animation completes (3.6 seconds)
+  useEffect(() => {
+    if (!skipPageLoad) {
+      const timer = setTimeout(() => {
+        localStorage.setItem('homedive-has-seen-animation', 'true');
+      }, 3600);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [skipPageLoad]);
+
   // Delay error message trigger by 300ms after page content loads
   useEffect(() => {
     if (showError) {
