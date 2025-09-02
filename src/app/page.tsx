@@ -264,7 +264,7 @@ export default function Home() {
                   className="body-large text-center"
                   style={{ color: "var(--neutral-600)" }}
                 >
-                  Tell us what matters to you. Our AI analyses over six million
+                  Tell us what matters to you. Our AI analyses over ten million
                   hyperlocal data points to match you to the right area.
                 </h2>
               </div>
