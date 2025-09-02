@@ -8,10 +8,11 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // Only use the rewrite in development
     if (process.env.NODE_ENV === 'development') {
+      const backendDomain = process.env.BACKEND_DOMAIN;
       return [
         {
           source: '/api/search',
-          destination: 'http://localhost:8000/search',
+          destination: `${backendDomain}/search`,
         },
       ];
     }
