@@ -173,18 +173,24 @@
 /* Error Message Styling */
 .error-message {
   display: flex;
-  padding: 12px 16px;
+  padding: 12px 14px 12px 12px;
   justify-content: center;
   align-items: center;
   gap: 8px;
   border-radius: 6px;
-  background: var(--brand-50, #f1fcf8);
-  box-shadow: 0 4px 8px 0 rgba(36, 168, 144, 0.05),
-    0 0 0 1px rgba(36, 168, 144, 0.24), 0 1px 5px -4px rgba(36, 168, 144, 0.7);
-  margin-top: 24px;
+  background: linear-gradient(
+      0deg,
+      rgba(64, 196, 170, 0.05) 0%,
+      rgba(64, 196, 170, 0.05) 100%
+    ),
+    rgba(255, 255, 255, 0.93);
+  box-shadow: 0 12px 24px -12px rgba(24, 78, 68, 0.24),
+    0 1px 2px 0 rgba(64, 196, 170, 0.16), 0 0 0 1px rgba(64, 196, 170, 0.28);
+  margin-top: 12px;
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(15px);
   transition: opacity 350ms ease, transform 350ms ease;
+  color: rgba(24, 78, 68, 1);
 }
 
 .error-message.triggered {
