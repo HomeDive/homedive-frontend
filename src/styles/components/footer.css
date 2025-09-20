@@ -20,11 +20,29 @@
   color: var(--neutral-400);
 }
 
-.homedive-plus-link {
+.footer-centre-wrap {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+}
+
+.homedive-plus-link {
+  display: inline-flex;
+  padding: 3px 8px;
+  align-items: center;
+  gap: 2px;
+  border-radius: 5px;
+  background: rgb(255, 255, 255, 0);
+  border: 1px solid rgb(231, 231, 231, 0);
+  transition: background 300ms cubic-bezier(0.6, 0.6, 0, 1),
+    border-color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.our-story-link {
   display: inline-flex;
   padding: 3px 8px;
   align-items: center;
@@ -37,6 +55,12 @@
 }
 
 .homedive-plus-link:hover {
+  background: rgb(255, 255, 255, 100);
+  border-color: rgb(231, 231, 231, 100);
+  cursor: pointer;
+}
+
+.our-story-link:hover {
   background: rgb(255, 255, 255, 100);
   border-color: rgb(231, 231, 231, 100);
   cursor: pointer;
