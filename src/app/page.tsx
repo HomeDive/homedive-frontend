@@ -218,7 +218,7 @@ export default function Home() {
   }, [placeholderIndex, isPlaceholderTyping, isInputFocused]);
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper is-fade-in">
         {/* Home Content */}
         <section className="section is-hero">
           <div className="container flex-v-24">
