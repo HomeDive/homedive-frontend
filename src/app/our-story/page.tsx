@@ -63,23 +63,24 @@ export default function OurStory() {
               the bigger picture. The neighbourhoods behind the listings
               remained opaque. The data was fragmented. The decision, in our
               mind's one of the biggest of anyone's life, was left to gut
-              instinct.
+              instinct. So we decided to build the tool we wished existed.
               <br />
               <br />
-              We felt that frustration ourselves. And eventually, it became too
-              much to ignore.
+              At its heart, HomeDive isn't about property search. It's about
+              removing the guesswork from one of life's biggest decisions. It's
+              about giving people the clarity they deserve, so the choice of
+              where to live feels less like compromise and more like
+              possibility.
               <br />
               <br />
-              Jack had years of experience working with complex datasets,
-              building models that could turn messy inputs into something clear
-              and usable. Hen had a background in front-end design and
-              development, with a focus on making tools simple, intuitive, and
-              enjoyable to use. The skills were a natural fit for the problem we
-              wanted to solve.
-              <br />
-              <br />
-              That's how HomeDive began: a tool built not in abstraction, but
-              out of lived need.
+              Jack has years of experience working with backend systems and
+              complex datasets, building models that turn messy inputs into
+              something clear and usable. Hen has a background in front-end
+              design and development, with a focus on making tools simple,
+              intuitive, and enjoyable to use. These skills felt like a natural
+              fit for the problem we wanted to solve. We also lived together for
+              several years and would most certainly have used this product
+              ourselves, had it been available!
               <br />
               <br />
               We'll always work to keep our data recent and as precise as
@@ -88,21 +89,6 @@ export default function OurStory() {
               arise, we'd rather you reach out. This is not a black box, it's a
               work in progress. And one we'd love to build with you, not just
               for you.
-              <br />
-              <br />
-              For most people, the free version of HomeDive will be enough to
-              start. But if you want to go deeper (with fresher data, richer
-              insights, and more ways to make sense of your options) HomeDive+
-              unlocks the full set of features. It supports us in pushing the
-              product further, and it gives you the clearest possible lens on
-              the places you're considering calling home.
-              <br />
-              <br />
-              At its heart, HomeDive isn't about property search. It's about
-              removing the guesswork from one of life's biggest decisions. It's
-              about giving people the clarity they deserve, so the choice of
-              where to live feels less like compromise and more like
-              possibility.
               <br />
               <br />
               We built this tool because we needed it ourselves. And we hope it
@@ -114,6 +100,9 @@ export default function OurStory() {
               <br />
               <br />
               Hen & Jack
+              <br />
+              <br />
+              💚 🏡
             </div>
           </div>
         </div>

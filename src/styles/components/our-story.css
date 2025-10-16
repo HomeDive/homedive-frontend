@@ -1,9 +1,9 @@
 .our-story-flex {
   width: 100%;
-  max-width: 560px;
+  max-width: 602px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 36px;
 }
 
 .our-story-img-wrapper {
