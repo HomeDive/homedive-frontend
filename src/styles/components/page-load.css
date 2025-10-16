@@ -396,3 +396,17 @@
     pointer-events: none;
   }
 }
+
+/* Fade-in animation for returning users (page content only) */
+.page-content-fade-in {
+  animation: pageContentFadeIn 1s ease forwards;
+}
+
+@keyframes pageContentFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

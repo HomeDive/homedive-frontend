@@ -32,7 +32,6 @@ export default function Home() {
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [wasInterrupted, setWasInterrupted] = useState(false);
   const [showError, setShowError] = useState(false);
-  const [skipPageLoad, setSkipPageLoad] = useState(false);
 
   // Check for error and redirect parameters in URL
   useEffect(() => {
@@ -41,7 +40,7 @@ export default function Home() {
       setShowError(true);
     }
     if (urlParams.get("redirect") === "true") {
-      setSkipPageLoad(true);
+      // Redirect parameter handled - animation will be hidden by IntroGate
     }
     // Clean up URL if either parameter exists
     if (urlParams.get("error") || urlParams.get("redirect")) {
@@ -49,24 +48,6 @@ export default function Home() {
     }
   }, []);
 
-  // Check if user has already seen the page-loading animation
-  useEffect(() => {
-    const hasSeenAnimation = localStorage.getItem('homedive-has-seen-animation');
-    if (hasSeenAnimation === 'true') {
-      setSkipPageLoad(true);
-    }
-  }, []);
-
-  // Set localStorage flag after animation completes (3.6 seconds)
-  useEffect(() => {
-    if (!skipPageLoad) {
-      const timer = setTimeout(() => {
-        localStorage.setItem('homedive-has-seen-animation', 'true');
-      }, 3600);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [skipPageLoad]);
 
   // Delay error message trigger by 300ms after page content loads
   useEffect(() => {
@@ -237,42 +218,7 @@ export default function Home() {
   }, [placeholderIndex, isPlaceholderTyping, isInputFocused]);
 
   return (
-    <>
-      {/* Loading Screen */}
-      {!skipPageLoad && (
-        <div className="loader">
-          <div className="loader-content">
-            <div className="loader-container">
-              <div className="loader-card loader-card-1">
-                <img src="/loader/load1.png" alt="Card 1" />
-              </div>
-              <div className="loader-card loader-card-2">
-                <img src="/loader/load2.png" alt="Card 2" />
-              </div>
-              <div className="loader-card-3-wrapper">
-                <div className="loader-card loader-card-3">
-                  <img src="/loader/load3.png" alt="Card 3" />
-                </div>
-                <div className="loader-card-3-back">
-                  <img src="/loader/load-logo.svg" alt="HomeDive Logo" />
-                </div>
-              </div>
-              <div className="loader-card loader-card-4">
-                <img src="/loader/load4.png" alt="Card 4" />
-              </div>
-              <div className="loader-card loader-card-5">
-                <img src="/loader/load5.png" alt="Card 5" />
-              </div>
-            </div>
-            <div className="loader-text label-small">
-              Because a Home is more than a house.
-            </div>
-          </div>
-          <div className="loader-bottom-text label-medium">HomeDive.</div>
-        </div>
-      )}
-
-      <div className={`page-wrapper ${skipPageLoad ? "fade-in" : ""}`}>
+    <div className="page-wrapper">
         {/* Home Content */}
         <section className="section is-hero">
           <div className="container flex-v-24">
@@ -473,7 +419,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </div>
-    </>
+    </div>
   );
 }

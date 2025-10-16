@@ -1,14 +1,18 @@
-"use client";
 import { ClerkProvider } from "@clerk/nextjs";
+import { cookies } from "next/headers";
 import "./globals.css";
 import Nav from "../components/ui/Nav";
 import Footer from "../components/ui/Footer";
+import IntroGate from "../components/IntroGate";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const hasSeen = !!cookieStore.get("hd_seen_intro")?.value; // true if cookie exists
+
   return (
     <ClerkProvider
       appearance={{
@@ -28,9 +32,11 @@ export default function RootLayout({
           />
         </head>
         <body>
-          <Nav />
-          <div className="page-content-padded">{children}</div>
-          <Footer />
+          <IntroGate hasSeen={hasSeen}>
+            <Nav />
+            <div className="page-content-padded">{children}</div>
+            <Footer />
+          </IntroGate>
         </body>
       </html>
     </ClerkProvider>

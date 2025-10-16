@@ -1,0 +1,76 @@
+"use client";
+
+import { useState, useCallback, useEffect } from "react";
+
+export default function IntroGate({
+  hasSeen,
+  children,
+}: {
+  hasSeen: boolean;
+  children: React.ReactNode;
+}) {
+  // Start from the server's truth — prevents any flash/hydration mismatch
+  const [seen, setSeen] = useState(hasSeen);
+
+  const markSeen = useCallback(() => {
+    setSeen(true);
+    try {
+      document.cookie = "hd_seen_intro=1; Max-Age=31536000; Path=/; SameSite=Lax";
+      localStorage.setItem("homedive-has-seen-animation", "true");
+    } catch {}
+  }, []);
+
+  return (
+    <>
+      {!seen && <IntroAnimation onDone={markSeen} />}
+      <div className={hasSeen ? "page-content-fade-in" : ""}>
+        {children}
+      </div>
+    </>
+  );
+}
+
+// Your existing animation component
+function IntroAnimation({ onDone }: { onDone: () => void }) {
+  // Set localStorage flag after animation completes (3.6 seconds)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onDone();
+    }, 3600);
+    
+    return () => clearTimeout(timer);
+  }, [onDone]);
+
+  return (
+    <div className="loader">
+      <div className="loader-content">
+        <div className="loader-container">
+          <div className="loader-card loader-card-1">
+            <img src="/loader/load1.png" alt="Card 1" />
+          </div>
+          <div className="loader-card loader-card-2">
+            <img src="/loader/load2.png" alt="Card 2" />
+          </div>
+          <div className="loader-card-3-wrapper">
+            <div className="loader-card loader-card-3">
+              <img src="/loader/load3.png" alt="Card 3" />
+            </div>
+            <div className="loader-card-3-back">
+              <img src="/loader/load-logo.svg" alt="HomeDive Logo" />
+            </div>
+          </div>
+          <div className="loader-card loader-card-4">
+            <img src="/loader/load4.png" alt="Card 4" />
+          </div>
+          <div className="loader-card loader-card-5">
+            <img src="/loader/load5.png" alt="Card 5" />
+          </div>
+        </div>
+        <div className="loader-text label-small">
+          Because a Home is more than a house.
+        </div>
+      </div>
+      <div className="loader-bottom-text label-medium">HomeDive.</div>
+    </div>
+  );
+}
