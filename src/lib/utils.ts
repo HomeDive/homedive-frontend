@@ -131,8 +131,6 @@ const getImagePath = (
   constituencyName: string,
   quality: "hq" | "lq" = "hq"
 ) => {
-  console.log("getImagePath called with:", constituencyName, quality);
-
   // All inputs should now be GSS codes - use new naming convention
   return `/${
     quality === "hq" ? "HQ-images" : "LQ-images"
