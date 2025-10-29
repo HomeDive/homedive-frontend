@@ -7,23 +7,41 @@ const formatConstituencyName = (name: string): string => {
 
 // Helper function to format feature values
 const formatFeatureValue = (featureName: string, value: any): string => {
-  // Ensure value is a valid number before calling numeric methods
-  if (typeof value === "number" && !isNaN(value)) {
-    if (
-      featureName === "distance_from_airport_km" ||
-      featureName === "distance_from_hospital_km"
-    ) {
-      return `${value.toFixed(2)}km`;
-    } else if (featureName === "med_house_price_24£") {
-      // Format house price with £ and comma notation
-      return `£${value.toLocaleString()}`;
-    } else {
-      return value.toFixed(2);
+  // Only dash when truly missing
+  if (value === null || value === undefined) return "–";
+
+  // Special case: house price should display with £ and thousands separators
+  if (featureName === "med_house_price_24£") {
+    const maybeRaw = typeof value === "object" ? (value as any).raw ?? (value as any).score ?? (value as any).value : value;
+    const numeric = typeof maybeRaw === "number" ? maybeRaw : Number(maybeRaw);
+    if (Number.isFinite(numeric)) {
+      return `£${Math.round(numeric).toLocaleString()}`;
     }
-  } else {
-    // Fallback for non-numeric values - convert to string
-    return String(value || "N/A");
+    return "–";
   }
+
+  // Object case: accept numeric strings too, prefer 'raw' from API, fallback to 'score'
+  if (typeof value === "object") {
+    const rawScore = (value as any).raw ?? (value as any).score ?? (value as any).value;
+    const bucket = (value as any).bucket ?? (value as any).label;
+    const numericScore =
+      typeof rawScore === "number" ? rawScore : Number(rawScore);
+    if (Number.isFinite(numericScore)) {
+      return bucket ? `${numericScore.toFixed(1)}, ${bucket}` : numericScore.toFixed(1);
+    }
+  }
+
+  // Number or numeric string
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value.toFixed(1);
+  }
+  const asNumber = Number(value);
+  if (Number.isFinite(asNumber)) {
+    return asNumber.toFixed(1);
+  }
+
+  // Last resort: stringify without breaking layout
+  return String(value);
 };
 
 // Helper function to get random features
@@ -81,18 +99,34 @@ const processSearchResults = (data: {
         constituency_code?: string;
         [key: string]: any;
       }) => {
-        // Select exactly 4 features to display
-        const selectedFeatures = selectDisplayFeatures(extractedFeatures, 4);
+        // Select target number of features
+        const totalNeeded = 4;
+        const selectedFeatures = selectDisplayFeatures(extractedFeatures, totalNeeded);
 
-        // Filter to only include features that exist in this result
-        const availableFeatures = selectedFeatures.filter(
+        // Keep only selected features that exist on this result
+        let availableFeatures = selectedFeatures.filter(
           (featureName) =>
-            result.hasOwnProperty(featureName) &&
-            result[featureName] !== undefined
+            Object.prototype.hasOwnProperty.call(result, featureName) &&
+            result[featureName] != null // exclude null and undefined
         );
 
+        // Backfill if fewer than required: choose random valid features from the full set
+        if (availableFeatures.length < totalNeeded) {
+          const existingValid = Object.keys(FEATURE_LABELS).filter(
+            (featureName) =>
+              !availableFeatures.includes(featureName) &&
+              Object.prototype.hasOwnProperty.call(result, featureName) &&
+              result[featureName] != null
+          );
+          const toAdd = getRandomFeatures(
+            existingValid,
+            Math.max(0, totalNeeded - availableFeatures.length)
+          );
+          availableFeatures = [...availableFeatures, ...toAdd];
+        }
+
         // Create feature objects using the individual constituency's data
-        const features = availableFeatures.map((featureName) => ({
+        const features = availableFeatures.slice(0, totalNeeded).map((featureName) => ({
           name: featureName,
           displayName:
             FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] ||
