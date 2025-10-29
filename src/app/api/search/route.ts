@@ -1,0 +1,53 @@
+export async function POST(req: Request) {
+  const baseUrl = process.env.API_BASE_URL;
+  if (!baseUrl) {
+    return new Response(JSON.stringify({ error: "API_BASE_URL is not set" }), {
+      status: 500,
+      headers: { "content-type": "application/json" },
+    });
+  }
+
+  const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/search`;
+  const body = await req.text();
+
+  const res = await fetch(upstreamUrl, {
+    method: "POST",
+    headers: {
+      "content-type": req.headers.get("content-type") ?? "application/json",
+    },
+    body,
+  });
+
+  const text = await res.text();
+  return new Response(text, {
+    status: res.status,
+    headers: {
+      "content-type": res.headers.get("content-type") ?? "application/json",
+    },
+  });
+}
+
+export async function GET(req: Request) {
+  // Optional GET passthrough for quick testing: forwards query string
+  const baseUrl = process.env.API_BASE_URL;
+  if (!baseUrl) {
+    return new Response(JSON.stringify({ error: "API_BASE_URL is not set" }), {
+      status: 500,
+      headers: { "content-type": "application/json" },
+    });
+  }
+
+  const url = new URL(req.url);
+  const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/search${url.search}`;
+
+  const res = await fetch(upstreamUrl, { method: "GET" });
+  const text = await res.text();
+  return new Response(text, {
+    status: res.status,
+    headers: {
+      "content-type": res.headers.get("content-type") ?? "application/json",
+    },
+  });
+}
+
+
