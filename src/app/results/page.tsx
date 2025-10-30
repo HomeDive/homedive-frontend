@@ -230,7 +230,7 @@ export default function Results() {
       {/* Results */}
       {!isLoading && (
         <div className="search-results-content">
-          <div className="container">
+          <div className="container is-1300">
             {resultsSummary && (
               <div className="results-summary-div">
                 <div className="results-div-icon">

@@ -19,6 +19,10 @@
   position: relative;
 }
 
+.container.is-1300 {
+  max-width: 1300px;
+}
+
 .container.no-top-padding {
   padding: 0 60px 60px 60px;
 }

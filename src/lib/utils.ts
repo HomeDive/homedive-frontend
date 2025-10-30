@@ -20,6 +20,22 @@ const formatFeatureValue = (featureName: string, value: any): string => {
     return "–";
   }
 
+  // Special case: distances should include a space and 'km'
+  if (
+    featureName === "distance_from_airport_km" ||
+    featureName === "distance_from_hospital_km"
+  ) {
+    const maybeRaw =
+      typeof value === "object"
+        ? (value as any).raw ?? (value as any).score ?? (value as any).value
+        : value;
+    const numeric = typeof maybeRaw === "number" ? maybeRaw : Number(maybeRaw);
+    if (Number.isFinite(numeric)) {
+      return `${numeric.toFixed(1)} km`;
+    }
+    return "–";
+  }
+
   // Object case: accept numeric strings too, prefer 'raw' from API, fallback to 'score'
   if (typeof value === "object") {
     const rawScore = (value as any).raw ?? (value as any).score ?? (value as any).value;

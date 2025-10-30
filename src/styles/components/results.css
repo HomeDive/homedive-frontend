@@ -87,7 +87,6 @@
 /* Search Results Styling */
 .result-div-wrapper {
   width: 100%;
-  max-width: 1100px;
   padding: 32px;
   display: flex;
   justify-content: space-between;
@@ -155,6 +154,7 @@
 
 .feature-name {
   color: var(--neutral-900);
+  white-space: nowrap; /* prevent line breaks in feature names */
 }
 
 .feature-icon {
@@ -165,6 +165,7 @@
 
 .feature-score {
   color: var(--neutral-0);
+  white-space: nowrap; /* prevent line breaks in feature values */
 }
 
 .result-image-div {
