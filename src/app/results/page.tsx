@@ -10,6 +10,18 @@ import {
   getRandomShuffleImages,
 } from "../../lib/utils";
 
+// Helper function to get bucket class name
+const getBucketClass = (bucket: string | null): string => {
+  if (!bucket) return "bucket-default";
+  const normalized = bucket.toLowerCase().trim();
+  if (normalized === "outstanding") return "bucket-outstanding";
+  if (normalized === "great") return "bucket-great";
+  if (normalized === "good") return "bucket-good";
+  if (normalized === "average") return "bucket-average";
+  if (normalized === "poor") return "bucket-poor";
+  return "bucket-default";
+};
+
 export default function Results() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -27,6 +39,7 @@ export default function Results() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState("");
   const [savedItems, setSavedItems] = useState(new Set());
+  const [isAtBottom, setIsAtBottom] = useState(false);
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
@@ -178,6 +191,30 @@ export default function Results() {
     performSearch();
   }, [query, router]);
 
+  // Scroll detection for colour key visibility
+  useEffect(() => {
+    if (isLoading) return;
+
+    const handleScroll = () => {
+      const windowHeight = window.innerHeight;
+      const documentHeight = document.documentElement.scrollHeight;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const scrollBottom = scrollTop + windowHeight;
+      
+      // Check if we're within 50px of the bottom
+      const threshold = 50;
+      const atBottom = documentHeight - scrollBottom <= threshold;
+      setIsAtBottom(atBottom);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll(); // Check initial state
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isLoading]);
+
   if (!query) return null;
 
   return (
@@ -292,7 +329,7 @@ export default function Results() {
                                     {feature.displayName}
                                   </div>
                                 </div>
-                                <div className="result-answer">
+                                <div className={`result-answer ${getBucketClass(feature.bucket)}`}>
                                   <div className="feature-score label-small">
                                     {feature.displayValue}
                                   </div>
@@ -316,7 +353,7 @@ export default function Results() {
                                     {feature.displayName}
                                   </div>
                                 </div>
-                                <div className="result-answer">
+                                <div className={`result-answer ${getBucketClass(feature.bucket)}`}>
                                   <div className="feature-score label-small">
                                     {feature.displayValue}
                                   </div>
@@ -374,6 +411,39 @@ export default function Results() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+          {/* Colour Key */}
+          <div
+            className="colour-key"
+            style={{
+              opacity: isAtBottom ? 0 : 1,
+              transform: isAtBottom
+                ? "translateX(-50%) translateY(20px)"
+                : "translateX(-50%) translateY(0)",
+              transition:
+                "opacity 350ms cubic-bezier(0.6, 0.6, 0, 1), transform 350ms cubic-bezier(0.6, 0.6, 0, 1)",
+            }}
+          >
+            <div className="colour-code-flex">
+              <div className="colour-code-dot outstanding"></div>
+              <div className="colour-code-label label-medium">Outstanding</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot great"></div>
+              <div className="colour-code-label label-medium">Great</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot good"></div>
+              <div className="colour-code-label label-medium">Good</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot average"></div>
+              <div className="colour-code-label label-medium">Average</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot poor"></div>
+              <div className="colour-code-label label-medium">Poor</div>
             </div>
           </div>
         </div>

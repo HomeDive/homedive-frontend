@@ -39,11 +39,10 @@ const formatFeatureValue = (featureName: string, value: any): string => {
   // Object case: accept numeric strings too, prefer 'raw' from API, fallback to 'score'
   if (typeof value === "object") {
     const rawScore = (value as any).raw ?? (value as any).score ?? (value as any).value;
-    const bucket = (value as any).bucket ?? (value as any).label;
     const numericScore =
       typeof rawScore === "number" ? rawScore : Number(rawScore);
     if (Number.isFinite(numericScore)) {
-      return bucket ? `${numericScore.toFixed(1)}, ${bucket}` : numericScore.toFixed(1);
+      return numericScore.toFixed(1);
     }
   }
 
@@ -142,13 +141,21 @@ const processSearchResults = (data: {
         }
 
         // Create feature objects using the individual constituency's data
-        const features = availableFeatures.slice(0, totalNeeded).map((featureName) => ({
-          name: featureName,
-          displayName:
-            FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] ||
-            featureName,
-          displayValue: formatFeatureValue(featureName, result[featureName]),
-        }));
+        const features = availableFeatures.slice(0, totalNeeded).map((featureName) => {
+          const featureValue = result[featureName];
+          const bucket =
+            typeof featureValue === "object" && featureValue !== null
+              ? (featureValue as any).bucket ?? (featureValue as any).label
+              : null;
+          return {
+            name: featureName,
+            displayName:
+              FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] ||
+              featureName,
+            displayValue: formatFeatureValue(featureName, featureValue),
+            bucket: bucket || null,
+          };
+        });
 
         return {
           constituencyName: result.constituency_name || result.name || "",
@@ -165,6 +172,7 @@ const processSearchResults = (data: {
             name: string;
             displayName: string;
             displayValue: string;
+            bucket: string | null;
           }[];
         };
       }
