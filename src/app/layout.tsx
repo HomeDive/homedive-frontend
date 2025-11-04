@@ -5,6 +5,8 @@ import Nav from "../components/ui/Nav";
 import Footer from "../components/ui/Footer";
 import IntroGate from "../components/IntroGate";
 import { SavedItemsProviderWrapper } from "../components/providers/SavedItemsProviderWrapper";
+import { ToastProvider } from "../contexts/ToastContext";
+import { ToastManager } from "../components/ui/ToastManager";
 
 export default async function RootLayout({
   children,
@@ -34,11 +36,14 @@ export default async function RootLayout({
         </head>
         <body>
           <SavedItemsProviderWrapper>
-            <IntroGate hasSeen={hasSeen}>
-              <Nav />
-              <div className="page-content-padded">{children}</div>
-              <Footer />
-            </IntroGate>
+            <ToastProvider>
+              <IntroGate hasSeen={hasSeen}>
+                <Nav />
+                <div className="page-content-padded">{children}</div>
+                <Footer />
+              </IntroGate>
+              <ToastManager />
+            </ToastProvider>
           </SavedItemsProviderWrapper>
         </body>
       </html>

@@ -10,6 +10,8 @@ export interface SavedResult {
 
 interface SavedItemsContextType {
   savedItems: Map<string, SavedResult>;
+  saveItem: (result: SavedResult) => void;
+  unsaveItem: (id: string) => void;
   toggleSaved: (result: SavedResult) => void;
   isSaved: (id: string) => boolean;
   getSavedResults: () => SavedResult[];
@@ -29,6 +31,7 @@ export function SavedItemsProvider({
   const [savedItems, setSavedItems] = useState<Map<string, SavedResult>>(
     new Map()
   );
+  const [isInitialized, setIsInitialized] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -44,23 +47,44 @@ export function SavedItemsProvider({
       }
     } catch (error) {
       console.error("Failed to load saved items from localStorage:", error);
+    } finally {
+      setIsInitialized(true);
     }
   }, []);
 
-  // Save to localStorage whenever savedItems changes
+  // Save to localStorage whenever savedItems changes (but not during initial load)
   useEffect(() => {
+    if (!isInitialized) return;
     try {
       const array = Array.from(savedItems.values());
       localStorage.setItem(STORAGE_KEY, JSON.stringify(array));
     } catch (error) {
       console.error("Failed to save items to localStorage:", error);
     }
-  }, [savedItems]);
+  }, [savedItems, isInitialized]);
+
+  const saveItem = (result: SavedResult) => {
+    setSavedItems((prev) => {
+      const newMap = new Map(prev);
+      newMap.set(result.constituencyName, result);
+      return newMap;
+    });
+  };
+
+  const unsaveItem = (id: string) => {
+    setSavedItems((prev) => {
+      const newMap = new Map(prev);
+      newMap.delete(id);
+      return newMap;
+    });
+  };
 
   const toggleSaved = (result: SavedResult) => {
     setSavedItems((prev) => {
       const newMap = new Map(prev);
-      if (newMap.has(result.constituencyName)) {
+      const wasSaved = newMap.has(result.constituencyName);
+      
+      if (wasSaved) {
         newMap.delete(result.constituencyName);
       } else {
         newMap.set(result.constituencyName, result);
@@ -79,7 +103,14 @@ export function SavedItemsProvider({
 
   return (
     <SavedItemsContext.Provider
-      value={{ savedItems, toggleSaved, isSaved, getSavedResults }}
+      value={{
+        savedItems,
+        saveItem,
+        unsaveItem,
+        toggleSaved,
+        isSaved,
+        getSavedResults,
+      }}
     >
       {children}
     </SavedItemsContext.Provider>

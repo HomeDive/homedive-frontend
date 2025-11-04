@@ -10,6 +10,7 @@ import {
   getRandomShuffleImages,
 } from "../../lib/utils";
 import { useSavedItems } from "../../contexts/SavedItemsContext";
+import { useToast } from "../../contexts/ToastContext";
 
 // Helper function to get bucket class name
 const getBucketClass = (bucket: string | null): string => {
@@ -42,7 +43,8 @@ export default function Results() {
   const [isAtBottom, setIsAtBottom] = useState(false);
   const [isDisappearing, setIsDisappearing] = useState(false);
 
-  const { toggleSaved, isSaved } = useSavedItems();
+  const { saveItem, unsaveItem, isSaved } = useSavedItems();
+  const { showToast } = useToast();
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
@@ -371,13 +373,25 @@ export default function Results() {
                         className={`saved-button ${
                           isSaved(result.constituencyName) ? "saved" : ""
                         }`}
-                        onClick={() =>
-                          toggleSaved({
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const savedResult = {
                             constituencyName: result.constituencyName,
                             constituency_code: result.constituency_code,
                             displayName: result.displayName,
-                          })
-                        }
+                          };
+                          
+                          if (isSaved(result.constituencyName)) {
+                            unsaveItem(result.constituencyName);
+                            showToast("unsave", savedResult, () => {
+                              // Undo function: restore the saved state
+                              saveItem(savedResult);
+                            });
+                          } else {
+                            saveItem(savedResult);
+                            showToast("save", savedResult);
+                          }
+                        }}
                       >
                         {isSaved(result.constituencyName) ? (
                           <svg

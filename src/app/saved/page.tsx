@@ -1,10 +1,12 @@
 "use client";
 
 import { useSavedItems, SavedResult } from "../../contexts/SavedItemsContext";
+import { useToast } from "../../contexts/ToastContext";
 import { getImagePath } from "../../lib/utils";
 
 export default function Saved() {
-  const { getSavedResults, toggleSaved, isSaved } = useSavedItems();
+  const { getSavedResults, saveItem, unsaveItem, isSaved } = useSavedItems();
+  const { showToast } = useToast();
   const savedResults = getSavedResults();
 
   if (savedResults.length === 0) {
@@ -40,7 +42,19 @@ export default function Saved() {
                   className={`saved-button ${
                     isSaved(result.constituencyName) ? "saved" : ""
                   }`}
-                  onClick={() => toggleSaved(result)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (isSaved(result.constituencyName)) {
+                      unsaveItem(result.constituencyName);
+                      showToast("unsave", result, () => {
+                        // Undo function: restore the saved state
+                        saveItem(result);
+                      });
+                    } else {
+                      saveItem(result);
+                      showToast("save", result);
+                    }
+                  }}
                 >
                   {isSaved(result.constituencyName) ? (
                     <svg
