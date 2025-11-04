@@ -4,6 +4,7 @@ import "./globals.css";
 import Nav from "../components/ui/Nav";
 import Footer from "../components/ui/Footer";
 import IntroGate from "../components/IntroGate";
+import { SavedItemsProviderWrapper } from "../components/providers/SavedItemsProviderWrapper";
 
 export default async function RootLayout({
   children,
@@ -32,11 +33,13 @@ export default async function RootLayout({
           />
         </head>
         <body>
-          <IntroGate hasSeen={hasSeen}>
-            <Nav />
-            <div className="page-content-padded">{children}</div>
-            <Footer />
-          </IntroGate>
+          <SavedItemsProviderWrapper>
+            <IntroGate hasSeen={hasSeen}>
+              <Nav />
+              <div className="page-content-padded">{children}</div>
+              <Footer />
+            </IntroGate>
+          </SavedItemsProviderWrapper>
         </body>
       </html>
     </ClerkProvider>

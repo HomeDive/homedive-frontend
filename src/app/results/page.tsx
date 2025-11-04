@@ -9,6 +9,7 @@ import {
   getImagePath,
   getRandomShuffleImages,
 } from "../../lib/utils";
+import { useSavedItems } from "../../contexts/SavedItemsContext";
 
 // Helper function to get bucket class name
 const getBucketClass = (bucket: string | null): string => {
@@ -38,25 +39,14 @@ export default function Results() {
   );
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState("");
-  const [savedItems, setSavedItems] = useState(new Set());
   const [isAtBottom, setIsAtBottom] = useState(false);
   const [isDisappearing, setIsDisappearing] = useState(false);
+
+  const { toggleSaved, isSaved } = useSavedItems();
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const prevIsAtBottomRef = useRef(false);
-
-  const toggleSaved = (constituencyId: string) => {
-    setSavedItems((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(constituencyId)) {
-        newSet.delete(constituencyId);
-      } else {
-        newSet.add(constituencyId);
-      }
-      return newSet;
-    });
-  };
 
   // Loading text animation effect
   useEffect(() => {
@@ -379,11 +369,17 @@ export default function Results() {
                       ></div>
                       <button
                         className={`saved-button ${
-                          savedItems.has(result.constituencyName) ? "saved" : ""
+                          isSaved(result.constituencyName) ? "saved" : ""
                         }`}
-                        onClick={() => toggleSaved(result.constituencyName)}
+                        onClick={() =>
+                          toggleSaved({
+                            constituencyName: result.constituencyName,
+                            constituency_code: result.constituency_code,
+                            displayName: result.displayName,
+                          })
+                        }
                       >
-                        {savedItems.has(result.constituencyName) ? (
+                        {isSaved(result.constituencyName) ? (
                           <svg
                             width="32"
                             height="32"
