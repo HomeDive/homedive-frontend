@@ -178,19 +178,15 @@
   align-items: center;
   gap: 8px;
   border-radius: 6px;
-  background: linear-gradient(
-      0deg,
-      rgba(64, 196, 170, 0.05) 0%,
-      rgba(64, 196, 170, 0.05) 100%
-    ),
-    rgba(255, 255, 255, 0.93);
-  box-shadow: 0 12px 24px -12px rgba(24, 78, 68, 0.24),
-    0 1px 2px 0 rgba(64, 196, 170, 0.16), 0 0 0 1px rgba(64, 196, 170, 0.28);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 24px -12px rgba(54, 57, 74, 0.24),
+    0 1px 2px 0 rgba(164, 172, 185, 0.16), 0 0 0 1px rgba(18, 55, 105, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   margin-top: 12px;
   opacity: 0;
   transform: translateY(15px);
   transition: opacity 350ms ease, transform 350ms ease;
-  color: rgba(24, 78, 68, 1);
 }
 
 .error-message.triggered {
