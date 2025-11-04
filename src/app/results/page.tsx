@@ -40,9 +40,11 @@ export default function Results() {
   const [resultsSummary, setResultsSummary] = useState("");
   const [savedItems, setSavedItems] = useState(new Set());
   const [isAtBottom, setIsAtBottom] = useState(false);
+  const [isDisappearing, setIsDisappearing] = useState(false);
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
+  const prevIsAtBottomRef = useRef(false);
 
   const toggleSaved = (constituencyId: string) => {
     setSavedItems((prev) => {
@@ -204,6 +206,13 @@ export default function Results() {
       // Check if we're within 50px of the bottom
       const threshold = 50;
       const atBottom = documentHeight - scrollBottom <= threshold;
+      
+      // Track direction: disappearing = transitioning from visible to hidden
+      if (atBottom !== prevIsAtBottomRef.current) {
+        setIsDisappearing(atBottom);
+        prevIsAtBottomRef.current = atBottom;
+      }
+      
       setIsAtBottom(atBottom);
     };
 
@@ -421,8 +430,9 @@ export default function Results() {
               transform: isAtBottom
                 ? "translateX(-50%) translateY(20px)"
                 : "translateX(-50%) translateY(0)",
-              transition:
-                "opacity 350ms cubic-bezier(0.6, 0.6, 0, 1), transform 350ms cubic-bezier(0.6, 0.6, 0, 1)",
+              transition: isDisappearing
+                ? "opacity 150ms cubic-bezier(0.6, 0.6, 0, 1), transform 400ms cubic-bezier(0.6, 0.6, 0, 1)"
+                : "opacity 400ms cubic-bezier(0.6, 0.6, 0, 1), transform 150ms cubic-bezier(0.6, 0.6, 0, 1)",
             }}
           >
             <div className="colour-code-flex">
