@@ -49,6 +49,7 @@ export default function Results() {
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const prevIsAtBottomRef = useRef(false);
+  const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   // Loading text animation effect
   useEffect(() => {
@@ -370,6 +371,13 @@ export default function Results() {
                         style={{ backgroundImage: `url(${imagePath})` }}
                       ></div>
                       <button
+                        ref={(el) => {
+                          if (el) {
+                            buttonRefs.current.set(result.constituencyName, el);
+                          } else {
+                            buttonRefs.current.delete(result.constituencyName);
+                          }
+                        }}
                         className={`saved-button ${
                           isSaved(result.constituencyName) ? "saved" : ""
                         }`}
@@ -386,6 +394,16 @@ export default function Results() {
                             showToast("unsave", savedResult, () => {
                               // Undo function: restore the saved state
                               saveItem(savedResult);
+                              // Trigger animation on the button after state update
+                              requestAnimationFrame(() => {
+                                const button = buttonRefs.current.get(result.constituencyName);
+                                if (button) {
+                                  button.classList.add("animate-click");
+                                  setTimeout(() => {
+                                    button.classList.remove("animate-click");
+                                  }, 400);
+                                }
+                              });
                             });
                           } else {
                             saveItem(savedResult);

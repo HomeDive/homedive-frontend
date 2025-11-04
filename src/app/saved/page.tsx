@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { useSavedItems, SavedResult } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
 import { getImagePath } from "../../lib/utils";
@@ -8,6 +9,7 @@ export default function Saved() {
   const { getSavedResults, saveItem, unsaveItem, isSaved } = useSavedItems();
   const { showToast } = useToast();
   const savedResults = getSavedResults();
+  const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   if (savedResults.length === 0) {
     return (
@@ -39,6 +41,13 @@ export default function Saved() {
                   style={{ backgroundImage: `url(${imagePath})` }}
                 ></div>
                 <button
+                  ref={(el) => {
+                    if (el) {
+                      buttonRefs.current.set(result.constituencyName, el);
+                    } else {
+                      buttonRefs.current.delete(result.constituencyName);
+                    }
+                  }}
                   className={`saved-button ${
                     isSaved(result.constituencyName) ? "saved" : ""
                   }`}
@@ -49,6 +58,16 @@ export default function Saved() {
                       showToast("unsave", result, () => {
                         // Undo function: restore the saved state
                         saveItem(result);
+                        // Trigger animation on the button after state update
+                        requestAnimationFrame(() => {
+                          const button = buttonRefs.current.get(result.constituencyName);
+                          if (button) {
+                            button.classList.add("animate-click");
+                            setTimeout(() => {
+                              button.classList.remove("animate-click");
+                            }, 400);
+                          }
+                        });
                       });
                     } else {
                       saveItem(result);
