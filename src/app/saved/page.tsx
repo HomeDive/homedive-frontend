@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useSavedItems, SavedResult } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
 import { getImagePath } from "../../lib/utils";
@@ -10,12 +10,60 @@ export default function Saved() {
   const { showToast } = useToast();
   const savedResults = getSavedResults();
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [exitingItems, setExitingItems] = useState<Set<string>>(new Set());
+  const [enteringItems, setEnteringItems] = useState<Set<string>>(new Set());
+  const prevSavedResultsRef = useRef<SavedResult[]>([]);
 
-  if (savedResults.length === 0) {
+  // Track items that are being added or removed
+  useEffect(() => {
+    const prevIds = new Set(prevSavedResultsRef.current.map(r => r.constituencyName));
+    const currentIds = new Set(savedResults.map(r => r.constituencyName));
+
+    // Find items that were removed (exiting)
+    const removed = Array.from(prevIds).filter(id => !currentIds.has(id));
+    if (removed.length > 0) {
+      setExitingItems(prev => new Set([...prev, ...removed]));
+      // Remove from exiting after animation completes
+      setTimeout(() => {
+        setExitingItems(prev => {
+          const updated = new Set(prev);
+          removed.forEach(id => updated.delete(id));
+          return updated;
+        });
+      }, 400);
+    }
+
+    // Find items that were added (entering)
+    const added = Array.from(currentIds).filter(id => !prevIds.has(id));
+    if (added.length > 0) {
+      setEnteringItems(new Set(added));
+      // Remove from entering after animation completes
+      setTimeout(() => {
+        setEnteringItems(prev => {
+          const updated = new Set(prev);
+          added.forEach(id => updated.delete(id));
+          return updated;
+        });
+      }, 400);
+    }
+
+    prevSavedResultsRef.current = savedResults;
+  }, [savedResults]);
+
+  // Combine current saved results with exiting items for rendering
+  const currentIds = new Set(savedResults.map(r => r.constituencyName));
+  const exitingResults = prevSavedResultsRef.current.filter(
+    r => exitingItems.has(r.constituencyName) && !currentIds.has(r.constituencyName)
+  );
+  const itemsToRender = [...savedResults, ...exitingResults];
+
+  if (savedResults.length === 0 && exitingItems.size === 0) {
     return (
       <div className="container">
-        <div className="label-medium" style={{ color: "var(--neutral-800)" }}>
-          No saved items yet
+        <div className="saved-grid-wrapper">
+          <div className="label-medium" style={{ color: "var(--neutral-800)" }}>
+            No saved items yet
+          </div>
         </div>
       </div>
     );
@@ -23,21 +71,24 @@ export default function Saved() {
 
   return (
     <div className="container">
-      <div className="results-flex">
-        {savedResults.map((result: SavedResult) => {
+      <div className="saved-grid-wrapper">
+        <div className="saved-grid">
+          {itemsToRender.map((result: SavedResult) => {
           const imagePath = getImagePath(result.constituency_code, "hq");
+          const isExiting = exitingItems.has(result.constituencyName);
+          const isEntering = enteringItems.has(result.constituencyName);
+          
           return (
-            <div key={result.constituencyName} className="result-div-wrapper">
-              <div className="result-div-lhs">
-                <div className="flex-v-4 lhs">
-                  <div className="constituency-name display-small">
-                    {result.displayName}
-                  </div>
-                </div>
+            <div 
+              key={result.constituencyName} 
+              className={`saved-card ${isExiting ? "saved-card-exiting" : ""} ${isEntering ? "saved-card-entering" : ""}`}
+            >
+              <div className="label-large saved-card-title" style={{ color: "var(--neutral-950)" }}>
+                {result.displayName}
               </div>
-              <div className="result-image-div">
+              <div className="saved-card-image-wrapper">
                 <div
-                  className="result-image"
+                  className="saved-card-image"
                   style={{ backgroundImage: `url(${imagePath})` }}
                 ></div>
                 <button
@@ -111,7 +162,8 @@ export default function Saved() {
               </div>
             </div>
           );
-        })}
+          })}
+        </div>
       </div>
     </div>
   );
