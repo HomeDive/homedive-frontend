@@ -323,7 +323,7 @@
 }
 
 .saved-card:hover .saved-card-image-wrapper {
-  transform: scale(1.02) rotate(-1deg);
+  transform: scale(1.01) rotate(-0.5deg);
 }
 
 .saved-card-image {
