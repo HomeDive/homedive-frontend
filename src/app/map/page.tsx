@@ -37,9 +37,9 @@ export default function MapPage() {
     window.addEventListener("resize", sizeToViewport);
 
     // Set Mapbox token from env
-    mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
+    mapboxgl.accessToken = process.env.MAPBOX_TOKEN || "";
     if (!mapboxgl.accessToken) {
-      console.error("Missing NEXT_PUBLIC_MAPBOX_TOKEN. Set it in .env.local.");
+      console.error("Missing MAPBOX_TOKEN. Set it in .env.local.");
       window.removeEventListener("resize", sizeToViewport);
       return;
     }
