@@ -226,10 +226,10 @@ export const FeatureIcons = {
 export const getFeatureIcon = (featureName: string) => {
   const iconMap: { [key: string]: keyof typeof FeatureIcons } = {
     'distance_from_airport_km': 'airport',
-    'ptal_23': 'public_transport',
+    'naptan': 'public_transport',
     'distance_from_hospital_km': 'hospital',
-    'constituency_good_access_nat': 'nature',
-    'avg_sexual_offences_pm': 'female_safety',
+    'access_to_green_space': 'nature',
+    'violence_and_sexual_offences_p1k_py': 'female_safety',
     'broadband%': 'broadband',
     'air_quality%': 'air_quality',
     'school_outcomes%': 'school_outcomes',
@@ -239,7 +239,7 @@ export const getFeatureIcon = (featureName: string) => {
     'comm_art_gall_p100k': 'comm_art_gall_p100k',
     'cinemas_p100k': 'cinemas_p100k',
     'lgbt_venues_p100k': 'lgbt_venues_p100k',
-    'museums_pub_gall_p100k': 'museums_pub_gall_p100k',
+    'museums_p100k': 'museums_pub_gall_p100k',
     'music_venues_p100k': 'music_venues_p100k',
     'gp_per_10k': 'gp_per_10k',
     'dental_prac_per_10k': 'dental_prac_per_10k',

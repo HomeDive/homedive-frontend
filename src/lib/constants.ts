@@ -1,10 +1,10 @@
 // Feature labels mapping for user-friendly display - matches backend FEATURE_COLUMNS exactly
 export const FEATURE_LABELS = {
   distance_from_airport_km: "Airport Distance",
-  ptal_23: "Public Transport",
+  naptan: "Public Transport",
   distance_from_hospital_km: "Hospital Distance",
-  constituency_good_access_nat: "Nature Access",
-  avg_sexual_offences_pm: "Female Safety",
+  access_to_green_space: "Nature Access",
+  violence_and_sexual_offences_p1k_py: "Female Safety",
   "broadband%": "Broadband Speed",
   "air_quality%": "Air Quality",
   "school_outcomes%": "School Outcomes",
@@ -14,7 +14,7 @@ export const FEATURE_LABELS = {
   comm_art_gall_p100k: "Art Galleries",
   cinemas_p100k: "Cinemas",
   lgbt_venues_p100k: "LGBT Venues",
-  museums_pub_gall_p100k: "Public Museums",
+  museums_p100k: "Public Museums",
   music_venues_p100k: "Music Venues",
   gp_per_10k: "GP Surgeries",
   dental_prac_per_10k: "Dental Practices",
