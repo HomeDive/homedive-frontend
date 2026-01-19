@@ -164,6 +164,10 @@
   background: #DF1C41;
 }
 
+.result-answer.bucket-na {
+  background: var(--brand-950, #000000);
+}
+
 .result-answer.bucket-default {
   background: var(--brand-500, #24a890);
 }

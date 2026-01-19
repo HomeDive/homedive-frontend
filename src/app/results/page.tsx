@@ -13,15 +13,27 @@ import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
 
 // Helper function to get bucket class name
-const getBucketClass = (bucket: string | null): string => {
-  if (!bucket) return "bucket-default";
-  const normalized = bucket.toLowerCase().trim();
-  if (normalized === "outstanding") return "bucket-outstanding";
-  if (normalized === "great") return "bucket-great";
-  if (normalized === "good") return "bucket-good";
-  if (normalized === "average") return "bucket-average";
-  if (normalized === "poor") return "bucket-poor";
-  return "bucket-default";
+const getBucketClass = (bucket: string | null, displayValue?: string): string => {
+  if (displayValue === "N/A") {
+    return "bucket-na";
+  } else if (!bucket) {
+    return "bucket-default";
+  } else {
+    const normalized = bucket.toLowerCase().trim();
+    if (normalized === "outstanding") {
+      return "bucket-outstanding";
+    } else if (normalized === "great") {
+      return "bucket-great";
+    } else if (normalized === "good") {
+      return "bucket-good";
+    } else if (normalized === "average") {
+      return "bucket-average";
+    } else if (normalized === "poor") {
+      return "bucket-poor";
+    } else {
+      return "bucket-default";
+    }
+  }
 };
 
 export default function Results() {
@@ -331,7 +343,7 @@ export default function Results() {
                                     {feature.displayName}
                                   </div>
                                 </div>
-                                <div className={`result-answer ${getBucketClass(feature.bucket)}`}>
+                                <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
                                   <div className="feature-score label-small">
                                     {feature.displayValue}
                                   </div>
@@ -355,7 +367,7 @@ export default function Results() {
                                     {feature.displayName}
                                   </div>
                                 </div>
-                                <div className={`result-answer ${getBucketClass(feature.bucket)}`}>
+                                <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
                                   <div className="feature-score label-small">
                                     {feature.displayValue}
                                   </div>

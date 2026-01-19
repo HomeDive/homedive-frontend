@@ -256,7 +256,7 @@ export default function Home() {
                 >
                   Find your perfect
                   <br />
-                  London neighbourhood
+                  neighbourhood
                 </h1>
                 <h2
                   className="body-large text-center"

@@ -7,9 +7,6 @@ const formatConstituencyName = (name: string): string => {
 
 // Helper function to format feature values
 const formatFeatureValue = (featureName: string, value: any): string => {
-  // Only dash when truly missing
-  if (value === null || value === undefined) return "–";
-
   // Special case: house price should display with £ and thousands separators
   if (featureName === "med_house_price_24£") {
     const maybeRaw = typeof value === "object" ? (value as any).raw ?? (value as any).score ?? (value as any).value : value;
@@ -17,11 +14,10 @@ const formatFeatureValue = (featureName: string, value: any): string => {
     if (Number.isFinite(numeric)) {
       return `£${Math.round(numeric).toLocaleString()}`;
     }
-    return "–";
+    return "N/A";
   }
-
   // Special case: distances should include a space and 'km'
-  if (
+  else if (
     featureName === "distance_from_airport_km" ||
     featureName === "distance_from_hospital_km"
   ) {
@@ -33,30 +29,31 @@ const formatFeatureValue = (featureName: string, value: any): string => {
     if (Number.isFinite(numeric)) {
       return `${numeric.toFixed(1)} km`;
     }
-    return "–";
+    return "N/A";
   }
-
   // Object case: accept numeric strings too, prefer 'raw' from API, fallback to 'score'
-  if (typeof value === "object") {
+  else if (typeof value === "object") {
     const rawScore = (value as any).raw ?? (value as any).score ?? (value as any).value;
     const numericScore =
       typeof rawScore === "number" ? rawScore : Number(rawScore);
     if (Number.isFinite(numericScore)) {
       return numericScore.toFixed(1);
     }
+    // If object doesn't have valid numeric properties, return N/A
+    return "N/A";
   }
-
   // Number or numeric string
-  if (typeof value === "number" && Number.isFinite(value)) {
+  else if (typeof value === "number" && Number.isFinite(value)) {
     return value.toFixed(1);
   }
-  const asNumber = Number(value);
-  if (Number.isFinite(asNumber)) {
-    return asNumber.toFixed(1);
+  else {
+    const asNumber = Number(value);
+    if (Number.isFinite(asNumber)) {
+      return asNumber.toFixed(1);
+    }
+    // Last resort: return N/A if raw value is not available
+    return "N/A";
   }
-
-  // Last resort: stringify without breaking layout
-  return String(value);
 };
 
 // Helper function to get random features

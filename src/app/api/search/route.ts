@@ -1,4 +1,18 @@
+import { MOCK_SEARCH_RESPONSE } from "./mock";
+
 export async function POST(req: Request) {
+  // Check if mock mode is enabled via feature flag
+  const useMockData = process.env.ENABLE_MOCK_SEARCH === "true";
+  
+  if (useMockData) {
+    console.log("Using mock search response");
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return new Response(JSON.stringify(MOCK_SEARCH_RESPONSE), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }
+
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) {
     return new Response(JSON.stringify({ error: "API_BASE_URL is not set" }), {
