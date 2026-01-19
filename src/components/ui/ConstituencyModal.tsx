@@ -17,14 +17,14 @@ interface ConstituencyData {
   constituency_code: string;
   displayName: string;
   features: Feature[];
-  [key: string]: any; // For raw API data
+  [key: string]: any;
 }
 
 interface ConstituencyModalProps {
   isOpen: boolean;
   onClose: () => void;
   constituency: ConstituencyData | null;
-  rawData?: any; // Raw API response data for this constituency
+  rawData?: any;
 }
 
 export default function ConstituencyModal({
@@ -140,9 +140,6 @@ export default function ConstituencyModal({
           </div>
 
           <div className="constituency-modal-features">
-            <h3 className="constituency-modal-features-title label-large">
-              All Features
-            </h3>
             <div className="constituency-modal-features-grid">
               {allFeatures.map((feature, index) => (
                 <div key={index} className="constituency-modal-feature-item">
