@@ -103,7 +103,6 @@ const processSearchResults = (data: {
   const extractedFeatures = data.extractedFeatures || [];
 
   const processedResults = topResults
-    .slice(0, 3)
     .map(
       (result: {
         constituency_name?: string;
