@@ -215,9 +215,34 @@ const getRandomShuffleImages = (seed?: string) => {
   return shuffled.slice(0, 3);
 };
 
+// Helper function to get bucket class name
+const getBucketClass = (bucket: string | null, displayValue?: string): string => {
+  if (displayValue === "N/A") {
+    return "bucket-na";
+  } else if (!bucket) {
+    return "bucket-default";
+  } else {
+    const normalized = bucket.toLowerCase().trim();
+    if (normalized === "outstanding") {
+      return "bucket-outstanding";
+    } else if (normalized === "great") {
+      return "bucket-great";
+    } else if (normalized === "good") {
+      return "bucket-good";
+    } else if (normalized === "average") {
+      return "bucket-average";
+    } else if (normalized === "poor") {
+      return "bucket-poor";
+    } else {
+      return "bucket-default";
+    }
+  }
+};
+
 export {
   formatConstituencyName,
   formatFeatureValue,
+  getBucketClass,
   getRandomFeatures,
   selectDisplayFeatures,
   processSearchResults,

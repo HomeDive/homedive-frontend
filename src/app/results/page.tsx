@@ -8,33 +8,11 @@ import {
   processSearchResults,
   getImagePath,
   getRandomShuffleImages,
+  getBucketClass,
 } from "../../lib/utils";
 import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
-
-// Helper function to get bucket class name
-const getBucketClass = (bucket: string | null, displayValue?: string): string => {
-  if (displayValue === "N/A") {
-    return "bucket-na";
-  } else if (!bucket) {
-    return "bucket-default";
-  } else {
-    const normalized = bucket.toLowerCase().trim();
-    if (normalized === "outstanding") {
-      return "bucket-outstanding";
-    } else if (normalized === "great") {
-      return "bucket-great";
-    } else if (normalized === "good") {
-      return "bucket-good";
-    } else if (normalized === "average") {
-      return "bucket-average";
-    } else if (normalized === "poor") {
-      return "bucket-poor";
-    } else {
-      return "bucket-default";
-    }
-  }
-};
+import ConstituencyModal from "../../components/ui/ConstituencyModal";
 
 export default function Results() {
   const searchParams = useSearchParams();
@@ -51,9 +29,12 @@ export default function Results() {
     getRandomShuffleImages(query || "")
   );
   const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [rawApiData, setRawApiData] = useState<any>(null);
   const [resultsSummary, setResultsSummary] = useState("");
   const [isAtBottom, setIsAtBottom] = useState(false);
   const [isDisappearing, setIsDisappearing] = useState(false);
+  const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { saveItem, unsaveItem, isSaved } = useSavedItems();
   const { showToast } = useToast();
@@ -179,9 +160,9 @@ export default function Results() {
           return; // EXIT EARLY
         }
 
-        // If we get here, everything is good - process normally
         const processedData = processSearchResults(data);
         setSearchResults(processedData.results);
+        setRawApiData(data); // Store raw API data for modal
         setResultsSummary(processedData.resultsSummary);
         setIsLoading(false);
         setIsCardShuffling(false);
@@ -312,8 +293,23 @@ export default function Results() {
             <div className="results-flex">
               {searchResults.map((result, index) => {
                 const imagePath = getImagePath(result.constituency_code, "hq");
+                const handleCardClick = () => {
+                  // Find the raw data for this constituency
+                  const rawConstituencyData =
+                    rawApiData?.results?.find(
+                      (r: any) =>
+                        r.constituency_code === result.constituency_code ||
+                        r.constituency_name === result.constituencyName
+                    ) || null;
+                  setSelectedConstituency({ ...result, rawData: rawConstituencyData });
+                  setIsModalOpen(true);
+                };
                 return (
-                  <div key={index} className="result-div-wrapper">
+                  <div
+                    key={index}
+                    className="result-div-wrapper"
+                    onClick={handleCardClick}
+                  >
                     <div className="result-div-lhs">
                       <div className="flex-v-4 lhs">
                         <div className="constituency-name display-small">
@@ -498,6 +494,16 @@ export default function Results() {
           </div>
         </div>
       )}
+
+      <ConstituencyModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedConstituency(null);
+        }}
+        constituency={selectedConstituency}
+        rawData={selectedConstituency?.rawData || null}
+      />
     </>
   );
 }
