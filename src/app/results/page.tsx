@@ -2,17 +2,15 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getFeatureIcon } from "../../components/icons/feature-icons";
-import { loadingTexts, allImages } from "../../lib/constants";
+import { loadingTexts } from "../../lib/constants";
 import {
   processSearchResults,
   getImagePath,
   getRandomShuffleImages,
-  getBucketClass,
 } from "../../lib/utils";
-import { useSavedItems } from "../../contexts/SavedItemsContext";
-import { useToast } from "../../contexts/ToastContext";
 import ConstituencyModal from "../../components/ui/ConstituencyModal";
+import Map from "../../components/ui/Map";
+import ConstituencyListItem from "../../components/ui/ConstituencyListItem";
 
 export default function Results() {
   const searchParams = useSearchParams();
@@ -35,14 +33,14 @@ export default function Results() {
   const [isDisappearing, setIsDisappearing] = useState(false);
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<string | undefined>(undefined);
+  const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
 
-  const { saveItem, unsaveItem, isSaved } = useSavedItems();
-  const { showToast } = useToast();
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const prevIsAtBottomRef = useRef(false);
-  const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const buttonRefs = useRef(new globalThis.Map<string, HTMLButtonElement>());
 
   // Loading text animation effect
   useEffect(() => {
@@ -315,172 +313,49 @@ export default function Results() {
                 </div>
               </div>
             )}
-            <div className="results-flex">
-              {searchResults.map((result, index) => {
-                const imagePath = getImagePath(result.constituency_code, "hq");
-                const handleCardClick = () => {
-                  // Find the raw data for this constituency
-                  const rawConstituencyData =
-                    rawApiData?.results?.find(
-                      (r: any) =>
-                        r.constituency_code === result.constituency_code ||
-                        r.constituency_name === result.constituencyName
-                    ) || null;
-                  setSelectedConstituency({ ...result, rawData: rawConstituencyData });
-                  setIsModalOpen(true);
-                };
-                return (
-                  <div
-                    key={index}
-                    className="result-div-wrapper"
-                    onClick={handleCardClick}
-                  >
-                    <div className="result-div-lhs">
-                      <div className="flex-v-4 lhs">
-                        <div className="constituency-name display-small">
-                          {result.displayName}
-                        </div>
-                        <div className="constituency-description body-medium">
-                          This constituency is a vibrant and well-connected
-                          constituency, known for its riverside charm, thriving
-                          local communities, and proximity to central London and
-                          many other parts of the city.
-                        </div>
-                      </div>
-                      <div className="features-grid">
-                        <div className="features-row">
-                          {result.features
-                            .slice(0, 2)
-                            .map((feature: any, featureIndex: number) => (
-                              <div
-                                key={featureIndex}
-                                className="result-data-flex"
-                              >
-                                <div className="result-icon-pill">
-                                  <div className="feature-icon">
-                                    {getFeatureIcon(feature.name)}
-                                  </div>
-                                  <div className="feature-name label-small">
-                                    {feature.displayName}
-                                  </div>
-                                </div>
-                                <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
-                                  <div className="feature-score label-small">
-                                    {feature.displayValue}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                        </div>
-                        <div className="features-row">
-                          {result.features
-                            .slice(2, 4)
-                            .map((feature: any, featureIndex: number) => (
-                              <div
-                                key={featureIndex + 2}
-                                className="result-data-flex"
-                              >
-                                <div className="result-icon-pill">
-                                  <div className="feature-icon">
-                                    {getFeatureIcon(feature.name)}
-                                  </div>
-                                  <div className="feature-name label-small">
-                                    {feature.displayName}
-                                  </div>
-                                </div>
-                                <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
-                                  <div className="feature-score label-small">
-                                    {feature.displayValue}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                        </div>
-                      </div>
+            <div className="results-layout">
+              <div className="results-map-container">
+                <Map
+                  height="100%"
+                  selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
+                />
+              </div>
+              <div className="results-list-container">
+                {searchResults.map((result, index) => {
+                  const handleCardClick = () => {
+                    const rawConstituencyData =
+                      rawApiData?.results?.find(
+                        (r: any) =>
+                          r.constituency_code === result.constituency_code ||
+                          r.constituency_name === result.constituencyName
+                      ) || null;
+                    setSelectedConstituency({ ...result, rawData: rawConstituencyData });
+                    setSelectedConstituencyCode(result.constituency_code);
+                    setIsModalOpen(true);
+                  };
+
+                  return (
+                    <div
+                      key={result.constituency_code || index}
+                      ref={(el) => {
+                        if (el && result.constituency_code) {
+                          listItemRefs.current.set(result.constituency_code, el);
+                        } else if (!result.constituency_code) {
+                          listItemRefs.current.delete(result.constituency_code || "");
+                        }
+                      }}
+                    >
+                      <ConstituencyListItem
+                        result={result}
+                        rawApiData={rawApiData}
+                        isSelected={isModalOpen && selectedConstituencyCode === result.constituency_code}
+                        onCardClick={handleCardClick}
+                        buttonRefs={buttonRefs}
+                      />
                     </div>
-                    <div className="result-image-div">
-                      <div
-                        className="result-image"
-                        style={{ backgroundImage: `url(${imagePath})` }}
-                      ></div>
-                      <button
-                        ref={(el) => {
-                          if (el) {
-                            buttonRefs.current.set(result.constituencyName, el);
-                          } else {
-                            buttonRefs.current.delete(result.constituencyName);
-                          }
-                        }}
-                        className={`saved-button ${
-                          isSaved(result.constituencyName) ? "saved" : ""
-                        }`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const savedResult = {
-                            constituencyName: result.constituencyName,
-                            constituency_code: result.constituency_code,
-                            displayName: result.displayName,
-                          };
-                          
-                          if (isSaved(result.constituencyName)) {
-                            unsaveItem(result.constituencyName);
-                            showToast("unsave", savedResult, () => {
-                              // Undo function: restore the saved state
-                              saveItem(savedResult);
-                              // Trigger animation on the button after state update
-                              requestAnimationFrame(() => {
-                                const button = buttonRefs.current.get(result.constituencyName);
-                                if (button) {
-                                  button.classList.add("animate-click");
-                                  setTimeout(() => {
-                                    button.classList.remove("animate-click");
-                                  }, 400);
-                                }
-                              });
-                            });
-                          } else {
-                            saveItem(savedResult);
-                            showToast("save", savedResult);
-                          }
-                        }}
-                      >
-                        {isSaved(result.constituencyName) ? (
-                          <svg
-                            width="32"
-                            height="32"
-                            viewBox="0 0 32 32"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z"
-                              fill="#FF4D70"
-                              stroke="white"
-                              strokeWidth="2"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            width="32"
-                            height="32"
-                            viewBox="0 0 32 32"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z"
-                              stroke="white"
-                              strokeWidth="2"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
           {/* Colour Key */}
@@ -525,6 +400,7 @@ export default function Results() {
         onClose={() => {
           setIsModalOpen(false);
           setSelectedConstituency(null);
+          setSelectedConstituencyCode(undefined);
         }}
         constituency={selectedConstituency}
         rawData={selectedConstituency?.rawData || null}

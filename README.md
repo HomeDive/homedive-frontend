@@ -46,4 +46,4 @@ docker run -p 3000:3000 --rm homedive
 
 ## Run TileServer
 
-docker run --rm -it -v $(pwd):/data -p 8080:8080 maptiler/tileserver-gl:latest --file map/uk_constituencies.mbtiles
+docker run --rm -it -v $(pwd):/data -p 8080:8080 maptiler/tileserver-gl:latest --file map/constituencies.mbtiles
