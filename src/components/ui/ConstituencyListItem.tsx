@@ -118,7 +118,7 @@ export default function ConstituencyListItem({
         </button>
       </div>
       <div className="constituency-list-item-content">
-        <div className="constituency-list-item-name">
+        <div className="constituency-list-item-name display-medium">
           {result.displayName}
         </div>
         <div className="constituency-list-item-description">
