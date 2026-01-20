@@ -121,59 +121,84 @@ export default function Results() {
     }
 
     const performSearch = async () => {
-      try {
-        const response = await fetch("/api/search", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userQuery: query }),
-        });
+      const cacheKey = `search-results-${query}`;
+      let data: any = null;
 
-        // Handle HTTP errors (500, 404, etc.) - redirect to homepage
-        if (!response.ok) {
-          console.log(`API error: ${response.status}`);
-          const url = new URL("/", window.location.origin);
-          url.searchParams.set("error", "user-input");
-          url.searchParams.set("redirect", "true");
-          router.push(url.toString());
-          return; // EXIT EARLY
+      // Check for cached results in sessionStorage
+      const cachedData = sessionStorage.getItem(cacheKey);
+      if (cachedData) {
+        try {
+          data = JSON.parse(cachedData);
+          console.log("Cache hit:", JSON.parse(cachedData));
+        } catch (error) {
+          // If cache is corrupted, clear it and proceed with API call
+          console.error("Error parsing cached data:", error);
+          sessionStorage.removeItem(cacheKey);
         }
-
-        const data = await response.json();
-
-        // Handle successful API calls with bad/missing data
-        if (
-          data.error ||
-          !data.extractedFeatures ||
-          data.extractedFeatures.length === 0 ||
-          !data.results ||
-          data.results.length === 0 ||
-          !data.resultsSummary
-        ) {
-          console.log(
-            "User input issue detected:",
-            data.error || "Missing/empty data"
-          );
-          const url = new URL("/", window.location.origin);
-          url.searchParams.set("error", "user-input");
-          url.searchParams.set("redirect", "true");
-          router.push(url.toString());
-          return; // EXIT EARLY
-        }
-
-        const processedData = processSearchResults(data);
-        setSearchResults(processedData.results);
-        setRawApiData(data); // Store raw API data for modal
-        setResultsSummary(processedData.resultsSummary);
-        setIsLoading(false);
-        setIsCardShuffling(false);
-      } catch (error) {
-        // Handle network errors, JSON parsing errors, etc.
-        console.error("Search failed:", error);
-        const url = new URL("/", window.location.origin);
-        url.searchParams.set("error", "user-input");
-        url.searchParams.set("redirect", "true");
-        router.push(url.toString());
       }
+
+      // If cache miss, fetch from API
+      if (!data) {
+        console.log("Cache miss, fetching from API");
+        try {
+          const response = await fetch("/api/search", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userQuery: query }),
+          });
+
+          // Handle HTTP errors (500, 404, etc.) - redirect to homepage
+          if (!response.ok) {
+            console.log(`API error: ${response.status}`);
+            const url = new URL("/", window.location.origin);
+            url.searchParams.set("error", "user-input");
+            url.searchParams.set("redirect", "true");
+            router.push(url.toString());
+            return; // EXIT EARLY
+          }
+
+          data = await response.json();
+
+          // Handle successful API calls with bad/missing data
+          if (
+            data.error ||
+            !data.extractedFeatures ||
+            data.extractedFeatures.length === 0 ||
+            !data.results ||
+            data.results.length === 0 ||
+            !data.resultsSummary
+          ) {
+            console.log(
+              "User input issue detected:",
+              data.error || "Missing/empty data"
+            );
+            const url = new URL("/", window.location.origin);
+            url.searchParams.set("error", "user-input");
+            url.searchParams.set("redirect", "true");
+            router.push(url.toString());
+            return; // EXIT EARLY
+          }
+
+          // Cache the results in sessionStorage
+          sessionStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch (error) {
+          // Handle network errors, JSON parsing errors, etc.
+          console.error("Search failed:", error);
+          const url = new URL("/", window.location.origin);
+          url.searchParams.set("error", "user-input");
+          url.searchParams.set("redirect", "true");
+          router.push(url.toString());
+          return;
+        }
+      }
+
+      // Set state with results
+      const processedData = processSearchResults(data);
+      setSearchResults(processedData.results);
+      setRawApiData(data); // Store raw API data for modal
+      setResultsSummary(processedData.resultsSummary);
+      setIsLoading(false);
+      setIsCardShuffling(false);
     };
 
     performSearch();
