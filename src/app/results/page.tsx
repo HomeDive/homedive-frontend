@@ -34,7 +34,10 @@ export default function Results() {
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<string | undefined>(undefined);
+  const [showTopFade, setShowTopFade] = useState(false);
+  const [showBottomFade, setShowBottomFade] = useState(true);
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
+  const listContainerRef = useRef<HTMLDivElement>(null);
 
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
@@ -233,6 +236,29 @@ export default function Results() {
     };
   }, [isLoading]);
 
+  // Scroll detection for list container fades
+  useEffect(() => {
+    const container = listContainerRef.current;
+    if (!container) return;
+
+    const handleListScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = container;
+      
+      // Show top fade if scrolled down from top
+      setShowTopFade(scrollTop > 10);
+      
+      // Show bottom fade if not at bottom (with 10px threshold)
+      setShowBottomFade(scrollTop + clientHeight < scrollHeight - 10);
+    };
+
+    container.addEventListener("scroll", handleListScroll);
+    handleListScroll(); // Check initial state
+
+    return () => {
+      container.removeEventListener("scroll", handleListScroll);
+    };
+  }, [searchResults]);
+
   if (!query) return null;
 
   return (
@@ -285,7 +311,7 @@ export default function Results() {
       {/* Results */}
       {!isLoading && (
         <div className="search-results-content">
-          <div className="container is-1300">
+          <div className="container is-1400">
             {resultsSummary && (
               <div className="results-summary-div">
                 <div className="results-div-icon">
@@ -319,41 +345,45 @@ export default function Results() {
                   selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
                 />
               </div>
-              <div className="results-list-container">
-                {searchResults.map((result, index) => {
-                  const handleCardClick = () => {
-                    const rawConstituencyData =
-                      rawApiData?.results?.find(
-                        (r: any) =>
-                          r.constituency_code === result.constituency_code ||
-                          r.constituency_name === result.constituencyName
-                      ) || null;
-                    setSelectedConstituency({ ...result, rawData: rawConstituencyData });
-                    setSelectedConstituencyCode(result.constituency_code);
-                    setIsModalOpen(true);
-                  };
+              <div className="results-list-wrapper">
+                <div className={`results-div-fade-top ${showTopFade ? 'visible' : ''}`}></div>
+                <div className="results-list-container" ref={listContainerRef}>
+                  {searchResults.map((result, index) => {
+                    const handleCardClick = () => {
+                      const rawConstituencyData =
+                        rawApiData?.results?.find(
+                          (r: any) =>
+                            r.constituency_code === result.constituency_code ||
+                            r.constituency_name === result.constituencyName
+                        ) || null;
+                      setSelectedConstituency({ ...result, rawData: rawConstituencyData });
+                      setSelectedConstituencyCode(result.constituency_code);
+                      setIsModalOpen(true);
+                    };
 
-                  return (
-                    <div
-                      key={result.constituency_code || index}
-                      ref={(el) => {
-                        if (el && result.constituency_code) {
-                          listItemRefs.current.set(result.constituency_code, el);
-                        } else if (!result.constituency_code) {
-                          listItemRefs.current.delete(result.constituency_code || "");
-                        }
-                      }}
-                    >
-                      <ConstituencyListItem
-                        result={result}
-                        rawApiData={rawApiData}
-                        isSelected={isModalOpen && selectedConstituencyCode === result.constituency_code}
-                        onCardClick={handleCardClick}
-                        buttonRefs={buttonRefs}
-                      />
-                    </div>
-                  );
-                })}
+                    return (
+                      <div
+                        key={result.constituency_code || index}
+                        ref={(el) => {
+                          if (el && result.constituency_code) {
+                            listItemRefs.current.set(result.constituency_code, el);
+                          } else if (!result.constituency_code) {
+                            listItemRefs.current.delete(result.constituency_code || "");
+                          }
+                        }}
+                      >
+                        <ConstituencyListItem
+                          result={result}
+                          rawApiData={rawApiData}
+                          isSelected={isModalOpen && selectedConstituencyCode === result.constituency_code}
+                          onCardClick={handleCardClick}
+                          buttonRefs={buttonRefs}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className={`results-div-fade ${showBottomFade ? 'visible' : ''}`}></div>
               </div>
             </div>
           </div>

@@ -50,6 +50,10 @@ export default function Map({
       .getPropertyValue("--brand-500")
       .trim();
     
+    const brandOutlineColor = getComputedStyle(document.documentElement)
+      .getPropertyValue("--brand-100")
+      .trim();
+    
     mapRef.current = new mapboxgl.Map({
       container: mapContainerRef.current,
       style: {
@@ -76,7 +80,7 @@ export default function Map({
             source: "mytiles",
             "source-layer": "constituencies",
             paint: {
-              "fill-opacity": 0.6,
+              "fill-opacity": 1,
               "fill-color": brandColor,
             },
           },
@@ -86,15 +90,15 @@ export default function Map({
             source: "mytiles",
             "source-layer": "constituencies",
             paint: {
-              "line-color": "#1e3a8a",
-              "line-width": 0.8,
-              "line-opacity": 0.9,
+              "line-color": brandOutlineColor,
+              "line-width": 0.2,
+              "line-opacity": 1.0,
             },
           },
         ],
       },
       center: [-3, 55.5],
-      zoom: 4.6,
+      zoom: 5.1,
     });
 
     mapRef.current.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "top-right");

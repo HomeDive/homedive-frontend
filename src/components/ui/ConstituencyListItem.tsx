@@ -62,12 +62,12 @@ export default function ConstituencyListItem({
   return (
     <div
       ref={itemRef}
-      className={`constituency-list-item-compressed ${isSelected ? "selected" : ""}`}
+      className={`result-compressed-wrapper ${isSelected ? "selected" : ""}`}
       onClick={handleCardClick}
     >
-      <div className="constituency-list-item-image-wrapper">
+      <div className="result-compressed-image-wrapper">
         <div
-          className="constituency-list-item-image"
+          className="result-compressed-image"
           style={{ backgroundImage: `url(${imagePath})` }}
         ></div>
         <button
@@ -85,68 +85,66 @@ export default function ConstituencyListItem({
         >
           {isSaved(result.constituencyName) ? (
             <svg
-              width="24"
-              height="24"
-              viewBox="0 0 32 32"
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
-                d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z"
+                d="M14.0002 6.50059C21.3888 -1.01226 34.0549 12.9402 14.0002 24.2083C-6.05463 12.9402 6.61151 -1.01226 14.0002 6.50059Z"
                 fill="#FF4D70"
                 stroke="white"
-                strokeWidth="2"
+                strokeWidth="1.75"
                 strokeLinejoin="round"
               />
             </svg>
           ) : (
             <svg
-              width="24"
-              height="24"
-              viewBox="0 0 32 32"
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
-                d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z"
+                d="M14.0002 6.50059C21.3888 -1.01226 34.0549 12.9402 14.0002 24.2083C-6.05463 12.9402 6.61151 -1.01226 14.0002 6.50059Z"
                 stroke="white"
-                strokeWidth="2"
+                strokeWidth="1.75"
                 strokeLinejoin="round"
               />
             </svg>
           )}
         </button>
       </div>
-      <div className="constituency-list-item-content">
-        <div className="flex-v-2">
-          <div className="heading-medium neutral-950">
-            {result.displayName}
-          </div>
-          <div className="body-small neutral-600">
-            This constituency is a vibrant and well-connected constituency, known
-            for its riverside charm, thriving local communities, and proximity to
-            central London and many other parts of the city.
-          </div>
+      <div className="flex-v-2 lhs side-padding-8">
+        <div className="heading-medium neutral-950">
+          {result.displayName}
         </div>
-        <div className="constituency-list-item-features">
-          {result.features.slice(0, 4).map((feature: any, featureIndex: number) => (
-            <div key={featureIndex} className="constituency-list-item-feature">
-              <div className="result-icon-pill">
-                <div className="feature-icon">
-                  {getFeatureIcon(feature.name)}
-                </div>
-                <div className="feature-name label-small">
-                  {feature.displayName}
-                </div>
+        <div className="body-small neutral-600">
+          This constituency is a vibrant and well-connected constituency, known
+          for its riverside charm, thriving local communities, and proximity to
+          central London and many other parts of the city.
+        </div>
+      </div>
+      <div className="constituency-list-item-features">
+        {result.features.slice(0, 4).map((feature: any, featureIndex: number) => (
+          <div key={featureIndex} className="constituency-list-item-feature">
+            <div className="result-icon-pill">
+              <div className="feature-icon">
+                {getFeatureIcon(feature.name)}
               </div>
-              <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
-                <div className="feature-score label-small">
-                  {feature.displayValue}
-                </div>
+              <div className="feature-name label-small">
+                {feature.displayName}
               </div>
             </div>
-          ))}
-        </div>
+            <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
+              <div className="feature-score label-small">
+                {feature.displayValue}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
