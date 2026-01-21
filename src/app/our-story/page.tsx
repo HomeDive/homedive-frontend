@@ -4,7 +4,7 @@ export default function OurStory() {
   return (
     <div className="page-wrapper is-fade-in">
       <section>
-        <div className="container is-gap-60 padding-bottom-120">
+        <div className="container is-gap-60">
           <div className="our-story-flex">
             <div className="flex-v-16">
               <div className="our-story-img-wrapper">
