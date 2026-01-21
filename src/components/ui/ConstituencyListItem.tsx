@@ -117,7 +117,7 @@ export default function ConstituencyListItem({
           )}
         </button>
       </div>
-      <div className="flex-v-2 lhs side-padding-8">
+      <div className="flex-v-2 lhs side-padding-12">
         <div className="heading-medium neutral-950">
           {result.displayName}
         </div>
@@ -127,24 +127,45 @@ export default function ConstituencyListItem({
           central London and many other parts of the city.
         </div>
       </div>
-      <div className="constituency-list-item-features">
-        {result.features.slice(0, 4).map((feature: any, featureIndex: number) => (
-          <div key={featureIndex} className="constituency-list-item-feature">
-            <div className="result-icon-pill">
-              <div className="feature-icon">
-                {getFeatureIcon(feature.name)}
+      <div className="flex-v-10 lhs side-padding-12">
+        <div className="flex-h-10">
+          {result.features.slice(0, 2).map((feature: any, featureIndex: number) => (
+            <div key={featureIndex} className="feature-pair flex-h-4">
+              <div className="feature-name-badge">
+                <div className="feature-icon">
+                  {getFeatureIcon(feature.name)}
+                </div>
+                <div className="label-x-small neutral-900">
+                  {feature.displayName}
+                </div>
               </div>
-              <div className="feature-name label-small">
-                {feature.displayName}
+              <div className={`feature-score-badge ${getBucketClass(feature.bucket, feature.displayValue)}`}>
+                <div className="label-x-small neutral-0">
+                  {feature.displayValue}
+                </div>
               </div>
             </div>
-            <div className={`result-answer ${getBucketClass(feature.bucket, feature.displayValue)}`}>
-              <div className="feature-score label-small">
-                {feature.displayValue}
+          ))}
+        </div>
+        <div className="flex-h-10">
+          {result.features.slice(2, 4).map((feature: any, featureIndex: number) => (
+            <div key={featureIndex + 2} className="feature-pair flex-h-4">
+              <div className="feature-name-badge">
+                <div className="feature-icon">
+                  {getFeatureIcon(feature.name)}
+                </div>
+                <div className="label-x-small neutral-900">
+                  {feature.displayName}
+                </div>
+              </div>
+              <div className={`feature-score-badge ${getBucketClass(feature.bucket, feature.displayValue)}`}>
+                <div className="label-x-small neutral-0">
+                  {feature.displayValue}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

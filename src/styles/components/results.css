@@ -166,7 +166,7 @@
 .result-compressed-wrapper {
   display: flex;
   width: 420px;
-  padding: 12px;
+  padding: 12px 12px 16px 12px;
   flex-direction: column;
   align-items: center;
   gap: 16px;
@@ -359,6 +359,76 @@
 }
 
 .result-answer.bucket-default {
+  background: var(--brand-500, #24a890);
+}
+
+.feature-pair {
+  display: flex;
+  gap: 4px;
+}
+
+.feature-name-badge {
+  display: flex;
+  padding: 6px 8px 6px 6px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--neutral-100, #E7E7E7);
+  background: var(--neutral-50, #F6F6F6);
+}
+
+.feature-name-badge .feature-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-name-badge .feature-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feature-score-badge {
+  display: flex;
+  padding: 6px 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+}
+
+.feature-score-badge.bucket-outstanding {
+  background: var(--brand-700, #196c5f);
+}
+
+.feature-score-badge.bucket-great {
+  background: var(--brand-500, #24a890);
+}
+
+.feature-score-badge.bucket-good {
+  background: var(--brand-400, #40c4aa);
+}
+
+.feature-score-badge.bucket-average {
+  background: var(--neutral-400, #888888);
+}
+
+.feature-score-badge.bucket-poor {
+  background: #DF1C41;
+}
+
+.feature-score-badge.bucket-na {
+  background: var(--neutral-0, #ffffff);
+  border: 1px solid var(--neutral-100, #dadada);
+}
+
+.feature-score-badge.bucket-na .label-x-small {
+  color: var(--neutral-950, #3d3d3d);
+}
+
+.feature-score-badge.bucket-default {
   background: var(--brand-500, #24a890);
 }
 
