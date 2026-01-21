@@ -118,13 +118,15 @@ export default function ConstituencyListItem({
         </button>
       </div>
       <div className="constituency-list-item-content">
-        <div className="constituency-list-item-name display-medium">
-          {result.displayName}
-        </div>
-        <div className="constituency-list-item-description">
-          This constituency is a vibrant and well-connected constituency, known
-          for its riverside charm, thriving local communities, and proximity to
-          central London and many other parts of the city.
+        <div className="flex-v-2">
+          <div className="heading-medium neutral-950">
+            {result.displayName}
+          </div>
+          <div className="body-small neutral-600">
+            This constituency is a vibrant and well-connected constituency, known
+            for its riverside charm, thriving local communities, and proximity to
+            central London and many other parts of the city.
+          </div>
         </div>
         <div className="constituency-list-item-features">
           {result.features.slice(0, 4).map((feature: any, featureIndex: number) => (

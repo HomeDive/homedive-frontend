@@ -61,7 +61,7 @@ export default function Saved() {
     return (
       <div className="container">
         <div className="saved-grid-wrapper">
-          <div className="label-medium" style={{ color: "var(--neutral-800)" }}>
+          <div className="label-medium neutral-800">
             No saved items yet
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function Saved() {
               key={result.constituencyName} 
               className={`saved-card ${isExiting ? "saved-card-exiting" : ""} ${isEntering ? "saved-card-entering" : ""}`}
             >
-              <div className="label-large saved-card-title" style={{ color: "var(--neutral-950)" }}>
+              <div className="label-large saved-card-title neutral-950">
                 {result.displayName}
               </div>
               <div className="saved-card-image-wrapper">

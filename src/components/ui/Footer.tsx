@@ -8,8 +8,7 @@ export default function Footer() {
         <div className="footer-centre-wrap">
           <Link href="/our-story" className="our-story-link">
             <span
-              className="label-small"
-              style={{ color: "var(--neutral-950)" }}
+              className="label-small neutral-950"
             >
               Our Story
             </span>
@@ -30,8 +29,7 @@ export default function Footer() {
           </Link>
           <Link href="/homedive-plus" className="homedive-plus-link">
             <span
-              className="label-small"
-              style={{ color: "var(--neutral-950)" }}
+              className="label-small neutral-950"
             >
               HomeDive
             </span>

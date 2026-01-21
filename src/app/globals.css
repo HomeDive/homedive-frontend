@@ -29,6 +29,8 @@
 @import url("../styles/typography/labels.css");
 @import url("../styles/typography/body.css");
 @import url("../styles/variables/design-system.css");
+@import url("../styles/variables/colour.css");
+@import url("../styles/layout/flex.css");
 @import url("../styles/components/utilities.css");
 @import url("../styles/components/page-load.css");
 @import url("../styles/components/mini-cards.css");

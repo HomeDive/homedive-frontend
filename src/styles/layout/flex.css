@@ -1,0 +1,280 @@
+/* Flexbox Layout Utilities */
+
+/* Horizontal Flex (Row) - Default: Centered */
+.flex-h-2 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+.flex-h-4 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.flex-h-6 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.flex-h-8 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.flex-h-10 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.flex-h-12 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.flex-h-16 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.flex-h-20 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.flex-h-24 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.flex-h-32 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+}
+
+.flex-h-40 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+
+.flex-h-48 {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 48px;
+}
+
+/* Vertical Flex (Column) - Default: Centered */
+.flex-v-2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+
+.flex-v-4 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.flex-v-6 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.flex-v-8 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.flex-v-10 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.flex-v-12 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.flex-v-16 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.flex-v-20 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.flex-v-24 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.flex-v-32 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.flex-v-36 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 36px;
+  width: 100%;
+}
+
+.flex-v-40 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+}
+
+.flex-v-48 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+}
+
+/* Alignment Modifiers - Horizontal (Row) */
+.flex-h-2.lhs,
+.flex-h-4.lhs,
+.flex-h-6.lhs,
+.flex-h-8.lhs,
+.flex-h-10.lhs,
+.flex-h-12.lhs,
+.flex-h-16.lhs,
+.flex-h-20.lhs,
+.flex-h-24.lhs,
+.flex-h-32.lhs,
+.flex-h-40.lhs,
+.flex-h-48.lhs {
+  justify-content: flex-start;
+}
+
+.flex-h-2.rhs,
+.flex-h-4.rhs,
+.flex-h-6.rhs,
+.flex-h-8.rhs,
+.flex-h-10.rhs,
+.flex-h-12.rhs,
+.flex-h-16.rhs,
+.flex-h-20.rhs,
+.flex-h-24.rhs,
+.flex-h-32.rhs,
+.flex-h-40.rhs,
+.flex-h-48.rhs {
+  justify-content: flex-end;
+}
+
+/* Alignment Modifiers - Vertical (Column) */
+.flex-v-2.lhs,
+.flex-v-4.lhs,
+.flex-v-6.lhs,
+.flex-v-8.lhs,
+.flex-v-10.lhs,
+.flex-v-12.lhs,
+.flex-v-16.lhs,
+.flex-v-20.lhs,
+.flex-v-24.lhs,
+.flex-v-32.lhs,
+.flex-v-36.lhs,
+.flex-v-40.lhs,
+.flex-v-48.lhs {
+  align-items: flex-start;
+}
+
+.flex-v-2.rhs,
+.flex-v-4.rhs,
+.flex-v-6.rhs,
+.flex-v-8.rhs,
+.flex-v-10.rhs,
+.flex-v-12.rhs,
+.flex-v-16.rhs,
+.flex-v-20.rhs,
+.flex-v-24.rhs,
+.flex-v-32.rhs,
+.flex-v-36.rhs,
+.flex-v-40.rhs,
+.flex-v-48.rhs {
+  align-items: flex-end;
+}

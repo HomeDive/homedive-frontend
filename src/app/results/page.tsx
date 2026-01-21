@@ -303,8 +303,7 @@ export default function Results() {
                   </svg>
                 </div>
                 <div
-                  className="label-medium"
-                  style={{ color: "var(--neutral-950)" }}
+                  className="label-medium neutral-950"
                 >
                   HomeDive Summary
                 </div>

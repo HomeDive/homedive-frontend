@@ -88,7 +88,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
               strokeLinejoin="round"
             />
           </svg>
-          <span className="label-small" style={{ color: "var(--brand-800, #195654)" }}>
+          <span className="label-small brand-800">
             Constituency saved to favourites.
           </span>
         </div>
@@ -121,7 +121,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
           </span>
         </div>
         <button className="toast-undo-button" onClick={handleUndo} type="button">
-          <span className="label-x-small" style={{ color: "var(--neutral-900, #3d3d3d)" }}>
+          <span className="label-x-small neutral-900">
             Undo
           </span>
         </button>

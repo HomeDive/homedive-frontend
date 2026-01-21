@@ -1,0 +1,99 @@
+/* Color Utility Classes */
+
+/* Neutral Text Colors */
+.neutral-0 {
+  color: var(--neutral-0);
+}
+
+.neutral-50 {
+  color: var(--neutral-50);
+}
+
+.neutral-100 {
+  color: var(--neutral-100);
+}
+
+.neutral-200 {
+  color: var(--neutral-200);
+}
+
+.neutral-300 {
+  color: var(--neutral-300);
+}
+
+.neutral-400 {
+  color: var(--neutral-400);
+}
+
+.neutral-500 {
+  color: var(--neutral-500);
+}
+
+.neutral-600 {
+  color: var(--neutral-600);
+}
+
+.neutral-700 {
+  color: var(--neutral-700);
+}
+
+.neutral-800 {
+  color: var(--neutral-800);
+}
+
+.neutral-900 {
+  color: var(--neutral-900);
+}
+
+.neutral-950 {
+  color: var(--neutral-950);
+}
+
+/* Brand Text Colors */
+.brand-0 {
+  color: var(--brand-0);
+}
+
+.brand-50 {
+  color: var(--brand-50);
+}
+
+.brand-100 {
+  color: var(--brand-100);
+}
+
+.brand-200 {
+  color: var(--brand-200);
+}
+
+.brand-300 {
+  color: var(--brand-300);
+}
+
+.brand-400 {
+  color: var(--brand-400);
+}
+
+.brand-500 {
+  color: var(--brand-500);
+}
+
+.brand-600 {
+  color: var(--brand-600);
+}
+
+.brand-700 {
+  color: var(--brand-700);
+}
+
+.brand-800 {
+  color: var(--brand-800);
+}
+
+.brand-900 {
+  color: var(--brand-900);
+}
+
+.brand-950 {
+  color: var(--brand-950);
+}

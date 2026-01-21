@@ -251,16 +251,14 @@ export default function Home() {
               </div>
               <div className="flex-v-8">
                 <h1
-                  className="display-large text-center"
-                  style={{ color: "var(--neutral-950)" }}
+                  className="display-large text-center neutral-950"
                 >
                   Find your perfect
                   <br />
                   neighbourhood
                 </h1>
                 <h2
-                  className="body-large text-center"
-                  style={{ color: "var(--neutral-600)" }}
+                  className="body-large text-center neutral-600"
                 >
                   Tell us what matters to you. Our AI analyses over ten million
                   hyperlocal data points to match you to the right area.
@@ -288,8 +286,7 @@ export default function Home() {
                     </svg>
                   </div>
                   <span
-                    className="label-small"
-                    style={{ color: "var(--neutral-800)" }}
+                    className="label-small neutral-800"
                   >
                     Custom AI Model
                   </span>
@@ -313,8 +310,7 @@ export default function Home() {
                     </svg>
                   </div>
                   <span
-                    className="label-small"
-                    style={{ color: "var(--neutral-800)" }}
+                    className="label-small neutral-800"
                   >
                     Regularly Updated
                   </span>
@@ -338,8 +334,7 @@ export default function Home() {
                     </svg>
                   </div>
                   <span
-                    className="label-small"
-                    style={{ color: "var(--neutral-800)" }}
+                    className="label-small neutral-800"
                   >
                     Personalised Results
                   </span>
@@ -410,7 +405,7 @@ export default function Home() {
                       strokeLinejoin="round"
                     />
                   </svg>
-                  <span className="label-small" style={{ color: "var(--neutral-800, #454545)" }}>
+                  <span className="label-small neutral-800">
                     Try searching for specific features like 'good schools' or
                     'low crime areas.'
                   </span>

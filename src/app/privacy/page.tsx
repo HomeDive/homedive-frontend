@@ -5,29 +5,25 @@ export default function Privacy() {
         <div className="container is-gap-60 padding-bottom-120">
           <div className="flex-v-12">
             <div
-              className="display-medium"
-              style={{ color: "var(--neutral-950)" }}
+              className="display-medium neutral-950"
             >
               Privacy Policy
             </div>
             <div
-              className="body-medium"
-              style={{ color: "var(--neutral-400)" }}
+              className="body-medium neutral-400"
             >
               Last updated: 2nd September, 2025
             </div>
           </div>
-          <div className="flex-v-24 is-lhs is-740">
-            <div className="flex-v-10 is-lhs">
+          <div className="flex-v-24 lhs is-740">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Data Collection and Usage
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 HomeDive collects limited personal information in order to
                 provide and improve our services. This includes account details
@@ -43,16 +39,14 @@ export default function Privacy() {
                 does not contain personally identifiable information.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Cookies and Analytics
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 HomeDive uses cookies and similar technologies to provide core
                 site functionality and to understand how the platform is used.
@@ -63,16 +57,14 @@ export default function Privacy() {
                 your cookie preferences directly through your browser settings.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Payment Processing
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 Payments for HomeDive subscriptions are processed by trusted
                 third-party providers such as Stripe. We do not store your full
@@ -81,16 +73,14 @@ export default function Privacy() {
                 standards.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Data Sharing
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 We do not sell or rent your personal information to third
                 parties. We may share data with carefully selected service
@@ -102,16 +92,14 @@ export default function Privacy() {
                 response to valid legal requests.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 User Rights
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 You have the right to access, update, and request deletion of
                 your personal information. You may also object to certain types
@@ -125,16 +113,14 @@ export default function Privacy() {
                 applicable data protection laws, including the UK GDPR.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Security
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 We take the security of your data seriously and implement
                 reasonable technical and organisational measures to protect it.
@@ -143,16 +129,14 @@ export default function Privacy() {
                 against unauthorised access or use.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Changes to this Policy
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 We may update this Privacy Policy from time to time to reflect
                 changes in our practices, technology, or legal requirements. If
@@ -162,16 +146,14 @@ export default function Privacy() {
                 policy.
               </div>
             </div>
-            <div className="flex-v-10 is-lhs">
+            <div className="flex-v-10 lhs">
               <div
-                className="label-medium"
-                style={{ color: "var(--neutral-950)" }}
+                className="label-medium neutral-950"
               >
                 Contact Us
               </div>
               <div
-                className="body-small"
-                style={{ color: "var(--neutral-800)" }}
+                className="body-small neutral-800"
               >
                 If you have any questions or concerns about this Privacy Policy
                 or our data practices, please contact us at{" "}

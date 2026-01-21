@@ -32,22 +32,19 @@ export default function OurStory() {
               </div>
               <div className="flex-v-8">
                 <div
-                  className="display-large"
-                  style={{ color: "var(--neutral-950)" }}
+                  className="display-large neutral-950"
                 >
                   Making Sense of Place
                 </div>
                 <div
-                  className="body-large"
-                  style={{ color: "var(--neutral-600)" }}
+                  className="body-large neutral-600"
                 >
                   An Open Letter by the HomeDive Founders
                 </div>
               </div>
             </div>
             <div
-              className="body-small text-center"
-              style={{ color: "var(--neutral-800)" }}
+              className="body-small text-center neutral-800"
             >
               We've all been there: late at night, scrolling through endless
               listings, juggling tabs, trying to make sense of more than square
