@@ -29,8 +29,6 @@ export default function Results() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [rawApiData, setRawApiData] = useState<any>(null);
   const [resultsSummary, setResultsSummary] = useState("");
-  const [isAtBottom, setIsAtBottom] = useState(false);
-  const [isDisappearing, setIsDisappearing] = useState(false);
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<string | undefined>(undefined);
@@ -42,7 +40,6 @@ export default function Results() {
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
-  const prevIsAtBottomRef = useRef(false);
   const buttonRefs = useRef(new globalThis.Map<string, HTMLButtonElement>());
 
   // Loading text animation effect
@@ -205,37 +202,6 @@ export default function Results() {
     performSearch();
   }, [query, router]);
 
-  // Scroll detection for colour key visibility
-  useEffect(() => {
-    if (isLoading) return;
-
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const scrollBottom = scrollTop + windowHeight;
-      
-      // Check if we're within 50px of the bottom
-      const threshold = 50;
-      const atBottom = documentHeight - scrollBottom <= threshold;
-      
-      // Track direction: disappearing = transitioning from visible to hidden
-      if (atBottom !== prevIsAtBottomRef.current) {
-        setIsDisappearing(atBottom);
-        prevIsAtBottomRef.current = atBottom;
-      }
-      
-      setIsAtBottom(atBottom);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Check initial state
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [isLoading]);
-
   // Scroll detection for list container fades
   useEffect(() => {
     const container = listContainerRef.current;
@@ -344,6 +310,29 @@ export default function Results() {
                   height="100%"
                   selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
                 />
+                {/* Colour Key */}
+                <div className="colour-key">
+                  <div className="colour-code-flex">
+                    <div className="colour-code-dot outstanding"></div>
+                    <div className="colour-code-label label-medium">Outstanding</div>
+                  </div>
+                  <div className="colour-code-flex">
+                    <div className="colour-code-dot great"></div>
+                    <div className="colour-code-label label-medium">Great</div>
+                  </div>
+                  <div className="colour-code-flex">
+                    <div className="colour-code-dot good"></div>
+                    <div className="colour-code-label label-medium">Good</div>
+                  </div>
+                  <div className="colour-code-flex">
+                    <div className="colour-code-dot average"></div>
+                    <div className="colour-code-label label-medium">Average</div>
+                  </div>
+                  <div className="colour-code-flex">
+                    <div className="colour-code-dot poor"></div>
+                    <div className="colour-code-label label-medium">Poor</div>
+                  </div>
+                </div>
               </div>
               <div className="results-list-wrapper">
                 <div className={`results-div-fade-top ${showTopFade ? 'visible' : ''}`}></div>
@@ -385,40 +374,6 @@ export default function Results() {
                 </div>
                 <div className={`results-div-fade ${showBottomFade ? 'visible' : ''}`}></div>
               </div>
-            </div>
-          </div>
-          {/* Colour Key */}
-          <div
-            className="colour-key"
-            style={{
-              opacity: isAtBottom ? 0 : 1,
-              transform: isAtBottom
-                ? "translateX(-50%) translateY(20px)"
-                : "translateX(-50%) translateY(0)",
-              transition: isDisappearing
-                ? "opacity 150ms cubic-bezier(0.6, 0.6, 0, 1), transform 400ms cubic-bezier(0.6, 0.6, 0, 1)"
-                : "opacity 400ms cubic-bezier(0.6, 0.6, 0, 1), transform 150ms cubic-bezier(0.6, 0.6, 0, 1)",
-            }}
-          >
-            <div className="colour-code-flex">
-              <div className="colour-code-dot outstanding"></div>
-              <div className="colour-code-label label-medium">Outstanding</div>
-            </div>
-            <div className="colour-code-flex">
-              <div className="colour-code-dot great"></div>
-              <div className="colour-code-label label-medium">Great</div>
-            </div>
-            <div className="colour-code-flex">
-              <div className="colour-code-dot good"></div>
-              <div className="colour-code-label label-medium">Good</div>
-            </div>
-            <div className="colour-code-flex">
-              <div className="colour-code-dot average"></div>
-              <div className="colour-code-label label-medium">Average</div>
-            </div>
-            <div className="colour-code-flex">
-              <div className="colour-code-dot poor"></div>
-              <div className="colour-code-label label-medium">Poor</div>
             </div>
           </div>
         </div>

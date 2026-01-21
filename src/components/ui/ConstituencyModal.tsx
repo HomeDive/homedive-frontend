@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getFeatureIcon } from "../icons/feature-icons";
 import { FEATURE_LABELS } from "../../lib/constants";
 import { formatFeatureValue, getImagePath, getBucketClass } from "../../lib/utils";
@@ -35,12 +35,22 @@ export default function ConstituencyModal({
 }: ConstituencyModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const [isClosing, setIsClosing] = useState(false);
+
+  // Handle close with animation
+  const handleClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 150);
+  };
 
   // Close on Escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
-        onClose();
+        handleClose();
       }
     };
     if (isOpen) {
@@ -51,12 +61,12 @@ export default function ConstituencyModal({
       document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "";
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   // Close on backdrop click
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === backdropRef.current) {
-      onClose();
+      handleClose();
     }
   };
 
@@ -92,13 +102,13 @@ export default function ConstituencyModal({
   return (
     <div
       ref={backdropRef}
-      className="constituency-modal-backdrop"
+      className={`constituency-modal-backdrop ${isClosing ? 'closing' : ''}`}
       onClick={handleBackdropClick}
     >
-      <div ref={modalRef} className="constituency-modal">
+      <div ref={modalRef} className={`constituency-modal ${isClosing ? 'closing' : ''}`}>
         <button
           className="constituency-modal-close"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close modal"
         >
           <svg
