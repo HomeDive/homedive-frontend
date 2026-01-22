@@ -101,7 +101,11 @@ export default function Map({
       zoom: 5.1,
     });
 
-    mapRef.current.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "top-right");
+    mapRef.current.addControl(new mapboxgl.NavigationControl({ 
+      visualizePitch: true,
+      showCompass: false,
+      showZoom: true 
+    }), "top-right");
 
     return () => {
       if (mapRef.current) {
