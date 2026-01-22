@@ -1,4 +1,4 @@
-// Temporarily disable Clerk middleware for local development
+// Middleware placeholder - configure when adding auth
 export const config = {
   matcher: [],
 };

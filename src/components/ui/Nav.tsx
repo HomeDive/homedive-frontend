@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
-import { UserButton, SignInButton, SignUpButton, useAuth } from "@clerk/nextjs";
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const { isSignedIn } = useAuth();
+  const isSignedIn = false; // Will be replaced with Supabase auth
 
   // Define the main navigation routes
   const mainRoutes = ["/", "/saved", "/history", "/compare", "/reports"];
@@ -218,20 +217,16 @@ export default function Nav() {
           <div className="flex-h-12">
             {!isSignedIn ? (
               <>
-                <SignInButton mode="modal">
-                  <button className="auth-button signin-button label-medium">
-                    Sign in
-                  </button>
-                </SignInButton>
-                <SignUpButton mode="modal">
-                  <button className="auth-button signup-button label-medium">
-                    <div className="sign-up-glow"></div>
-                    Sign up
-                  </button>
-                </SignUpButton>
+                <button className="auth-button signin-button label-medium">
+                  Sign in
+                </button>
+                <button className="auth-button signup-button label-medium">
+                  <div className="sign-up-glow"></div>
+                  Sign up
+                </button>
               </>
             ) : (
-              <UserButton />
+              <div>{/* User button placeholder for Supabase */}</div>
             )}
           </div>
         </div>

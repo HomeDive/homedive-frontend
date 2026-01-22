@@ -320,22 +320,3 @@
   background-color: var(--neutral-50) !important;
 }
 
-/* Modal Backdrop Customization */
-.cl-modalBackdrop {
-  backdrop-filter: blur(4px) !important;
-  background-color: rgba(217, 217, 217, 0.5) !important;
-}
-
-/* Clerk UserButton Customization */
-.cl-userButtonBox {
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: 999px !important;
-  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
-    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7) !important;
-}
-
-.cl-userButtonAvatarBox {
-  width: 36px !important;
-  height: 36px !important;
-}

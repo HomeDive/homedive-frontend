@@ -1,4 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -33,36 +32,28 @@ export default async function RootLayout({
   const hasSeen = !!cookieStore.get("hd_seen_intro")?.value; // true if cookie exists
 
   return (
-    <ClerkProvider
-      appearance={{
-        variables: {
-          colorPrimary: "#24A890",
-        },
-      }}
-    >
-      <html lang="en">
-        <head>
-          <link
-            rel="preload"
-            href="/fonts/sf-pro-text-medium.woff2"
-            as="font"
-            type="font/woff2"
-            crossOrigin="anonymous"
-          />
-        </head>
-        <body>
-          <SavedItemsProviderWrapper>
-            <ToastProvider>
-              <IntroGate hasSeen={hasSeen}>
-                <Nav />
-                <div className="page-content-padded">{children}</div>
-                <Footer />
-              </IntroGate>
-              <ToastManager />
-            </ToastProvider>
-          </SavedItemsProviderWrapper>
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/sf-pro-text-medium.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body>
+        <SavedItemsProviderWrapper>
+          <ToastProvider>
+            <IntroGate hasSeen={hasSeen}>
+              <Nav />
+              <div className="page-content-padded">{children}</div>
+              <Footer />
+            </IntroGate>
+            <ToastManager />
+          </ToastProvider>
+        </SavedItemsProviderWrapper>
+      </body>
+    </html>
   );
 }
