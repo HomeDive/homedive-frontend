@@ -736,14 +736,14 @@
   left: 0;
   width: 100%;
   height: calc(100% - 100px);
-  background: rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(217, 217, 217, 0.8);
   z-index: 10000;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 20px;
+  align-items: flex-start;
+  padding-top: 150px;
+  padding-left: 20px;
+  padding-right: 20px;
   animation: fadeIn 200ms ease;
 }
 
@@ -758,16 +758,15 @@
 
 .constituency-modal {
   position: relative;
-  width: 100%;
-  max-width: 1024px;
   display: flex;
+  min-width: 796px;
   padding: 40px;
   flex-direction: column;
   align-items: center;
-  gap: 60px;
+  gap: 40px;
   border-radius: 40px;
-  border: 1px solid var(--neutral-100, #E7E7E7);
-  background: var(--neutral-0);
+  border: 1px solid var(--neutral-100);
+  background: var(--neutral-50);
   box-shadow: 0 128px 36px 0 rgba(135, 135, 135, 0.00), 0 82px 33px 0 rgba(135, 135, 135, 0.01), 0 46px 28px 0 rgba(135, 135, 135, 0.03), 0 20px 20px 0 rgba(135, 135, 135, 0.05), 0 5px 11px 0 rgba(135, 135, 135, 0.06);
   animation: slideUp 200ms ease 100ms backwards;
 }
@@ -802,46 +801,50 @@
 
 .constituency-modal-close {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 40px;
-  height: 40px;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 8px;
+  background: var(--brand-500);
+  border-radius: 999px;
   cursor: pointer;
   z-index: 10001;
-  color: var(--neutral-700);
-  transition: all 200ms ease;
+  transition: background-color 300ms cubic-bezier(0.6, 0.6, 0, 1);
 }
 
 .constituency-modal-close:hover {
-  background: var(--neutral-100);
-  color: var(--neutral-950);
+  background: var(--brand-400);
 }
 
-.constituency-modal-content {
-  overflow-y: auto;
-  padding: 40px;
+.constituency-modal-top-section {
+  max-width: 520px;
 }
 
-.constituency-modal-header {
-  display: flex;
-  gap: 32px;
-  margin-bottom: 40px;
-  align-items: flex-start;
+.is-520 {
+  max-width: 520px;
+}
+
+.constituency-modal-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(270deg, rgba(231, 231, 231, 0.00) 0%, #E7E7E7 33%, #E7E7E7 66%, rgba(231, 231, 231, 0.00) 100%);
+}
+
+.constituency-modal-text-section {
+  text-align: center;
 }
 
 .constituency-modal-image-wrapper {
   display: flex;
   position: relative;
-  width: 300px;
-  height: 180px;
-  padding: 8px;
-  border-radius: 24px;
+  width: 280px;
+  height: 160px;
+  padding: 6px;
+  border-radius: 16px;
   background: #fff;
   box-shadow: 0 0 0 2.783px rgba(0, 0, 0, 0.02),
     0 5.565px 16.695px 0 rgba(0, 0, 0, 0.04),
@@ -850,7 +853,7 @@
 }
 
 .constituency-modal-image {
-  border-radius: 16px;
+  border-radius: 10px;
   background-size: cover;
   background-repeat: no-repeat;
   width: 100%;
@@ -859,27 +862,16 @@
   object-position: center;
 }
 
-.constituency-modal-title-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .constituency-modal-title {
-  color: var(--neutral-950);
   margin: 0;
 }
 
 .constituency-modal-description {
-  color: var(--neutral-600);
   margin: 0;
 }
 
 .constituency-modal-features {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  width: 100%;
 }
 
 .constituency-modal-features-title {
@@ -888,7 +880,7 @@
 
 .constituency-modal-features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
@@ -901,14 +893,13 @@
 
 .constituency-modal-feature-icon-pill {
   display: flex;
+  min-width: 163px;
   padding: 6px 10px 6px 8px;
   align-items: center;
   gap: 4px;
   border-radius: 6px;
   border: 1px solid var(--neutral-100, #e7e7e7);
   background: var(--neutral-50, #f6f6f6);
-  flex: 1;
-  min-width: 0;
 }
 
 .constituency-modal-feature-icon-pill .feature-name {

@@ -119,61 +119,64 @@ export default function ConstituencyModal({
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
-              d="M18 6L6 18M6 6L18 18"
-              stroke="currentColor"
-              strokeWidth="2"
+              d="M7.75 7.75L16.25 16.25M16.25 7.75L7.75 16.25"
+              stroke="white"
+              strokeWidth="1.5"
               strokeLinecap="round"
-              strokeLinejoin="round"
             />
           </svg>
         </button>
 
-        <div className="constituency-modal-content">
-          <div className="constituency-modal-header">
-            <div className="constituency-modal-image-wrapper">
-              <img
-                className="constituency-modal-image"
-                src={imagePath}
-                alt={constituency.displayName}
-              />
-            </div>
-            <div className="constituency-modal-title-section">
-              <h2 className="constituency-modal-title display-medium">
-                {constituency.displayName}
-              </h2>
-              <p className="constituency-modal-description body-medium">
-                This constituency is a vibrant and well-connected constituency,
-                known for its riverside charm, thriving local communities, and
-                proximity to central London and many other parts of the city.
-              </p>
-            </div>
+        <div className="constituency-modal-top-section flex-v-24 is-520">
+          <div className="constituency-modal-image-wrapper">
+            <img
+              className="constituency-modal-image"
+              src={imagePath}
+              alt={constituency.displayName}
+            />
           </div>
+          <div className="constituency-modal-text-section flex-v-6">
+            <h2 className="constituency-modal-title display-medium neutral-950">
+              {constituency.displayName}
+            </h2>
+            <p className="constituency-modal-description body-medium neutral-600">
+              This constituency is a vibrant and well-connected constituency,
+              known for its riverside charm, thriving local communities, and
+              proximity to central London and many other parts of the city.
+            </p>
+          </div>
+        </div>
 
-          <div className="constituency-modal-features">
-            <div className="constituency-modal-features-grid">
-              {allFeatures.map((feature, index) => (
-                <div key={index} className="constituency-modal-feature-item">
-                  <div className="constituency-modal-feature-icon-pill">
-                    <div className="feature-icon">
-                      {getFeatureIcon(feature.name)}
-                    </div>
-                    <div className="feature-name label-small">
-                      {feature.displayName}
-                    </div>
+        <div className="constituency-modal-divider"></div>
+
+        <div className="constituency-modal-features">
+          <div className="constituency-modal-features-grid">
+            {allFeatures.sort((a, b) => {
+              if (a.name === 'med_house_price_24£') return 1;
+              if (b.name === 'med_house_price_24£') return -1;
+              return 0;
+            }).map((feature, index) => (
+              <div key={index} className="constituency-modal-feature-item">
+                <div className="constituency-modal-feature-icon-pill">
+                  <div className="feature-icon">
+                    {getFeatureIcon(feature.name)}
                   </div>
-                  <div
-                    className={`constituency-modal-feature-value ${getBucketClass(
-                      feature.bucket,
-                      feature.displayValue
-                    )}`}
-                  >
-                    <div className="feature-score label-small">
-                      {feature.displayValue}
-                    </div>
+                  <div className="feature-name label-small">
+                    {feature.displayName}
                   </div>
                 </div>
-              ))}
-            </div>
+                <div
+                  className={`constituency-modal-feature-value ${getBucketClass(
+                    feature.bucket,
+                    feature.displayValue
+                  )}`}
+                >
+                  <div className="feature-score label-small">
+                    {feature.displayValue}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
