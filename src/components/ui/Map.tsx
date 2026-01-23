@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
@@ -22,6 +22,8 @@ export default function Map({
 }: MapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const tooltipPositionRef = useRef<{ x: number; y: number } | null>(null);
+  const rafRef = useRef<number | null>(null);
   const [tooltip, setTooltip] = useState<{
     show: boolean;
     x: number;
@@ -31,9 +33,15 @@ export default function Map({
     lat?: number;
     long?: number;
   } | null>(null);
+  
+  // Memoize resultConstituencyCodes to prevent unnecessary re-renders
+  const memoizedResultCodes = useMemo(() => {
+    return resultConstituencyCodes;
+  }, [JSON.stringify([...resultConstituencyCodes].sort())]);
 
   useEffect(() => {
-    if (!mapContainerRef.current) return;
+    // Prevent re-initialization if map already exists
+    if (mapRef.current || !mapContainerRef.current) return;
 
     const sizeToViewport = () => {
       if (!mapContainerRef.current) return;
@@ -97,8 +105,8 @@ export default function Map({
             type: "fill",
             source: "mytiles",
             "source-layer": "constituencies",
-            filter: resultConstituencyCodes.length > 0
-              ? ["!", ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]]
+            filter: memoizedResultCodes.length > 0
+              ? ["!", ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]]
               : undefined,
             paint: {
               "fill-opacity": 1,
@@ -111,8 +119,8 @@ export default function Map({
             type: "fill",
             source: "mytiles",
             "source-layer": "constituencies",
-            filter: resultConstituencyCodes.length > 0
-              ? ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]
+            filter: memoizedResultCodes.length > 0
+              ? ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]
               : ["literal", false],
             paint: {
               "fill-opacity": 1,
@@ -151,6 +159,21 @@ export default function Map({
     const map = mapRef.current;
     let hoveredConstituencyId: string | null = null;
 
+    const updateTooltipPosition = () => {
+      const position = tooltipPositionRef.current;
+      if (position) {
+        // Capture values before clearing the ref
+        const { x, y } = position;
+        tooltipPositionRef.current = null;
+        setTooltip((prev) => prev ? {
+          ...prev,
+          x,
+          y,
+        } : null);
+      }
+      rafRef.current = null;
+    };
+
     const handleMouseMove = (e: mapboxgl.MapMouseEvent) => {
       if (!map) return;
 
@@ -169,6 +192,13 @@ export default function Map({
 
         if (constituencyCode && constituencyCode !== hoveredConstituencyId) {
           hoveredConstituencyId = constituencyCode;
+          // Cancel any pending position update
+          if (rafRef.current) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+          }
+          tooltipPositionRef.current = null;
+          // Update tooltip with new constituency
           setTooltip({
             show: true,
             x: e.point.x,
@@ -179,16 +209,22 @@ export default function Map({
             long,
           });
         } else if (constituencyCode) {
-          // Update position as mouse moves
-          setTooltip((prev) => prev ? {
-            ...prev,
-            x: e.point.x,
-            y: e.point.y,
-          } : null);
+          // Store position for batched update
+          tooltipPositionRef.current = { x: e.point.x, y: e.point.y };
+          // Schedule position update via requestAnimationFrame
+          if (!rafRef.current) {
+            rafRef.current = requestAnimationFrame(updateTooltipPosition);
+          }
         }
       } else {
         if (hoveredConstituencyId !== null) {
           hoveredConstituencyId = null;
+          // Cancel any pending position update
+          if (rafRef.current) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+          }
+          tooltipPositionRef.current = null;
           setTooltip(null);
         }
       }
@@ -219,18 +255,37 @@ export default function Map({
     map.on("mousemove", handleMouseMove);
     map.on("mouseleave", handleMouseLeave);
     map.on("click", handleClick);
+    
+    // Hide tooltip during map movement to prevent flickering
+    const handleMapMoveStart = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      tooltipPositionRef.current = null;
+      setTooltip(null);
+    };
+    
+    map.on("movestart", handleMapMoveStart);
+    map.on("zoomstart", handleMapMoveStart);
 
     return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       if (mapRef.current) {
         mapRef.current.off("mousemove", handleMouseMove);
         mapRef.current.off("mouseleave", handleMouseLeave);
         mapRef.current.off("click", handleClick);
+        mapRef.current.off("movestart", handleMapMoveStart);
+        mapRef.current.off("zoomstart", handleMapMoveStart);
         mapRef.current.remove();
         mapRef.current = null;
       }
       window.removeEventListener("resize", sizeToViewport);
     };
-  }, [height, resultConstituencyCodes, onConstituencyClick]);
+  }, [height]); // Only re-initialize if height changes, filters are handled separately
 
   // Update layers when resultConstituencyCodes changes
   useEffect(() => {
@@ -250,11 +305,11 @@ export default function Map({
 
     function updateMapFilters() {
       if (map.getLayer("result-fill") && map.getLayer("default-fill")) {
-        if (resultConstituencyCodes.length > 0) {
+        if (memoizedResultCodes.length > 0) {
           const resultFilter = [
             "in",
             ["get", "PCON24CD"],
-            ["literal", resultConstituencyCodes],
+            ["literal", memoizedResultCodes],
           ];
           // Set result layer filter
           map.setFilter("result-fill", resultFilter);
@@ -268,7 +323,7 @@ export default function Map({
         }
       }
     }
-  }, [resultConstituencyCodes]);
+  }, [memoizedResultCodes]);
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>

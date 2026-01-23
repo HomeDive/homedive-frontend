@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { loadingTexts } from "../../lib/constants";
 import {
   processSearchResults,
@@ -225,8 +225,8 @@ export default function Results() {
     };
   }, [searchResults]);
 
-  // Scroll to constituency in list
-  const scrollToConstituency = (constituencyCode: string) => {
+  // Scroll to constituency in list - memoized to prevent map re-renders
+  const scrollToConstituency = useCallback((constituencyCode: string) => {
     const itemElement = listItemRefs.current.get(constituencyCode);
     const container = listContainerRef.current;
     
@@ -246,7 +246,12 @@ export default function Results() {
         behavior: "smooth",
       });
     }
-  };
+  }, []);
+
+  // Memoize resultConstituencyCodes to prevent unnecessary map re-renders
+  const resultConstituencyCodes = useMemo(() => {
+    return searchResults.map((r) => r.constituency_code).filter(Boolean);
+  }, [searchResults]);
 
   if (!query) return null;
 
@@ -332,7 +337,7 @@ export default function Results() {
                 <Map
                   height="100%"
                   selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
-                  resultConstituencyCodes={searchResults.map((r) => r.constituency_code).filter(Boolean)}
+                  resultConstituencyCodes={resultConstituencyCodes}
                   onConstituencyClick={scrollToConstituency}
                 />
                 {/* Colour Key */}
