@@ -309,6 +309,7 @@ export default function Results() {
                 <Map
                   height="100%"
                   selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
+                  resultConstituencyCodes={searchResults.map((r) => r.constituency_code).filter(Boolean)}
                 />
                 {/* Colour Key */}
                 <div className="colour-key">

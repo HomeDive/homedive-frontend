@@ -7,12 +7,14 @@ import "mapbox-gl/dist/mapbox-gl.css";
 
 interface MapProps {
   selectedConstituencyCode?: string;
+  resultConstituencyCodes?: string[];
   height?: string;
   className?: string;
 }
 
 export default function Map({
   selectedConstituencyCode,
+  resultConstituencyCodes = [],
   height,
   className = "",
 }: MapProps) {
@@ -46,8 +48,12 @@ export default function Map({
     const tileServerUrl = process.env.NEXT_PUBLIC_TILESERVER_URL;
     const tileUrl = `${tileServerUrl}/data/constituencies/{z}/{x}/{y}.pbf`;
 
-    const brandColor = getComputedStyle(document.documentElement)
+    const brand500Color = getComputedStyle(document.documentElement)
       .getPropertyValue("--brand-500")
+      .trim();
+    
+    const brand200Color = getComputedStyle(document.documentElement)
+      .getPropertyValue("--brand-200")
       .trim();
     
     const brandOutlineColor = getComputedStyle(document.documentElement)
@@ -74,21 +80,58 @@ export default function Map({
               "background-color": "#f9f9f9",
             },
           },
+          // Default constituencies fill (exclude result constituencies)
           {
-            id: "my-fill",
+            id: "default-fill",
             type: "fill",
             source: "mytiles",
             "source-layer": "constituencies",
+            filter: resultConstituencyCodes.length > 0
+              ? ["!", ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]]
+              : undefined,
             paint: {
               "fill-opacity": 1,
-              "fill-color": brandColor,
+              "fill-color": brand500Color,
             },
           },
+          // Result constituencies fill (brand-200)
           {
-            id: "my-outline",
+            id: "result-fill",
+            type: "fill",
+            source: "mytiles",
+            "source-layer": "constituencies",
+            filter: resultConstituencyCodes.length > 0
+              ? ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]
+              : ["literal", false],
+            paint: {
+              "fill-opacity": 1,
+              "fill-color": brand200Color,
+            },
+          },
+          // Default outlines (exclude result constituencies)
+          {
+            id: "default-outline",
             type: "line",
             source: "mytiles",
             "source-layer": "constituencies",
+            filter: resultConstituencyCodes.length > 0
+              ? ["!", ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]]
+              : undefined,
+            paint: {
+              "line-color": brandOutlineColor,
+              "line-width": 0.2,
+              "line-opacity": 1.0,
+            },
+          },
+          // Result outlines
+          {
+            id: "result-outline",
+            type: "line",
+            source: "mytiles",
+            "source-layer": "constituencies",
+            filter: resultConstituencyCodes.length > 0
+              ? ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]
+              : ["literal", false],
             paint: {
               "line-color": brandOutlineColor,
               "line-width": 0.2,
@@ -114,7 +157,49 @@ export default function Map({
       }
       window.removeEventListener("resize", sizeToViewport);
     };
-  }, [height]);
+  }, [height, resultConstituencyCodes]);
+
+  // Update layers when resultConstituencyCodes changes
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+
+    // Wait for map to be loaded
+    if (!map.isStyleLoaded()) {
+      map.once("styledata", () => {
+        updateMapFilters();
+      });
+      return;
+    }
+
+    updateMapFilters();
+
+    function updateMapFilters() {
+      if (map.getLayer("result-fill") && map.getLayer("default-fill")) {
+        if (resultConstituencyCodes.length > 0) {
+          const resultFilter = [
+            "in",
+            ["get", "PCON24CD"],
+            ["literal", resultConstituencyCodes],
+          ];
+          // Set result layer filter
+          map.setFilter("result-fill", resultFilter);
+          map.setFilter("result-outline", resultFilter);
+          // Exclude result constituencies from default layer
+          map.setFilter("default-fill", ["!", resultFilter]);
+          map.setFilter("default-outline", ["!", resultFilter]);
+        } else {
+          // Hide result layers
+          map.setFilter("result-fill", ["literal", false]);
+          map.setFilter("result-outline", ["literal", false]);
+          // Show all in default layer
+          map.setFilter("default-fill", undefined);
+          map.setFilter("default-outline", undefined);
+        }
+      }
+    }
+  }, [resultConstituencyCodes]);
 
   return <div ref={mapContainerRef} className={className} style={{ width: "100%", height: "100%" }} />;
 }
