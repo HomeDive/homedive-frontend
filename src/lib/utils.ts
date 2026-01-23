@@ -1,4 +1,4 @@
-import { FEATURE_LABELS, allLQImageNames } from "./constants";
+import { FEATURE_LABELS, allLQImageNames, allImages } from "./constants";
 
 // Helper function to format constituency name
 const formatConstituencyName = (name: string): string => {
@@ -185,10 +185,13 @@ const getImagePath = (
   constituencyName: string,
   quality: "hq" | "lq" = "hq"
 ) => {
-  // All inputs should now be GSS codes - use new naming convention
+  // If constituency doesn't have an image, use the default fallback image
+  const hasImage = allImages.includes(constituencyName);
+  const imageCode = hasImage ? constituencyName : "E14001534";
+  
   return `/${
     quality === "hq" ? "HQ-images" : "LQ-images"
-  }/${constituencyName}_${quality.toUpperCase()}.webp`;
+  }/${imageCode}_${quality.toUpperCase()}.webp`;
 };
 
 const getRandomShuffleImages = (seed?: string) => {

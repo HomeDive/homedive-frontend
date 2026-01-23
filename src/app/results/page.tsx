@@ -225,6 +225,29 @@ export default function Results() {
     };
   }, [searchResults]);
 
+  // Scroll to constituency in list
+  const scrollToConstituency = (constituencyCode: string) => {
+    const itemElement = listItemRefs.current.get(constituencyCode);
+    const container = listContainerRef.current;
+    
+    if (itemElement && container) {
+      const containerRect = container.getBoundingClientRect();
+      const itemRect = itemElement.getBoundingClientRect();
+      const scrollTop = container.scrollTop;
+      const itemTop = itemRect.top - containerRect.top + scrollTop;
+      
+      // Scroll to center the item in the viewport
+      const itemHeight = itemRect.height;
+      const containerHeight = container.clientHeight;
+      const targetScroll = itemTop - (containerHeight / 2) + (itemHeight / 2);
+      
+      container.scrollTo({
+        top: Math.max(0, targetScroll),
+        behavior: "smooth",
+      });
+    }
+  };
+
   if (!query) return null;
 
   return (
@@ -310,6 +333,7 @@ export default function Results() {
                   height="100%"
                   selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
                   resultConstituencyCodes={searchResults.map((r) => r.constituency_code).filter(Boolean)}
+                  onConstituencyClick={scrollToConstituency}
                 />
                 {/* Colour Key */}
                 <div className="colour-key">

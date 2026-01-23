@@ -10,6 +10,7 @@ interface MapProps {
   resultConstituencyCodes?: string[];
   height?: string;
   className?: string;
+  onConstituencyClick?: (constituencyCode: string) => void;
 }
 
 export default function Map({
@@ -17,6 +18,7 @@ export default function Map({
   resultConstituencyCodes = [],
   height,
   className = "",
+  onConstituencyClick,
 }: MapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -123,12 +125,14 @@ export default function Map({
             type: "line",
             source: "mytiles",
             "source-layer": "constituencies",
+            layout: {
+              "line-join": "round",
+              "line-cap": "round",
+            },
             paint: {
               "line-color": outlineColour,
               "line-width": 0.5,
               "line-opacity": 1.0,
-              "line-join": "round",
-              "line-cap": "round",
             },
           },
         ],
@@ -196,19 +200,37 @@ export default function Map({
       setTooltip(null);
     };
 
+    const handleClick = (e: mapboxgl.MapMouseEvent) => {
+      if (!map || !onConstituencyClick) return;
+
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ["default-fill", "result-fill"],
+      });
+
+      if (features.length > 0) {
+        const feature = features[0];
+        const constituencyCode = feature.properties?.PCON24CD;
+        if (constituencyCode) {
+          onConstituencyClick(constituencyCode);
+        }
+      }
+    };
+
     map.on("mousemove", handleMouseMove);
     map.on("mouseleave", handleMouseLeave);
+    map.on("click", handleClick);
 
     return () => {
       if (mapRef.current) {
         mapRef.current.off("mousemove", handleMouseMove);
         mapRef.current.off("mouseleave", handleMouseLeave);
+        mapRef.current.off("click", handleClick);
         mapRef.current.remove();
         mapRef.current = null;
       }
       window.removeEventListener("resize", sizeToViewport);
     };
-  }, [height, resultConstituencyCodes]);
+  }, [height, resultConstituencyCodes, onConstituencyClick]);
 
   // Update layers when resultConstituencyCodes changes
   useEffect(() => {
