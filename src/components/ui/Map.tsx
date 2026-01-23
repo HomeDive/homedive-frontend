@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
@@ -20,6 +20,15 @@ export default function Map({
 }: MapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const [tooltip, setTooltip] = useState<{
+    show: boolean;
+    x: number;
+    y: number;
+    name: string;
+    code: string;
+    lat?: number;
+    long?: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -48,15 +57,15 @@ export default function Map({
     const tileServerUrl = process.env.NEXT_PUBLIC_TILESERVER_URL;
     const tileUrl = `${tileServerUrl}/data/constituencies/{z}/{x}/{y}.pbf`;
 
-    const brand500Color = getComputedStyle(document.documentElement)
-      .getPropertyValue("--brand-500")
-      .trim();
-    
-    const brand200Color = getComputedStyle(document.documentElement)
+    const defaultFill = getComputedStyle(document.documentElement)
       .getPropertyValue("--brand-200")
       .trim();
     
-    const brandOutlineColor = getComputedStyle(document.documentElement)
+    const resultFill = getComputedStyle(document.documentElement)
+      .getPropertyValue("--brand-500")
+      .trim();
+    
+    const outlineColour = getComputedStyle(document.documentElement)
       .getPropertyValue("--brand-100")
       .trim();
     
@@ -91,7 +100,7 @@ export default function Map({
               : undefined,
             paint: {
               "fill-opacity": 1,
-              "fill-color": brand500Color,
+              "fill-color": defaultFill,
             },
           },
           // Result constituencies fill (brand-200)
@@ -105,37 +114,21 @@ export default function Map({
               : ["literal", false],
             paint: {
               "fill-opacity": 1,
-              "fill-color": brand200Color,
+              "fill-color": resultFill,
             },
           },
-          // Default outlines (exclude result constituencies)
+          // Outlines for all constituencies
           {
             id: "default-outline",
             type: "line",
             source: "mytiles",
             "source-layer": "constituencies",
-            filter: resultConstituencyCodes.length > 0
-              ? ["!", ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]]
-              : undefined,
             paint: {
-              "line-color": brandOutlineColor,
-              "line-width": 0.2,
+              "line-color": outlineColour,
+              "line-width": 0.5,
               "line-opacity": 1.0,
-            },
-          },
-          // Result outlines
-          {
-            id: "result-outline",
-            type: "line",
-            source: "mytiles",
-            "source-layer": "constituencies",
-            filter: resultConstituencyCodes.length > 0
-              ? ["in", ["get", "PCON24CD"], ["literal", resultConstituencyCodes]]
-              : ["literal", false],
-            paint: {
-              "line-color": brandOutlineColor,
-              "line-width": 0.2,
-              "line-opacity": 1.0,
+              "line-join": "round",
+              "line-cap": "round",
             },
           },
         ],
@@ -150,8 +143,66 @@ export default function Map({
       showZoom: true 
     }), "top-right");
 
+    // Add hover tooltip
+    const map = mapRef.current;
+    let hoveredConstituencyId: string | null = null;
+
+    const handleMouseMove = (e: mapboxgl.MapMouseEvent) => {
+      if (!map) return;
+
+      const features = map.queryRenderedFeatures(e.point, {
+        layers: ["default-fill", "result-fill"],
+      });
+
+      if (features.length > 0) {
+        const feature = features[0];
+        const constituencyCode = feature.properties?.PCON24CD;
+        const constituencyName = feature.properties?.PCON24NM || 
+                                feature.properties?.PCON24CD ||
+                                "Unknown";
+        const lat = feature.properties?.LAT ? parseFloat(feature.properties.LAT) : undefined;
+        const long = feature.properties?.LONG ? parseFloat(feature.properties.LONG) : undefined;
+
+        if (constituencyCode && constituencyCode !== hoveredConstituencyId) {
+          hoveredConstituencyId = constituencyCode;
+          setTooltip({
+            show: true,
+            x: e.point.x,
+            y: e.point.y,
+            name: constituencyName,
+            code: constituencyCode,
+            lat,
+            long,
+          });
+        } else if (constituencyCode) {
+          // Update position as mouse moves
+          setTooltip((prev) => prev ? {
+            ...prev,
+            x: e.point.x,
+            y: e.point.y,
+          } : null);
+        }
+      } else {
+        if (hoveredConstituencyId !== null) {
+          hoveredConstituencyId = null;
+          setTooltip(null);
+        }
+      }
+    };
+
+    const handleMouseLeave = () => {
+      if (!map) return;
+      hoveredConstituencyId = null;
+      setTooltip(null);
+    };
+
+    map.on("mousemove", handleMouseMove);
+    map.on("mouseleave", handleMouseLeave);
+
     return () => {
       if (mapRef.current) {
+        mapRef.current.off("mousemove", handleMouseMove);
+        mapRef.current.off("mouseleave", handleMouseLeave);
         mapRef.current.remove();
         mapRef.current = null;
       }
@@ -185,21 +236,51 @@ export default function Map({
           ];
           // Set result layer filter
           map.setFilter("result-fill", resultFilter);
-          map.setFilter("result-outline", resultFilter);
           // Exclude result constituencies from default layer
           map.setFilter("default-fill", ["!", resultFilter]);
-          map.setFilter("default-outline", ["!", resultFilter]);
         } else {
           // Hide result layers
           map.setFilter("result-fill", ["literal", false]);
-          map.setFilter("result-outline", ["literal", false]);
           // Show all in default layer
           map.setFilter("default-fill", undefined);
-          map.setFilter("default-outline", undefined);
         }
       }
     }
   }, [resultConstituencyCodes]);
 
-  return <div ref={mapContainerRef} className={className} style={{ width: "100%", height: "100%" }} />;
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      <div ref={mapContainerRef} className={className} style={{ width: "100%", height: "100%" }} />
+      {tooltip && (
+        <div
+          style={{
+            position: "absolute",
+            left: `${tooltip.x + 5}px`,
+            top: `${tooltip.y - 5}px`,
+            transform: "translateY(-100%)",
+            backgroundColor: "var(--neutral-0)",
+            border: "1px solid var(--neutral-100)",
+            borderRadius: "8px",
+            padding: "12px 16px",
+            pointerEvents: "none",
+            zIndex: 1000,
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+            minWidth: "220px",
+          }}
+        >
+          <div className="label-medium neutral-950" style={{ marginBottom: "8px" }}>
+            {tooltip.name}
+          </div>
+          <div className="body-small neutral-600" style={{ marginBottom: "6px" }}>
+            Code: {tooltip.code}
+          </div>
+          {tooltip.lat !== undefined && tooltip.long !== undefined && (
+            <div className="body-small neutral-600" style={{ marginBottom: "4px" }}>
+              Lat: {tooltip.lat.toFixed(4)}, Lon: {tooltip.long.toFixed(4)}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
