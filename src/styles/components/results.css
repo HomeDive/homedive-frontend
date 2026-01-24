@@ -102,14 +102,23 @@
 }
 
 /* Mapbox Controls Styling */
+.mapboxgl-ctrl-top-right {
+  z-index: 30 !important;
+}
+
 .mapboxgl-ctrl.mapboxgl-ctrl-group {
-  background: transparent !important;
-  border-radius: 5px !important;
-  box-shadow: none !important;
-  margin: 16px 16px 0 0 !important;
-  display: flex !important;
+  display: inline-flex !important;
+  padding: 3px !important;
   flex-direction: column !important;
+  align-items: flex-start !important;
   gap: 4px !important;
+  border-radius: 8px !important;
+  background: rgba(209, 246, 235, 0.5) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid var(--brand-100, #D1F6EB) !important;
+  box-shadow: 0 26px 7px 0 rgba(36, 168, 144, 0.00), 0 17px 7px 0 rgba(36, 168, 144, 0.01), 0 9px 6px 0 rgba(36, 168, 144, 0.05), 0 4px 4px 0 rgba(36, 168, 144, 0.09), 0 1px 2px 0 rgba(36, 168, 144, 0.10) !important;
+  margin: 16px 16px 0 0 !important;
 }
 
 .mapboxgl-ctrl-zoom-in,

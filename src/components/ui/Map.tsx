@@ -613,7 +613,7 @@ export default function Map({
             borderRadius: "8px",
             padding: "12px 16px",
             pointerEvents: "none",
-            zIndex: 1000,
+            zIndex: 20,
             boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
             minWidth: "220px",
           }}
