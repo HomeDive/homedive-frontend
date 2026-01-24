@@ -7,6 +7,7 @@ import IntroGate from "../components/IntroGate";
 import { SavedItemsProviderWrapper } from "../components/providers/SavedItemsProviderWrapper";
 import { ToastProvider } from "../contexts/ToastContext";
 import { ToastManager } from "../components/ui/ToastManager";
+import { AuthProvider } from "../contexts/AuthContext";
 
 export const metadata: Metadata = {
   title: "HomeDive",
@@ -45,11 +46,13 @@ export default async function RootLayout({
       <body>
         <SavedItemsProviderWrapper>
           <ToastProvider>
-            <IntroGate hasSeen={hasSeen}>
-              <Nav />
-              <div className="page-content-padded">{children}</div>
-              <Footer />
-            </IntroGate>
+            <AuthProvider>
+              <IntroGate hasSeen={hasSeen}>
+                <Nav />
+                <div className="page-content-padded">{children}</div>
+                <Footer />
+              </IntroGate>
+            </AuthProvider>
             <ToastManager />
           </ToastProvider>
         </SavedItemsProviderWrapper>

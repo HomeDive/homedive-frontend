@@ -52,4 +52,161 @@
 .user-section {
   display: flex;
   align-items: center;
+  gap: 12px;
+}
+
+/* Login Modal */
+.login-modal-backdrop {
+  position: fixed;
+  top: 100px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 100px);
+  background: rgba(217, 217, 217, 0.8);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  padding-left: 20px;
+  padding-right: 20px;
+  animation: fadeIn 200ms ease;
+}
+
+.login-modal-backdrop.closing {
+  animation: fadeOut 150ms ease forwards;
+}
+
+.login-modal {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  padding: 40px;
+  flex-direction: column;
+  gap: 24px;
+  border-radius: 40px;
+  border: 1px solid var(--neutral-100);
+  background: var(--neutral-0);
+  box-shadow: 0 128px 36px 0 rgba(135, 135, 135, 0), 0 82px 33px 0 rgba(135, 135, 135, 0.01), 0 46px 28px 0 rgba(135, 135, 135, 0.03), 0 20px 20px 0 rgba(135, 135, 135, 0.05), 0 5px 11px 0 rgba(135, 135, 135, 0.06);
+  animation: slideUp 200ms ease 100ms backwards;
+}
+
+.login-modal.closing {
+  animation: fadeOut 150ms ease forwards;
+}
+
+.login-modal-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--brand-500);
+  border-radius: 999px;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.login-modal-close:hover {
+  background: var(--brand-600);
+}
+
+.login-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-modal-forgot {
+  margin-top: 4px;
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  color: var(--neutral-600);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.login-modal-forgot:hover {
+  color: var(--brand-500);
+}
+
+.login-modal-input {
+  padding: 12px 16px;
+  border: 1px solid var(--neutral-200);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--neutral-950);
+  background: var(--neutral-0);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.login-modal-input::placeholder {
+  color: var(--neutral-400);
+}
+
+.login-modal-input:focus {
+  outline: none;
+  border-color: var(--brand-500);
+}
+
+.login-modal-error {
+  color: #dc2626;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.login-modal-submit {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--brand-500);
+  color: var(--neutral-0);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.login-modal-submit:hover:not(:disabled) {
+  background: var(--brand-600);
+}
+
+.login-modal-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.login-modal-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  color: var(--brand-500);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.login-modal-toggle:hover {
+  color: var(--brand-600);
 }

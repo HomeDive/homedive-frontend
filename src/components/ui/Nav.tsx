@@ -1,15 +1,20 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
+import { useAuth } from "@/contexts/AuthContext";
+import LoginModal from "./LoginModal";
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const isSignedIn = false; // Will be replaced with Supabase auth
+  const { user, signOut } = useAuth();
+  const isSignedIn = !!user;
+  const [loginOpen, setLoginOpen] = useState(false);
 
   // Define the main navigation routes
   const mainRoutes = ["/", "/saved", "/history", "/compare", "/reports"];
@@ -216,21 +221,36 @@ export default function Nav() {
           </Link>
           <div className="flex-h-12">
             {!isSignedIn ? (
-              <>
-                <button className="auth-button signin-button label-medium">
-                  Sign in
-                </button>
-                <button className="auth-button signup-button label-medium">
-                  <div className="sign-up-glow"></div>
-                  Sign up
-                </button>
-              </>
+              <button
+                type="button"
+                className="auth-button signup-button label-medium"
+                onClick={() => setLoginOpen(true)}
+              >
+                <div className="sign-up-glow"></div>
+                Sign in
+              </button>
             ) : (
-              <div>{/* User button placeholder for Supabase */}</div>
+              <div className="user-section">
+                <span className="body-small neutral-600" title={user?.email ?? ""}>
+                  {user?.email ?? "Signed in"}
+                </span>
+                <button
+                  type="button"
+                  className="auth-button signin-button label-medium"
+                  onClick={() => signOut()}
+                >
+                  Sign out
+                </button>
+              </div>
             )}
           </div>
         </div>
       </div>
+      <LoginModal
+        isOpen={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        initialTab="signin"
+      />
     </nav>
   );
 }
