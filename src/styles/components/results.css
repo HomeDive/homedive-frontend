@@ -775,10 +775,17 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 150px;
+  padding-top: 40px;
+  padding-bottom: 40px;
   padding-left: 20px;
   padding-right: 20px;
   animation: fadeIn 200ms ease;
+}
+
+@media (min-width: 1921px) {
+  .constituency-modal-backdrop {
+    padding-top: 150px;
+  }
 }
 
 @keyframes fadeIn {
@@ -794,6 +801,7 @@
   position: relative;
   display: flex;
   min-width: 796px;
+  max-height: 100%;
   padding: 40px;
   flex-direction: column;
   align-items: center;
@@ -803,6 +811,26 @@
   background: var(--neutral-0);
   box-shadow: 0 128px 36px 0 rgba(135, 135, 135, 0.00), 0 82px 33px 0 rgba(135, 135, 135, 0.01), 0 46px 28px 0 rgba(135, 135, 135, 0.03), 0 20px 20px 0 rgba(135, 135, 135, 0.05), 0 5px 11px 0 rgba(135, 135, 135, 0.06);
   animation: slideUp 200ms ease 100ms backwards;
+  overflow-y: auto;
+}
+
+.constituency-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.constituency-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.constituency-modal::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0);
+  border-radius: 3px;
+  transition: background 200ms ease;
+  cursor: pointer;
+}
+
+.constituency-modal::-webkit-scrollbar-thumb:hover {
+  background: var(--neutral-200);
 }
 
 @keyframes slideUp {
@@ -865,7 +893,9 @@
 .constituency-modal-divider {
   width: 100%;
   height: 1px;
+  min-height: 1px;
   background: linear-gradient(270deg, rgba(231, 231, 231, 0.00) 0%, #E7E7E7 33%, #E7E7E7 66%, rgba(231, 231, 231, 0.00) 100%);
+  flex-shrink: 0;
 }
 
 .constituency-modal-text-section {
