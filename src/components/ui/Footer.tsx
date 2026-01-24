@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-container">
-        <div className="footer-copyright body-small">© 2025, HomeDive Inc.</div>
+        <div className="footer-copyright body-small">© {new Date().getFullYear()}, HomeDive Inc.</div>
         <div className="footer-centre-wrap">
           <Link href="/our-story" className="our-story-link">
             <span
