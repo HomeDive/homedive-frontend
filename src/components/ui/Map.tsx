@@ -29,13 +29,10 @@ export default function Map({
   const shouldFitBoundsRef = useRef<boolean>(false);
   const intersectionObserverRef = useRef<IntersectionObserver | null>(null);
   const [tooltip, setTooltip] = useState<{
-    show: boolean;
     x: number;
     y: number;
     name: string;
     code: string;
-    lat?: number;
-    long?: number;
   } | null>(null);
   
   // Memoize resultConstituencyCodes to prevent unnecessary re-renders
@@ -191,8 +188,6 @@ export default function Map({
         const constituencyName = feature.properties?.PCON24NM || 
                                 feature.properties?.PCON24CD ||
                                 "Unknown";
-        const lat = feature.properties?.LAT ? parseFloat(feature.properties.LAT) : undefined;
-        const long = feature.properties?.LONG ? parseFloat(feature.properties.LONG) : undefined;
 
         if (constituencyCode && constituencyCode !== hoveredConstituencyId) {
           hoveredConstituencyId = constituencyCode;
@@ -204,13 +199,10 @@ export default function Map({
           tooltipPositionRef.current = null;
           // Update tooltip with new constituency
           setTooltip({
-            show: true,
             x: e.point.x,
             y: e.point.y,
             name: constituencyName,
             code: constituencyCode,
-            lat,
-            long,
           });
         } else if (constituencyCode) {
           // Store position for batched update
@@ -616,17 +608,6 @@ export default function Map({
             <div className="body-medium neutral-600">
               Code: {tooltip.code}
             </div>
-            {tooltip.lat !== undefined && tooltip.long !== undefined && (
-              <div className="flex-h-6">
-                <div className="body-medium neutral-600">
-                  Lat: {tooltip.lat.toFixed(4)}
-                </div>
-                <div className="map-tooltip-dot"></div>
-                <div className="body-medium neutral-600">
-                  Lon: {tooltip.long.toFixed(4)}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
