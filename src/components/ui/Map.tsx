@@ -603,32 +603,31 @@ export default function Map({
       <div ref={mapContainerRef} className={className} style={{ width: "100%", height: "100%" }} />
       {tooltip && (
         <div
+          className="map-tooltip"
           style={{
-            position: "absolute",
             left: `${tooltip.x + 5}px`,
             top: `${tooltip.y - 5}px`,
-            transform: "translateY(-100%)",
-            backgroundColor: "var(--neutral-0)",
-            border: "1px solid var(--neutral-100)",
-            borderRadius: "8px",
-            padding: "12px 16px",
-            pointerEvents: "none",
-            zIndex: 20,
-            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-            minWidth: "220px",
           }}
         >
-          <div className="label-medium neutral-950" style={{ marginBottom: "8px" }}>
+          <div className="label-medium neutral-950">
             {tooltip.name}
           </div>
-          <div className="body-small neutral-600" style={{ marginBottom: "6px" }}>
-            Code: {tooltip.code}
-          </div>
-          {tooltip.lat !== undefined && tooltip.long !== undefined && (
-            <div className="body-small neutral-600" style={{ marginBottom: "4px" }}>
-              Lat: {tooltip.lat.toFixed(4)}, Lon: {tooltip.long.toFixed(4)}
+          <div className="flex-v-2 lhs">
+            <div className="body-medium neutral-600">
+              Code: {tooltip.code}
             </div>
-          )}
+            {tooltip.lat !== undefined && tooltip.long !== undefined && (
+              <div className="flex-h-6">
+                <div className="body-medium neutral-600">
+                  Lat: {tooltip.lat.toFixed(4)}
+                </div>
+                <div className="map-tooltip-dot"></div>
+                <div className="body-medium neutral-600">
+                  Lon: {tooltip.long.toFixed(4)}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
