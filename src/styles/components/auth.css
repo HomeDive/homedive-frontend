@@ -62,13 +62,14 @@
   left: 0;
   width: 100%;
   height: calc(100% - 100px);
-  background: rgba(217, 217, 217, 0.8);
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(8px);
   z-index: 10000;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 40px;
-  padding-bottom: 40px;
+  padding-top: 150px;
+  padding-bottom: 150px;
   padding-left: 20px;
   padding-right: 20px;
   animation: fadeIn 200ms ease;

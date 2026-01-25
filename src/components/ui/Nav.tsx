@@ -15,6 +15,7 @@ export default function Nav() {
   const { user, signOut } = useAuth();
   const isSignedIn = !!user;
   const [loginOpen, setLoginOpen] = useState(false);
+  const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
 
   // Define the main navigation routes
   const mainRoutes = ["/", "/saved", "/history", "/compare", "/reports"];
@@ -221,14 +222,29 @@ export default function Nav() {
           </Link>
           <div className="flex-h-12">
             {!isSignedIn ? (
-              <button
-                type="button"
-                className="auth-button signup-button label-medium"
-                onClick={() => setLoginOpen(true)}
-              >
-                <div className="sign-up-glow"></div>
-                Sign in
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="auth-button signin-button label-medium"
+                  onClick={() => {
+                    setInitialModalTab("signin");
+                    setLoginOpen(true);
+                  }}
+                >
+                  Log in
+                </button>
+                <button
+                  type="button"
+                  className="auth-button signup-button label-medium"
+                  onClick={() => {
+                    setInitialModalTab("signup");
+                    setLoginOpen(true);
+                  }}
+                >
+                  <div className="sign-up-glow"></div>
+                  Sign up
+                </button>
+              </>
             ) : (
               <div className="user-section">
                 <span className="body-small neutral-600" title={user?.email ?? ""}>
@@ -249,7 +265,7 @@ export default function Nav() {
       <LoginModal
         isOpen={loginOpen}
         onClose={() => setLoginOpen(false)}
-        initialTab="signin"
+        initialTab={initialModalTab}
       />
     </nav>
   );
