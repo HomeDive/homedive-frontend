@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useCallback } from "react";
 import { getFeatureIcon } from "../icons/feature-icons";
 import { getImagePath, getBucketClass } from "../../lib/utils";
 import { useSavedItems } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
 
 interface ConstituencyListItemProps {
   result: any;
@@ -23,7 +24,10 @@ export default function ConstituencyListItem({
 }: ConstituencyListItemProps) {
   const { saveItem, unsaveItem, isSaved } = useSavedItems();
   const { showToast } = useToast();
+  const { openLogin } = useLoginModal();
   const itemRef = useRef<HTMLDivElement>(null);
+  const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
+  const [failedCode, setFailedCode] = useState<string | null>(null);
 
   const imagePath = getImagePath(result.constituency_code, "hq");
 
@@ -31,33 +35,76 @@ export default function ConstituencyListItem({
     onCardClick();
   };
 
-  const handleSaveClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const savedResult = {
-      constituencyName: result.constituencyName,
-      constituency_code: result.constituency_code,
-      displayName: result.displayName,
-    };
+  const handleSaveClick = useCallback(
+    async (e: React.MouseEvent) => {
+      e.stopPropagation();
+      const savedResult = {
+        constituencyName: result.constituencyName,
+        constituency_code: result.constituency_code,
+        displayName: result.displayName,
+      };
+      const code = result.constituency_code;
+      if (!code) return;
 
-    if (isSaved(result.constituencyName)) {
-      unsaveItem(result.constituencyName);
-      showToast("unsave", savedResult, () => {
-        saveItem(savedResult);
-        requestAnimationFrame(() => {
-          const button = buttonRefs.current.get(result.constituencyName);
-          if (button) {
-            button.classList.add("animate-click");
-            setTimeout(() => {
-              button.classList.remove("animate-click");
-            }, 400);
+      setInFlightCodes((prev) => new Set(prev).add(code));
+      try {
+        const method = isSaved(result.constituencyName) ? "DELETE" : "PUT";
+        const res = await fetch(
+          `/api/user/likes/${encodeURIComponent(code)}`,
+          { method, credentials: "include" }
+        );
+
+        if (res.status === 204) {
+          if (isSaved(result.constituencyName)) {
+            unsaveItem(result.constituencyName);
+            showToast("unsave", savedResult, async () => {
+              const r = await fetch(
+                `/api/user/likes/${encodeURIComponent(code)}`,
+                { method: "PUT", credentials: "include" }
+              );
+              if (r.ok) {
+                saveItem(savedResult);
+                requestAnimationFrame(() => {
+                  const button = buttonRefs.current.get(result.constituencyName);
+                  if (button) {
+                    button.classList.add("animate-click");
+                    setTimeout(() => button.classList.remove("animate-click"), 400);
+                  }
+                });
+              } else if (r.status === 401) {
+                openLogin();
+              }
+            });
+          } else {
+            saveItem(savedResult);
+            showToast("save", savedResult);
           }
+        } else if (res.status === 401) {
+          openLogin();
+        } else {
+          setFailedCode(code);
+          setTimeout(() => setFailedCode(null), 3000);
+        }
+      } finally {
+        setInFlightCodes((prev) => {
+          const next = new Set(prev);
+          next.delete(code);
+          return next;
         });
-      });
-    } else {
-      saveItem(savedResult);
-      showToast("save", savedResult);
-    }
-  };
+      }
+    },
+    [
+      result.constituencyName,
+      result.constituency_code,
+      result.displayName,
+      isSaved,
+      unsaveItem,
+      saveItem,
+      showToast,
+      openLogin,
+      buttonRefs,
+    ]
+  );
 
   return (
     <div
@@ -82,6 +129,7 @@ export default function ConstituencyListItem({
             isSaved(result.constituencyName) ? "saved" : ""
           }`}
           onClick={handleSaveClick}
+          disabled={inFlightCodes.has(result.constituency_code)}
         >
           {isSaved(result.constituencyName) ? (
             <svg
@@ -116,6 +164,20 @@ export default function ConstituencyListItem({
             </svg>
           )}
         </button>
+        {failedCode === result.constituency_code && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: 8,
+              left: 8,
+              right: 8,
+              textAlign: "center",
+            }}
+            className="label-x-small neutral-600"
+          >
+            Something went wrong
+          </div>
+        )}
       </div>
       <div className="flex-v-2 lhs side-padding-12">
         <div className="heading-medium neutral-950">

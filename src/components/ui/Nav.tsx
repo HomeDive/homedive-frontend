@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
 import LoginModal from "./LoginModal";
 
 export default function Nav() {
@@ -13,8 +14,8 @@ export default function Nav() {
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { user, signOut } = useAuth();
+  const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const isSignedIn = !!user;
-  const [loginOpen, setLoginOpen] = useState(false);
   const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
 
   // Define the main navigation routes
@@ -228,7 +229,7 @@ export default function Nav() {
                   className="auth-button signin-button label-medium"
                   onClick={() => {
                     setInitialModalTab("signin");
-                    setLoginOpen(true);
+                    openLogin();
                   }}
                 >
                   Log in
@@ -238,7 +239,7 @@ export default function Nav() {
                   className="auth-button signup-button label-medium"
                   onClick={() => {
                     setInitialModalTab("signup");
-                    setLoginOpen(true);
+                    openLogin();
                   }}
                 >
                   <div className="sign-up-glow"></div>
@@ -263,8 +264,8 @@ export default function Nav() {
         </div>
       </div>
       <LoginModal
-        isOpen={loginOpen}
-        onClose={() => setLoginOpen(false)}
+        isOpen={isLoginOpen}
+        onClose={closeLogin}
         initialTab={initialModalTab}
       />
     </nav>

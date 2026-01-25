@@ -1,18 +1,77 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { useSavedItems, SavedResult } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
 import { getImagePath } from "../../lib/utils";
 
 export default function Saved() {
   const { getSavedResults, saveItem, unsaveItem, isSaved } = useSavedItems();
   const { showToast } = useToast();
+  const { openLogin } = useLoginModal();
   const savedResults = getSavedResults();
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [exitingItems, setExitingItems] = useState<Set<string>>(new Set());
   const [enteringItems, setEnteringItems] = useState<Set<string>>(new Set());
+  const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
+  const [failedCode, setFailedCode] = useState<string | null>(null);
   const prevSavedResultsRef = useRef<SavedResult[]>([]);
+
+  const handleHeartClick = useCallback(
+    async (result: SavedResult) => {
+      const code = result.constituency_code;
+      if (!code) return;
+
+      setInFlightCodes((prev) => new Set(prev).add(code));
+      try {
+        const method = isSaved(result.constituencyName) ? "DELETE" : "PUT";
+        const res = await fetch(
+          `/api/user/likes/${encodeURIComponent(code)}`,
+          { method, credentials: "include" }
+        );
+
+        if (res.status === 204) {
+          if (isSaved(result.constituencyName)) {
+            unsaveItem(result.constituencyName);
+            showToast("unsave", result, async () => {
+              const r = await fetch(
+                `/api/user/likes/${encodeURIComponent(code)}`,
+                { method: "PUT", credentials: "include" }
+              );
+              if (r.ok) {
+                saveItem(result);
+                requestAnimationFrame(() => {
+                  const button = buttonRefs.current.get(result.constituencyName);
+                  if (button) {
+                    button.classList.add("animate-click");
+                    setTimeout(() => button.classList.remove("animate-click"), 400);
+                  }
+                });
+              } else if (r.status === 401) {
+                openLogin();
+              }
+            });
+          } else {
+            saveItem(result);
+            showToast("save", result);
+          }
+        } else if (res.status === 401) {
+          openLogin();
+        } else {
+          setFailedCode(code);
+          setTimeout(() => setFailedCode(null), 3000);
+        }
+      } finally {
+        setInFlightCodes((prev) => {
+          const next = new Set(prev);
+          next.delete(code);
+          return next;
+        });
+      }
+    },
+    [isSaved, unsaveItem, saveItem, showToast, openLogin]
+  );
 
   // Track items that are being added or removed
   useEffect(() => {
@@ -104,27 +163,9 @@ export default function Saved() {
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (isSaved(result.constituencyName)) {
-                      unsaveItem(result.constituencyName);
-                      showToast("unsave", result, () => {
-                        // Undo function: restore the saved state
-                        saveItem(result);
-                        // Trigger animation on the button after state update
-                        requestAnimationFrame(() => {
-                          const button = buttonRefs.current.get(result.constituencyName);
-                          if (button) {
-                            button.classList.add("animate-click");
-                            setTimeout(() => {
-                              button.classList.remove("animate-click");
-                            }, 400);
-                          }
-                        });
-                      });
-                    } else {
-                      saveItem(result);
-                      showToast("save", result);
-                    }
+                    handleHeartClick(result);
                   }}
+                  disabled={inFlightCodes.has(result.constituency_code)}
                 >
                   {isSaved(result.constituencyName) ? (
                     <svg
@@ -159,6 +200,20 @@ export default function Saved() {
                     </svg>
                   )}
                 </button>
+                {failedCode === result.constituency_code && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: 8,
+                      left: 8,
+                      right: 8,
+                      textAlign: "center",
+                    }}
+                    className="label-x-small neutral-600"
+                  >
+                    Something went wrong
+                  </div>
+                )}
               </div>
             </div>
           );
