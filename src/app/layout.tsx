@@ -8,6 +8,7 @@ import { SavedItemsProviderWrapper } from "../components/providers/SavedItemsPro
 import { ToastProvider } from "../contexts/ToastContext";
 import { ToastManager } from "../components/ui/ToastManager";
 import { AuthProvider } from "../contexts/AuthContext";
+import { LoginModalProvider } from "../contexts/LoginModalContext";
 
 export const metadata: Metadata = {
   title: "HomeDive",
@@ -47,11 +48,13 @@ export default async function RootLayout({
         <SavedItemsProviderWrapper>
           <ToastProvider>
             <AuthProvider>
-              <IntroGate hasSeen={hasSeen}>
-                <Nav />
-                <div className="page-content-padded">{children}</div>
-                <Footer />
-              </IntroGate>
+              <LoginModalProvider>
+                <IntroGate hasSeen={hasSeen}>
+                  <Nav />
+                  <div className="page-content-padded">{children}</div>
+                  <Footer />
+                </IntroGate>
+              </LoginModalProvider>
             </AuthProvider>
             <ToastManager />
           </ToastProvider>

@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
 import LoginModal from "./LoginModal";
 
 export default function Nav() {
@@ -13,8 +14,8 @@ export default function Nav() {
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { user, signOut } = useAuth();
+  const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const isSignedIn = !!user;
-  const [loginOpen, setLoginOpen] = useState(false);
 
   // Define the main navigation routes
   const mainRoutes = ["/", "/saved", "/history", "/compare", "/reports"];
@@ -224,7 +225,7 @@ export default function Nav() {
               <button
                 type="button"
                 className="auth-button signup-button label-medium"
-                onClick={() => setLoginOpen(true)}
+                onClick={openLogin}
               >
                 <div className="sign-up-glow"></div>
                 Sign in
@@ -247,8 +248,8 @@ export default function Nav() {
         </div>
       </div>
       <LoginModal
-        isOpen={loginOpen}
-        onClose={() => setLoginOpen(false)}
+        isOpen={isLoginOpen}
+        onClose={closeLogin}
         initialTab="signin"
       />
     </nav>
