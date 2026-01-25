@@ -1,3 +1,5 @@
+import { createClient } from "@/lib/supabase/server";
+
 export async function POST(req: Request) {
   const baseUrl = process.env.LLM_BASE_URL;
   if (!baseUrl) {
@@ -7,6 +9,8 @@ export async function POST(req: Request) {
     });
   }
 
+  const supabase = await createClient();
+  const { data: { session } } = await supabase.auth.getSession();
   const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/summary`;
   const body = await req.text();
 
@@ -14,6 +18,9 @@ export async function POST(req: Request) {
     method: "POST",
     headers: {
       "content-type": req.headers.get("content-type") ?? "application/json",
+      ...(session?.access_token && {
+        authorization: `Bearer ${session.access_token}`,
+      }),
     },
     body,
   });
@@ -36,10 +43,19 @@ export async function GET(req: Request) {
     });
   }
 
+  const supabase = await createClient();
+  const { data: { session } } = await supabase.auth.getSession();
   const url = new URL(req.url);
   const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/summary${url.search}`;
 
-  const res = await fetch(upstreamUrl, { method: "GET" });
+  const res = await fetch(upstreamUrl, {
+    method: "GET",
+    headers: {
+      ...(session?.access_token && {
+        authorization: `Bearer ${session.access_token}`,
+      }),
+    },
+  });
   const text = await res.text();
   return new Response(text, {
     status: res.status,
