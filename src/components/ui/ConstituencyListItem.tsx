@@ -22,7 +22,7 @@ export default function ConstituencyListItem({
   onCardClick,
   buttonRefs,
 }: ConstituencyListItemProps) {
-  const { saveItem, unsaveItem, isSaved } = useSavedItems();
+  const { saveItem, unsaveItem, isSaved, refreshSavedItems } = useSavedItems();
   const { showToast } = useToast();
   const { openLogin } = useLoginModal();
   const itemRef = useRef<HTMLDivElement>(null);
@@ -48,22 +48,25 @@ export default function ConstituencyListItem({
 
       setInFlightCodes((prev) => new Set(prev).add(code));
       try {
-        const method = isSaved(result.constituencyName) ? "DELETE" : "PUT";
+        const wasSaved = isSaved(result.constituencyName);
+        const method = wasSaved ? "DELETE" : "PUT";
         const res = await fetch(
           `/api/user/likes/${encodeURIComponent(code)}`,
           { method, credentials: "include" }
         );
 
         if (res.status === 204) {
-          if (isSaved(result.constituencyName)) {
-            unsaveItem(result.constituencyName);
+          // Refresh from backend after successful like/unlike
+          await refreshSavedItems();
+          if (wasSaved) {
+            // We just unsaved it
             showToast("unsave", savedResult, async () => {
               const r = await fetch(
                 `/api/user/likes/${encodeURIComponent(code)}`,
                 { method: "PUT", credentials: "include" }
               );
               if (r.ok) {
-                saveItem(savedResult);
+                await refreshSavedItems();
                 requestAnimationFrame(() => {
                   const button = buttonRefs.current.get(result.constituencyName);
                   if (button) {
@@ -76,7 +79,7 @@ export default function ConstituencyListItem({
               }
             });
           } else {
-            saveItem(savedResult);
+            // We just saved it
             showToast("save", savedResult);
           }
         } else if (res.status === 401) {
@@ -98,11 +101,10 @@ export default function ConstituencyListItem({
       result.constituency_code,
       result.displayName,
       isSaved,
-      unsaveItem,
-      saveItem,
       showToast,
       openLogin,
       buttonRefs,
+      refreshSavedItems,
     ]
   );
 

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useAuth } from "./AuthContext";
 
 export interface SavedResult {
   constituencyName: string;
@@ -15,13 +16,28 @@ interface SavedItemsContextType {
   toggleSaved: (result: SavedResult) => void;
   isSaved: (id: string) => boolean;
   getSavedResults: () => SavedResult[];
+  isLoading: boolean;
+  refreshSavedItems: () => Promise<void>;
 }
 
 const SavedItemsContext = createContext<SavedItemsContextType | undefined>(
   undefined
 );
 
-const STORAGE_KEY = "homedive-saved-items";
+// Helper to format constituency name (matches utils.ts)
+const formatConstituencyName = (name: string): string => {
+  return name.replace(/\s+and\s+/g, " & ");
+};
+
+// Map API response to SavedResult format
+const mapApiResponseToSavedResult = (item: any): SavedResult => {
+  const constituencyName = item.constituency_name || item.name || "";
+  return {
+    constituencyName,
+    constituency_code: item.constituency_code || "",
+    displayName: formatConstituencyName(constituencyName),
+  };
+};
 
 export function SavedItemsProvider({
   children,
@@ -31,37 +47,50 @@ export function SavedItemsProvider({
   const [savedItems, setSavedItems] = useState<Map<string, SavedResult>>(
     new Map()
   );
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { user, loading: authLoading } = useAuth();
 
-  // Load from localStorage on mount
-  useEffect(() => {
+  const refreshSavedItems = useCallback(async () => {
+    if (!user || authLoading) {
+      setSavedItems(new Map());
+      return;
+    }
+
+    setIsLoading(true);
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as SavedResult[];
+      const res = await fetch("/api/user/likes", {
+        method: "GET",
+        credentials: "include",
+      });
+
+      if (res.status === 200) {
+        const data = await res.json();
+        const userLikes = data.userLikes || [];
         const map = new Map<string, SavedResult>();
-        parsed.forEach((item) => {
-          map.set(item.constituencyName, item);
+        userLikes.forEach((item: any) => {
+          const savedResult = mapApiResponseToSavedResult(item);
+          map.set(savedResult.constituencyName, savedResult);
         });
         setSavedItems(map);
+      } else if (res.status === 401) {
+        // User not authenticated, clear saved items
+        setSavedItems(new Map());
+      } else {
+        console.error("Failed to fetch saved items:", res.status);
       }
     } catch (error) {
-      console.error("Failed to load saved items from localStorage:", error);
+      console.error("Failed to fetch saved items:", error);
     } finally {
-      setIsInitialized(true);
+      setIsLoading(false);
     }
-  }, []);
+  }, [user, authLoading]);
 
-  // Save to localStorage whenever savedItems changes (but not during initial load)
+  // Fetch saved items when user logs in or changes
   useEffect(() => {
-    if (!isInitialized) return;
-    try {
-      const array = Array.from(savedItems.values());
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(array));
-    } catch (error) {
-      console.error("Failed to save items to localStorage:", error);
+    if (!authLoading) {
+      refreshSavedItems();
     }
-  }, [savedItems, isInitialized]);
+  }, [user, authLoading, refreshSavedItems]);
 
   const saveItem = (result: SavedResult) => {
     setSavedItems((prev) => {
@@ -110,6 +139,8 @@ export function SavedItemsProvider({
         toggleSaved,
         isSaved,
         getSavedResults,
+        isLoading,
+        refreshSavedItems,
       }}
     >
       {children}

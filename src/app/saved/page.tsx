@@ -4,12 +4,14 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { useSavedItems, SavedResult } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
 import { useLoginModal } from "@/contexts/LoginModalContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { getImagePath } from "../../lib/utils";
 
 export default function Saved() {
-  const { getSavedResults, saveItem, unsaveItem, isSaved } = useSavedItems();
+  const { getSavedResults, saveItem, unsaveItem, isSaved, refreshSavedItems } = useSavedItems();
   const { showToast } = useToast();
   const { openLogin } = useLoginModal();
+  const { user, loading } = useAuth();
   const savedResults = getSavedResults();
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [exitingItems, setExitingItems] = useState<Set<string>>(new Set());
@@ -17,6 +19,15 @@ export default function Saved() {
   const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
   const [failedCode, setFailedCode] = useState<string | null>(null);
   const prevSavedResultsRef = useRef<SavedResult[]>([]);
+  const hasCheckedAuthRef = useRef(false);
+
+  // Open login modal if user is not logged in when page loads
+  useEffect(() => {
+    if (!loading && !user && !hasCheckedAuthRef.current) {
+      hasCheckedAuthRef.current = true;
+      openLogin();
+    }
+  }, [loading, user, openLogin]);
 
   const handleHeartClick = useCallback(
     async (result: SavedResult) => {
@@ -25,22 +36,25 @@ export default function Saved() {
 
       setInFlightCodes((prev) => new Set(prev).add(code));
       try {
-        const method = isSaved(result.constituencyName) ? "DELETE" : "PUT";
+        const wasSaved = isSaved(result.constituencyName);
+        const method = wasSaved ? "DELETE" : "PUT";
         const res = await fetch(
           `/api/user/likes/${encodeURIComponent(code)}`,
           { method, credentials: "include" }
         );
 
         if (res.status === 204) {
-          if (isSaved(result.constituencyName)) {
-            unsaveItem(result.constituencyName);
+          // Refresh from backend after successful like/unlike
+          await refreshSavedItems();
+          if (wasSaved) {
+            // We just unsaved it
             showToast("unsave", result, async () => {
               const r = await fetch(
                 `/api/user/likes/${encodeURIComponent(code)}`,
                 { method: "PUT", credentials: "include" }
               );
               if (r.ok) {
-                saveItem(result);
+                await refreshSavedItems();
                 requestAnimationFrame(() => {
                   const button = buttonRefs.current.get(result.constituencyName);
                   if (button) {
@@ -53,7 +67,7 @@ export default function Saved() {
               }
             });
           } else {
-            saveItem(result);
+            // We just saved it
             showToast("save", result);
           }
         } else if (res.status === 401) {
@@ -70,7 +84,7 @@ export default function Saved() {
         });
       }
     },
-    [isSaved, unsaveItem, saveItem, showToast, openLogin]
+    [isSaved, showToast, openLogin, refreshSavedItems]
   );
 
   // Track items that are being added or removed

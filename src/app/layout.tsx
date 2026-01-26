@@ -45,9 +45,9 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <SavedItemsProviderWrapper>
-          <ToastProvider>
-            <AuthProvider>
+        <AuthProvider>
+          <SavedItemsProviderWrapper>
+            <ToastProvider>
               <LoginModalProvider>
                 <IntroGate hasSeen={hasSeen}>
                   <Nav />
@@ -55,10 +55,10 @@ export default async function RootLayout({
                   <Footer />
                 </IntroGate>
               </LoginModalProvider>
-            </AuthProvider>
-            <ToastManager />
-          </ToastProvider>
-        </SavedItemsProviderWrapper>
+              <ToastManager />
+            </ToastProvider>
+          </SavedItemsProviderWrapper>
+        </AuthProvider>
       </body>
     </html>
   );
