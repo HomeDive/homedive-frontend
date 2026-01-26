@@ -10,8 +10,10 @@ import {
 
 interface LoginModalContextType {
   isLoginOpen: boolean;
-  openLogin: () => void;
+  canClose: boolean;
+  openLogin: (canClose?: boolean) => void;
   closeLogin: () => void;
+  forceClose: () => void;
 }
 
 const LoginModalContext = createContext<LoginModalContextType | undefined>(
@@ -20,13 +22,24 @@ const LoginModalContext = createContext<LoginModalContextType | undefined>(
 
 export function LoginModalProvider({ children }: { children: React.ReactNode }) {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [canClose, setCanClose] = useState(true);
 
-  const openLogin = useCallback(() => setIsLoginOpen(true), []);
-  const closeLogin = useCallback(() => setIsLoginOpen(false), []);
+  const openLogin = useCallback((allowClose: boolean = true) => {
+    setCanClose(allowClose);
+    setIsLoginOpen(true);
+  }, []);
+  const closeLogin = useCallback(() => {
+    if (canClose) {
+      setIsLoginOpen(false);
+    }
+  }, [canClose]);
+  const forceClose = useCallback(() => {
+    setIsLoginOpen(false);
+  }, []);
 
   const value = useMemo(
-    () => ({ isLoginOpen, openLogin, closeLogin }),
-    [isLoginOpen, openLogin, closeLogin]
+    () => ({ isLoginOpen, canClose, openLogin, closeLogin, forceClose }),
+    [isLoginOpen, canClose, openLogin, closeLogin, forceClose]
   );
 
   return (

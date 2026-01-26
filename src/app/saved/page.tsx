@@ -21,11 +21,11 @@ export default function Saved() {
   const prevSavedResultsRef = useRef<SavedResult[]>([]);
   const hasCheckedAuthRef = useRef(false);
 
-  // Open login modal if user is not logged in when page loads
+  // Open login modal if user is not logged in when page loads (not closeable)
   useEffect(() => {
     if (!loading && !user && !hasCheckedAuthRef.current) {
       hasCheckedAuthRef.current = true;
-      openLogin();
+      openLogin(false); // Cannot close if not logged in
     }
   }, [loading, user, openLogin]);
 

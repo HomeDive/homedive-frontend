@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
 
 type Tab = "signin" | "signup";
 
@@ -22,14 +24,34 @@ export default function LoginModal({
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, user } = useAuth();
+  const { canClose, openLogin, forceClose } = useLoginModal();
+  const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
 
   useEffect(() => {
     setTab(initialTab);
     setError(null);
   }, [initialTab, isOpen]);
 
+  // Close and reset modal when route changes
+  useEffect(() => {
+    // Only close if pathname actually changed (not on initial mount)
+    if (prevPathnameRef.current !== pathname && isOpen) {
+      // Reset modal state
+      setTab(initialTab);
+      setError(null);
+      setSubmitting(false);
+      setIsClosing(false);
+      forceClose();
+    }
+    prevPathnameRef.current = pathname;
+  }, [pathname, isOpen, initialTab, forceClose]);
+
   const handleClose = () => {
+    // Allow closing if user is logged in (even if canClose was false)
+    // or if canClose is true
+    if (!canClose && !user) return; // Prevent closing if not allowed and user not logged in
     setIsClosing(true);
     setTimeout(() => {
       setIsClosing(false);
@@ -41,7 +63,8 @@ export default function LoginModal({
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) handleClose();
+      // Allow closing with Escape if canClose is true OR user is logged in
+      if (e.key === "Escape" && isOpen && (canClose || user)) handleClose();
     };
     if (isOpen) {
       document.addEventListener("keydown", handleEscape);
@@ -51,10 +74,11 @@ export default function LoginModal({
       document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "";
     };
-  }, [isOpen]);
+  }, [isOpen, canClose, user]);
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === backdropRef.current) handleClose();
+    // Allow closing on backdrop click if canClose is true OR user is logged in
+    if (e.target === backdropRef.current && (canClose || user)) handleClose();
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -77,6 +101,7 @@ export default function LoginModal({
       setError(err.message);
       return;
     }
+    // After successful login, handleClose will allow closing (checks user state)
     handleClose();
   };
 
