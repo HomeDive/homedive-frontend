@@ -82,3 +82,69 @@
   width: 20px;
   height: 20px;
 }
+
+/* Compare Page Mini Cards */
+.compare-minis {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  margin: 0 auto;
+  width: fit-content;
+}
+
+.mini-wrapper.compare-mini-left,
+.mini-wrapper.compare-mini-right {
+  width: 64px !important;
+  height: 80px !important;
+}
+
+.mini-wrapper.compare-mini-left {
+  transform: rotate(-3deg);
+}
+
+.mini-wrapper.compare-mini-right {
+  transform: rotate(3deg) translateX(-3px);
+  z-index: 2;
+}
+
+.mini-wrapper.compare-mini-left:hover {
+  transform: rotate(-5deg) scale(1.02);
+}
+
+.mini-wrapper.compare-mini-right:hover {
+  transform: rotate(5deg) translateX(-3px) scale(1.02);
+}
+
+.mini-wrapper.compare-mini-left img,
+.mini-wrapper.compare-mini-right img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.compare-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) translateY(-18px);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--brand-500, #24A890);
+  box-shadow: 0 0 0 1.5px #FFF, 0 0 0 0.735px rgba(0, 0, 0, 0.02), 0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04), 0 2.94px 5.88px 0 rgba(0, 0, 0, 0.10);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Compare Wrapper */
+.compare-wrapper {
+  width: 100%;
+  border-radius: 24px;
+  border: 1px solid var(--neutral-100, #E7E7E7);
+  background: #F9F9F9;
+  padding: 90px;
+}
