@@ -210,3 +210,50 @@
   outline: none;
   box-shadow: 0 1px 2px 0 rgba(25, 108, 95, 0.32), 0 0 0 1px #24A890, 0 0 0 2px #FFF, 0 0 0 3px rgba(36, 168, 144, 0.24);
 }
+
+.compare-search-wrapper {
+  position: relative;
+  width: 320px;
+}
+
+.compare-autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: var(--neutral-0, #FFF);
+  border-radius: 6px;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.10),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.9);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.compare-autocomplete-item {
+  padding: 10px 12px;
+  font-family: "SF Pro", sans-serif;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--neutral-950);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.compare-autocomplete-item:hover,
+.compare-autocomplete-item.selected {
+  background-color: var(--neutral-50, #F9F9F9);
+}
+
+.compare-autocomplete-item:first-child {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.compare-autocomplete-item:last-child {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}

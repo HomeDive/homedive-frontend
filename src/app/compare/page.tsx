@@ -1,15 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import "../../styles/components/our-story.css";
 import "../../styles/components/mini-cards.css";
-import { allImages } from "../../lib/constants";
+import { allImages, ALL_CONSTITUENCY_NAMES } from "../../lib/constants";
 import { getImagePath } from "../../lib/utils";
 
 export default function Compare() {
   const [prefetchedImages, setPrefetchedImages] = useState<string[]>([]);
   const [shuffledImages, setShuffledImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // Autocomplete state for first input
+  const [input1Value, setInput1Value] = useState("");
+  const [input1Suggestions, setInput1Suggestions] = useState<string[]>([]);
+  const [input1SelectedIndex, setInput1SelectedIndex] = useState(-1);
+  const [input1IsOpen, setInput1IsOpen] = useState(false);
+  const input1Ref = useRef<HTMLInputElement>(null);
+  const dropdown1Ref = useRef<HTMLDivElement>(null);
+
+  // Autocomplete state for second input
+  const [input2Value, setInput2Value] = useState("");
+  const [input2Suggestions, setInput2Suggestions] = useState<string[]>([]);
+  const [input2SelectedIndex, setInput2SelectedIndex] = useState(-1);
+  const [input2IsOpen, setInput2IsOpen] = useState(false);
+  const input2Ref = useRef<HTMLInputElement>(null);
+  const dropdown2Ref = useRef<HTMLDivElement>(null);
 
   // Initialize shuffled images and prefetch queue
   useEffect(() => {
@@ -40,6 +56,134 @@ export default function Compare() {
       const preloadImg = new window.Image();
       preloadImg.src = getImagePath(imageName, "lq");
     });
+  }, []);
+
+  // Filter constituencies based on search query
+  const filterConstituencies = (query: string): string[] => {
+    if (!query.trim()) return [];
+    const lowerQuery = query.toLowerCase();
+    return ALL_CONSTITUENCY_NAMES.filter((name) =>
+      name.toLowerCase().includes(lowerQuery)
+    ).slice(0, 10); // Limit to 10 results
+  };
+
+  // Handle input 1 changes
+  const handleInput1Change = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInput1Value(value);
+    const suggestions = filterConstituencies(value);
+    setInput1Suggestions(suggestions);
+    setInput1SelectedIndex(-1);
+    setInput1IsOpen(suggestions.length > 0 && value.trim().length > 0);
+  };
+
+  // Handle input 1 keydown
+  const handleInput1KeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!input1IsOpen || input1Suggestions.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setInput1SelectedIndex((prev) =>
+        prev < input1Suggestions.length - 1 ? prev + 1 : prev
+      );
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setInput1SelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (input1SelectedIndex >= 0 && input1SelectedIndex < input1Suggestions.length) {
+        const selected = input1Suggestions[input1SelectedIndex];
+        setInput1Value(selected);
+        setInput1IsOpen(false);
+        setInput1Suggestions([]);
+        setInput1SelectedIndex(-1);
+      }
+    } else if (e.key === "Escape") {
+      setInput1IsOpen(false);
+      setInput1Suggestions([]);
+      setInput1SelectedIndex(-1);
+    }
+  };
+
+  // Handle input 1 suggestion click
+  const handleInput1SuggestionClick = (suggestion: string) => {
+    setInput1Value(suggestion);
+    setInput1IsOpen(false);
+    setInput1Suggestions([]);
+    setInput1SelectedIndex(-1);
+    input1Ref.current?.blur();
+  };
+
+  // Handle input 2 changes
+  const handleInput2Change = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInput2Value(value);
+    const suggestions = filterConstituencies(value);
+    setInput2Suggestions(suggestions);
+    setInput2SelectedIndex(-1);
+    setInput2IsOpen(suggestions.length > 0 && value.trim().length > 0);
+  };
+
+  // Handle input 2 keydown
+  const handleInput2KeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!input2IsOpen || input2Suggestions.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setInput2SelectedIndex((prev) =>
+        prev < input2Suggestions.length - 1 ? prev + 1 : prev
+      );
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setInput2SelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (input2SelectedIndex >= 0 && input2SelectedIndex < input2Suggestions.length) {
+        const selected = input2Suggestions[input2SelectedIndex];
+        setInput2Value(selected);
+        setInput2IsOpen(false);
+        setInput2Suggestions([]);
+        setInput2SelectedIndex(-1);
+      }
+    } else if (e.key === "Escape") {
+      setInput2IsOpen(false);
+      setInput2Suggestions([]);
+      setInput2SelectedIndex(-1);
+    }
+  };
+
+  // Handle input 2 suggestion click
+  const handleInput2SuggestionClick = (suggestion: string) => {
+    setInput2Value(suggestion);
+    setInput2IsOpen(false);
+    setInput2Suggestions([]);
+    setInput2SelectedIndex(-1);
+    input2Ref.current?.blur();
+  };
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        input1Ref.current &&
+        !input1Ref.current.contains(event.target as Node) &&
+        dropdown1Ref.current &&
+        !dropdown1Ref.current.contains(event.target as Node)
+      ) {
+        setInput1IsOpen(false);
+      }
+      if (
+        input2Ref.current &&
+        !input2Ref.current.contains(event.target as Node) &&
+        dropdown2Ref.current &&
+        !dropdown2Ref.current.contains(event.target as Node)
+      ) {
+        setInput2IsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleMiniHover = (e: React.MouseEvent) => {
@@ -145,11 +289,38 @@ export default function Compare() {
                 </div>
                 <div className="flex-v-16">
                   <div className="display-x-small neutral-950">Add your first area</div>
-                  <input
-                    type="text"
-                    className="compare-search-input"
-                    placeholder="Start typing constituency here..."
-                  />
+                  <div className="compare-search-wrapper">
+                    <input
+                      ref={input1Ref}
+                      type="text"
+                      className="compare-search-input"
+                      placeholder="Start typing constituency here..."
+                      value={input1Value}
+                      onChange={handleInput1Change}
+                      onKeyDown={handleInput1KeyDown}
+                      onFocus={() => {
+                        if (input1Suggestions.length > 0 && input1Value.trim().length > 0) {
+                          setInput1IsOpen(true);
+                        }
+                      }}
+                    />
+                    {input1IsOpen && input1Suggestions.length > 0 && (
+                      <div ref={dropdown1Ref} className="compare-autocomplete-dropdown">
+                        {input1Suggestions.map((suggestion, index) => (
+                          <div
+                            key={suggestion}
+                            className={`compare-autocomplete-item ${
+                              index === input1SelectedIndex ? "selected" : ""
+                            }`}
+                            onClick={() => handleInput1SuggestionClick(suggestion)}
+                            onMouseEnter={() => setInput1SelectedIndex(index)}
+                          >
+                            {suggestion}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className="flex-v-16">
@@ -169,11 +340,38 @@ export default function Compare() {
                 </div>
                 <div className="flex-v-16">
                   <div className="display-x-small neutral-950">Add your second area</div>
-                  <input
-                    type="text"
-                    className="compare-search-input"
-                    placeholder="Start typing constituency here..."
-                  />
+                  <div className="compare-search-wrapper">
+                    <input
+                      ref={input2Ref}
+                      type="text"
+                      className="compare-search-input"
+                      placeholder="Start typing constituency here..."
+                      value={input2Value}
+                      onChange={handleInput2Change}
+                      onKeyDown={handleInput2KeyDown}
+                      onFocus={() => {
+                        if (input2Suggestions.length > 0 && input2Value.trim().length > 0) {
+                          setInput2IsOpen(true);
+                        }
+                      }}
+                    />
+                    {input2IsOpen && input2Suggestions.length > 0 && (
+                      <div ref={dropdown2Ref} className="compare-autocomplete-dropdown">
+                        {input2Suggestions.map((suggestion, index) => (
+                          <div
+                            key={suggestion}
+                            className={`compare-autocomplete-item ${
+                              index === input2SelectedIndex ? "selected" : ""
+                            }`}
+                            onClick={() => handleInput2SuggestionClick(suggestion)}
+                            onMouseEnter={() => setInput2SelectedIndex(index)}
+                          >
+                            {suggestion}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
