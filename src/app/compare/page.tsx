@@ -1,10 +1,25 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import "../../styles/components/our-story.css";
+import "../../styles/components/compare.css";
 import "../../styles/components/mini-cards.css";
-import { allImages, ALL_CONSTITUENCY_NAMES } from "../../lib/constants";
-import { getImagePath } from "../../lib/utils";
+import "../../styles/components/results.css";
+import { allImages, ALL_CONSTITUENCY_NAMES, FEATURE_LABELS } from "../../lib/constants";
+import { getImagePath, formatFeatureValue, getBucketClass } from "../../lib/utils";
+import { getFeatureIcon } from "../../components/icons/feature-icons";
+
+interface ConstituencyData {
+  constituency_code: string;
+  constituency_name: string;
+  [key: string]: any;
+}
+
+interface Feature {
+  name: string;
+  displayName: string;
+  displayValue: string;
+  bucket: string | null;
+}
 
 export default function Compare() {
   const [prefetchedImages, setPrefetchedImages] = useState<string[]>([]);
@@ -26,6 +41,82 @@ export default function Compare() {
   const [input2IsOpen, setInput2IsOpen] = useState(false);
   const input2Ref = useRef<HTMLInputElement>(null);
   const dropdown2Ref = useRef<HTMLDivElement>(null);
+
+  // Selected constituency data
+  const [selectedConstituency1, setSelectedConstituency1] = useState<ConstituencyData | null>(null);
+  const [selectedConstituency2, setSelectedConstituency2] = useState<ConstituencyData | null>(null);
+  const [isLoading1, setIsLoading1] = useState(false);
+  const [isLoading2, setIsLoading2] = useState(false);
+
+  // Normalize constituency name for comparison
+  const normalizeName = (name: string): string => {
+    return name
+      .toLowerCase()
+      .replace(/\s+and\s+/g, " & ")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
+  // Fetch constituency data by name
+  const fetchConstituencyData = async (constituencyName: string): Promise<ConstituencyData | null> => {
+    try {
+      // Use search API with constituency name to get full data
+      const response = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: constituencyName }),
+      });
+      
+      if (!response.ok) return null;
+      
+      const data = await response.json();
+      const results = data.results || [];
+      
+      // Find exact match by name (normalize both for comparison)
+      const normalizedSearch = normalizeName(constituencyName);
+      const match = results.find(
+        (r: ConstituencyData) => 
+          normalizeName(r.constituency_name || "") === normalizedSearch
+      );
+      
+      // If no exact match, try partial match
+      if (!match) {
+        const partialMatch = results.find(
+          (r: ConstituencyData) =>
+            normalizeName(r.constituency_name || "").includes(normalizedSearch) ||
+            normalizedSearch.includes(normalizeName(r.constituency_name || ""))
+        );
+        return partialMatch || null;
+      }
+      
+      return match;
+    } catch (error) {
+      console.error("Error fetching constituency data:", error);
+      return null;
+    }
+  };
+
+  // Get all features for a constituency in FEATURE_LABELS order
+  const getConstituencyFeatures = (data: ConstituencyData): Feature[] => {
+    return Object.entries(FEATURE_LABELS)
+      .filter(([featureName]) => {
+        const value = data[featureName];
+        return value !== null && value !== undefined;
+      })
+      .map(([featureName, displayName]) => {
+        const value = data[featureName];
+        const bucket =
+          typeof value === "object" && value !== null
+            ? (value as any).bucket ?? (value as any).label
+            : null;
+        return {
+          name: featureName,
+          displayName,
+          displayValue: formatFeatureValue(featureName, value),
+          bucket: bucket || null,
+        };
+      });
+  };
 
   // Initialize shuffled images and prefetch queue
   useEffect(() => {
@@ -78,7 +169,7 @@ export default function Compare() {
   };
 
   // Handle input 1 keydown
-  const handleInput1KeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleInput1KeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!input1IsOpen || input1Suggestions.length === 0) return;
 
     if (e.key === "ArrowDown") {
@@ -97,6 +188,12 @@ export default function Compare() {
         setInput1IsOpen(false);
         setInput1Suggestions([]);
         setInput1SelectedIndex(-1);
+        
+        // Fetch constituency data
+        setIsLoading1(true);
+        const data = await fetchConstituencyData(selected);
+        setSelectedConstituency1(data);
+        setIsLoading1(false);
       }
     } else if (e.key === "Escape") {
       setInput1IsOpen(false);
@@ -106,12 +203,18 @@ export default function Compare() {
   };
 
   // Handle input 1 suggestion click
-  const handleInput1SuggestionClick = (suggestion: string) => {
+  const handleInput1SuggestionClick = async (suggestion: string) => {
     setInput1Value(suggestion);
     setInput1IsOpen(false);
     setInput1Suggestions([]);
     setInput1SelectedIndex(-1);
     input1Ref.current?.blur();
+    
+    // Fetch constituency data
+    setIsLoading1(true);
+    const data = await fetchConstituencyData(suggestion);
+    setSelectedConstituency1(data);
+    setIsLoading1(false);
   };
 
   // Handle input 2 changes
@@ -125,7 +228,7 @@ export default function Compare() {
   };
 
   // Handle input 2 keydown
-  const handleInput2KeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleInput2KeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!input2IsOpen || input2Suggestions.length === 0) return;
 
     if (e.key === "ArrowDown") {
@@ -144,6 +247,12 @@ export default function Compare() {
         setInput2IsOpen(false);
         setInput2Suggestions([]);
         setInput2SelectedIndex(-1);
+        
+        // Fetch constituency data
+        setIsLoading2(true);
+        const data = await fetchConstituencyData(selected);
+        setSelectedConstituency2(data);
+        setIsLoading2(false);
       }
     } else if (e.key === "Escape") {
       setInput2IsOpen(false);
@@ -153,12 +262,18 @@ export default function Compare() {
   };
 
   // Handle input 2 suggestion click
-  const handleInput2SuggestionClick = (suggestion: string) => {
+  const handleInput2SuggestionClick = async (suggestion: string) => {
     setInput2Value(suggestion);
     setInput2IsOpen(false);
     setInput2Suggestions([]);
     setInput2SelectedIndex(-1);
     input2Ref.current?.blur();
+    
+    // Fetch constituency data
+    setIsLoading2(true);
+    const data = await fetchConstituencyData(suggestion);
+    setSelectedConstituency2(data);
+    setIsLoading2(false);
   };
 
   // Close dropdowns when clicking outside
@@ -270,111 +385,211 @@ export default function Compare() {
               </div>
             </div>
           </div>
-          <div className="compare-wrapper">
-            <div className="search-compare-flex">
-              <div className="flex-v-16">
-                <div className="compare-number-pill">
-                  <svg
-                    width="13"
-                    height="18"
-                    viewBox="0 0 13 18"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M12.0479 14.784V17.04H-8.97944e-05V14.784H12.0479ZM2.78391 2.76004C3.74391 2.76004 4.43991 2.54404 4.87191 2.11204C5.31991 1.66404 5.54391 0.960038 5.54391 3.8147e-05H7.43991V17.04H5.08791V4.72804H0.81591V2.76004H2.78391Z"
-                      fill="white"
-                    />
-                  </svg>
-                </div>
+          <div className="compare-content-flex">
+            <div className="compare-wrapper">
+              <div className="search-compare-flex">
                 <div className="flex-v-16">
-                  <div className="display-x-small neutral-950">Add your first area</div>
-                  <div className="compare-search-wrapper">
-                    <input
-                      ref={input1Ref}
-                      type="text"
-                      className="compare-search-input"
-                      placeholder="Start typing constituency here..."
-                      value={input1Value}
-                      onChange={handleInput1Change}
-                      onKeyDown={handleInput1KeyDown}
-                      onFocus={() => {
-                        if (input1Suggestions.length > 0 && input1Value.trim().length > 0) {
-                          setInput1IsOpen(true);
-                        }
-                      }}
-                    />
-                    {input1IsOpen && input1Suggestions.length > 0 && (
-                      <div ref={dropdown1Ref} className="compare-autocomplete-dropdown">
-                        {input1Suggestions.map((suggestion, index) => (
-                          <div
-                            key={suggestion}
-                            className={`compare-autocomplete-item ${
-                              index === input1SelectedIndex ? "selected" : ""
-                            }`}
-                            onClick={() => handleInput1SuggestionClick(suggestion)}
-                            onMouseEnter={() => setInput1SelectedIndex(index)}
-                          >
-                            {suggestion}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                  <div className="compare-number-pill">
+                    <svg
+                      width="13"
+                      height="18"
+                      viewBox="0 0 13 18"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M12.0479 14.784V17.04H-8.97944e-05V14.784H12.0479ZM2.78391 2.76004C3.74391 2.76004 4.43991 2.54404 4.87191 2.11204C5.31991 1.66404 5.54391 0.960038 5.54391 3.8147e-05H7.43991V17.04H5.08791V4.72804H0.81591V2.76004H2.78391Z"
+                        fill="white"
+                      />
+                    </svg>
+                  </div>
+                  <div className="flex-v-16">
+                    <div className="display-x-small neutral-950">Add your first area</div>
+                    <div className="compare-search-wrapper">
+                      <input
+                        ref={input1Ref}
+                        type="text"
+                        className="compare-search-input"
+                        placeholder="Start typing constituency here..."
+                        value={input1Value}
+                        onChange={handleInput1Change}
+                        onKeyDown={handleInput1KeyDown}
+                        onFocus={() => {
+                          if (input1Suggestions.length > 0 && input1Value.trim().length > 0) {
+                            setInput1IsOpen(true);
+                          }
+                        }}
+                      />
+                      {input1IsOpen && input1Suggestions.length > 0 && (
+                        <div ref={dropdown1Ref} className="compare-autocomplete-dropdown">
+                          {input1Suggestions.map((suggestion, index) => (
+                            <div
+                              key={suggestion}
+                              className={`compare-autocomplete-item ${
+                                index === input1SelectedIndex ? "selected" : ""
+                              }`}
+                              onClick={() => handleInput1SuggestionClick(suggestion)}
+                              onMouseEnter={() => setInput1SelectedIndex(index)}
+                            >
+                              {suggestion}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="flex-v-16">
-                <div className="compare-number-pill">
-                  <svg
-                    width="13"
-                    height="18"
-                    viewBox="0 0 13 18"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M0.312219 5.54395C0.456219 4.47195 0.792219 3.51995 1.32022 2.68795C1.84822 1.85595 2.55222 1.19995 3.43222 0.719949C4.32822 0.23995 5.33622 -5.00679e-05 6.45622 -5.00679e-05C7.49622 -5.00679e-05 8.43222 0.21595 9.26422 0.647949C10.1122 1.07995 10.7762 1.67195 11.2562 2.42395C11.7362 3.15995 11.9762 3.99195 11.9762 4.91995C11.9762 6.07195 11.5922 7.09595 10.8242 7.99195C10.0722 8.88795 8.98422 9.75995 7.56022 10.6079C6.58422 11.1679 5.57622 11.8959 4.53622 12.792C3.51222 13.6719 2.97622 14.4639 2.92822 15.168H12.0962V17.424H0.000218809C0.000218809 15.952 0.256219 14.704 0.768219 13.68C1.29622 12.6559 1.93622 11.8239 2.68822 11.1839C3.45622 10.5279 4.46422 9.79995 5.71222 8.99995C5.96822 8.83995 6.22422 8.67995 6.48022 8.51995C6.70422 8.35995 6.93622 8.19995 7.17622 8.03995C7.92822 7.52795 8.50422 7.01595 8.90422 6.50395C9.32022 5.97595 9.52822 5.44795 9.52822 4.91995C9.52822 4.40795 9.39222 3.95195 9.12022 3.55195C8.86422 3.15195 8.50422 2.83995 8.04022 2.61595C7.57622 2.37595 7.04822 2.25595 6.45622 2.25595C5.46422 2.25595 4.64822 2.55995 4.00822 3.16795C3.38422 3.75995 2.96822 4.60795 2.76022 5.71195L0.312219 5.54395Z"
-                      fill="white"
-                    />
-                  </svg>
-                </div>
                 <div className="flex-v-16">
-                  <div className="display-x-small neutral-950">Add your second area</div>
-                  <div className="compare-search-wrapper">
-                    <input
-                      ref={input2Ref}
-                      type="text"
-                      className="compare-search-input"
-                      placeholder="Start typing constituency here..."
-                      value={input2Value}
-                      onChange={handleInput2Change}
-                      onKeyDown={handleInput2KeyDown}
-                      onFocus={() => {
-                        if (input2Suggestions.length > 0 && input2Value.trim().length > 0) {
-                          setInput2IsOpen(true);
-                        }
-                      }}
-                    />
-                    {input2IsOpen && input2Suggestions.length > 0 && (
-                      <div ref={dropdown2Ref} className="compare-autocomplete-dropdown">
-                        {input2Suggestions.map((suggestion, index) => (
-                          <div
-                            key={suggestion}
-                            className={`compare-autocomplete-item ${
-                              index === input2SelectedIndex ? "selected" : ""
-                            }`}
-                            onClick={() => handleInput2SuggestionClick(suggestion)}
-                            onMouseEnter={() => setInput2SelectedIndex(index)}
-                          >
-                            {suggestion}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                  <div className="compare-number-pill">
+                    <svg
+                      width="13"
+                      height="18"
+                      viewBox="0 0 13 18"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M0.312219 5.54395C0.456219 4.47195 0.792219 3.51995 1.32022 2.68795C1.84822 1.85595 2.55222 1.19995 3.43222 0.719949C4.32822 0.23995 5.33622 -5.00679e-05 6.45622 -5.00679e-05C7.49622 -5.00679e-05 8.43222 0.21595 9.26422 0.647949C10.1122 1.07995 10.7762 1.67195 11.2562 2.42395C11.7362 3.15995 11.9762 3.99195 11.9762 4.91995C11.9762 6.07195 11.5922 7.09595 10.8242 7.99195C10.0722 8.88795 8.98422 9.75995 7.56022 10.6079C6.58422 11.1679 5.57622 11.8959 4.53622 12.792C3.51222 13.6719 2.97622 14.4639 2.92822 15.168H12.0962V17.424H0.000218809C0.000218809 15.952 0.256219 14.704 0.768219 13.68C1.29622 12.6559 1.93622 11.8239 2.68822 11.1839C3.45622 10.5279 4.46422 9.79995 5.71222 8.99995C5.96822 8.83995 6.22422 8.67995 6.48022 8.51995C6.70422 8.35995 6.93622 8.19995 7.17622 8.03995C7.92822 7.52795 8.50422 7.01595 8.90422 6.50395C9.32022 5.97595 9.52822 5.44795 9.52822 4.91995C9.52822 4.40795 9.39222 3.95195 9.12022 3.55195C8.86422 3.15195 8.50422 2.83995 8.04022 2.61595C7.57622 2.37595 7.04822 2.25595 6.45622 2.25595C5.46422 2.25595 4.64822 2.55995 4.00822 3.16795C3.38422 3.75995 2.96822 4.60795 2.76022 5.71195L0.312219 5.54395Z"
+                        fill="white"
+                      />
+                    </svg>
+                  </div>
+                  <div className="flex-v-16">
+                    <div className="display-x-small neutral-950">Add your second area</div>
+                    <div className="compare-search-wrapper">
+                      <input
+                        ref={input2Ref}
+                        type="text"
+                        className="compare-search-input"
+                        placeholder="Start typing constituency here..."
+                        value={input2Value}
+                        onChange={handleInput2Change}
+                        onKeyDown={handleInput2KeyDown}
+                        onFocus={() => {
+                          if (input2Suggestions.length > 0 && input2Value.trim().length > 0) {
+                            setInput2IsOpen(true);
+                          }
+                        }}
+                      />
+                      {input2IsOpen && input2Suggestions.length > 0 && (
+                        <div ref={dropdown2Ref} className="compare-autocomplete-dropdown">
+                          {input2Suggestions.map((suggestion, index) => (
+                            <div
+                              key={suggestion}
+                              className={`compare-autocomplete-item ${
+                                index === input2SelectedIndex ? "selected" : ""
+                              }`}
+                              onClick={() => handleInput2SuggestionClick(suggestion)}
+                              onMouseEnter={() => setInput2SelectedIndex(index)}
+                            >
+                              {suggestion}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            {/* Compare Results - Only show when BOTH constituencies are selected */}
+            {selectedConstituency1 && selectedConstituency2 && (
+              <div className="compare-results-container">
+              {/* Header row with both images and names */}
+              <div className="compare-header-row">
+                <div className="compare-header-left">
+                  <div className="compare-image-wrapper">
+                    <img
+                      className="compare-image"
+                      src={getImagePath(selectedConstituency1.constituency_code, "lq")}
+                      alt={selectedConstituency1.constituency_name}
+                    />
+                  </div>
+                  <div className="display-x-small neutral-950 compare-constituency-name">
+                    {selectedConstituency1.constituency_name?.replace(/\s+and\s+/g, " & ")}
+                  </div>
+                </div>
+                <div className="compare-header-right">
+                  <div className="compare-image-wrapper">
+                    <img
+                      className="compare-image"
+                      src={getImagePath(selectedConstituency2.constituency_code, "lq")}
+                      alt={selectedConstituency2.constituency_name}
+                    />
+                  </div>
+                  <div className="display-x-small neutral-950 compare-constituency-name">
+                    {selectedConstituency2.constituency_name?.replace(/\s+and\s+/g, " & ")}
+                  </div>
+                </div>
+              </div>
+
+              {/* Feature comparison rows */}
+              <div className="compare-features-container">
+                {getConstituencyFeatures(selectedConstituency1).map((feature1) => {
+                  const features2 = getConstituencyFeatures(selectedConstituency2);
+                  const feature2 = features2.find(f => f.name === feature1.name);
+                  
+                  return (
+                    <div key={feature1.name} className="compare-feature-comparison-row">
+                      {/* Close button - appears on hover */}
+                      <div className="compare-close">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path fillRule="evenodd" clipRule="evenodd" d="M6.01655 6.01643C6.26063 5.77235 6.65636 5.77235 6.90044 6.01643L10.0002 9.11616L13.0999 6.01643C13.344 5.77235 13.7397 5.77235 13.9838 6.01643C14.2278 6.26051 14.2278 6.65624 13.9838 6.90032L10.884 10L13.9838 13.0998C14.2278 13.3438 14.2278 13.7396 13.9838 13.9836C13.7397 14.2277 13.344 14.2277 13.0999 13.9836L10.0002 10.8839L6.90044 13.9836C6.65636 14.2277 6.26063 14.2277 6.01655 13.9836C5.77248 13.7396 5.77248 13.3438 6.01655 13.0998L9.11628 10L6.01655 6.90032C5.77248 6.65624 5.77248 6.26051 6.01655 6.01643Z" fill="#5D5D5D"/>
+                        </svg>
+                      </div>
+                      {/* Left side: icon-pill + value */}
+                      <div className="compare-feature-left">
+                        <div className="compare-feature-icon-pill">
+                          <div className="feature-icon">
+                            {getFeatureIcon(feature1.name)}
+                          </div>
+                          <div className="feature-name label-small">
+                            {feature1.displayName}
+                          </div>
+                        </div>
+                        <div
+                          className={`compare-feature-value ${getBucketClass(
+                            feature1.bucket,
+                            feature1.displayValue
+                          )}`}
+                        >
+                          <div className="feature-score label-small">
+                            {feature1.displayValue}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Divider line - fills available space */}
+                      <div className="compare-feature-divider" />
+
+                      {/* Right side: value + icon-pill (reversed order) */}
+                      <div className="compare-feature-right">
+                        <div
+                          className={`compare-feature-value ${getBucketClass(
+                            feature2?.bucket || null,
+                            feature2?.displayValue || "N/A"
+                          )}`}
+                        >
+                          <div className="feature-score label-small">
+                            {feature2?.displayValue || "N/A"}
+                          </div>
+                        </div>
+                        <div className="compare-feature-icon-pill">
+                          <div className="feature-icon">
+                            {getFeatureIcon(feature1.name)}
+                          </div>
+                          <div className="feature-name label-small">
+                            {feature1.displayName}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
