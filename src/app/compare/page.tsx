@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import "../../styles/components/compare.css";
 import "../../styles/components/mini-cards.css";
 import "../../styles/components/results.css";
-import { allImages, ALL_CONSTITUENCY_NAMES, FEATURE_LABELS } from "../../lib/constants";
+import { allImages, ALL_CONSTITUENCY_NAMES, CONSTITUENCY_NAME_TO_CODE, FEATURE_LABELS } from "../../lib/constants";
 import { getImagePath, formatFeatureValue, getBucketClass } from "../../lib/utils";
 import { getFeatureIcon } from "../../components/icons/feature-icons";
 
@@ -65,48 +65,19 @@ export default function Compare() {
     });
   };
 
-  // Normalize constituency name for comparison
-  const normalizeName = (name: string): string => {
-    return name
-      .toLowerCase()
-      .replace(/\s+and\s+/g, " & ")
-      .replace(/\s+/g, " ")
-      .trim();
-  };
-
-  // Fetch constituency data by name
   const fetchConstituencyData = async (constituencyName: string): Promise<ConstituencyData | null> => {
+    const code = CONSTITUENCY_NAME_TO_CODE[constituencyName];
+    if (!code) return null;
     try {
-      // Use search API with constituency name to get full data
-      const response = await fetch("/api/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: constituencyName }),
-      });
-      
+      const response = await fetch(`/api/metadata/${code}`);
       if (!response.ok) return null;
-      
       const data = await response.json();
-      const results = data.results || [];
-      
-      // Find exact match by name (normalize both for comparison)
-      const normalizedSearch = normalizeName(constituencyName);
-      const match = results.find(
-        (r: ConstituencyData) => 
-          normalizeName(r.constituency_name || "") === normalizedSearch
-      );
-      
-      // If no exact match, try partial match
-      if (!match) {
-        const partialMatch = results.find(
-          (r: ConstituencyData) =>
-            normalizeName(r.constituency_name || "").includes(normalizedSearch) ||
-            normalizedSearch.includes(normalizeName(r.constituency_name || ""))
-        );
-        return partialMatch || null;
-      }
-      
-      return match;
+      const metadata = data.metadata ?? data;
+      return {
+        constituency_code: code,
+        constituency_name: constituencyName,
+        ...metadata,
+      } as ConstituencyData;
     } catch (error) {
       console.error("Error fetching constituency data:", error);
       return null;

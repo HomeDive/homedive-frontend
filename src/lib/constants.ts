@@ -1,6 +1,10 @@
-// Constituency code to display name mapping
 import constituencyCodeToName from "../../public/utils/constituency_code_to_name.json";
-export const CONSTITUENCY_NAMES: Record<string, string> = constituencyCodeToName as Record<string, string>;
+
+const codeToName = constituencyCodeToName as Record<string, string>;
+export const CONSTITUENCY_CODE_TO_NAME: Record<string, string> = codeToName;
+export const CONSTITUENCY_NAME_TO_CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(codeToName).map(([code, name]) => [name, code])
+);
 
 // Feature labels mapping for user-friendly display - matches backend FEATURE_COLUMNS exactly
 export const FEATURE_LABELS = {
@@ -33,7 +37,7 @@ export const FEATURE_LABELS = {
 };
 
 // All English constituencies (E140* codes) - extracted from constituency_code_to_name.json
-export const allImages = Object.keys(CONSTITUENCY_NAMES).filter(code => code.startsWith("E140"));
+export const allImages = Object.keys(CONSTITUENCY_CODE_TO_NAME).filter(code => code.startsWith("E140"));
 
 // Figma-exact widths for each nav pill
 export const pillWidths = {
@@ -59,7 +63,7 @@ export const loadingTexts = [
 ];
 
 // Array of all constituency names for autocomplete
-export const ALL_CONSTITUENCY_NAMES = Object.values(CONSTITUENCY_NAMES).sort();
+export const ALL_CONSTITUENCY_NAMES = Object.values(CONSTITUENCY_CODE_TO_NAME).sort();
 
 // Random LQ images for card shuffle - same as allImages (English constituencies)
 export const allLQImageNames = allImages;
