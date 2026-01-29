@@ -1,0 +1,26 @@
+---
+description: API usage, constants, and comment discipline
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# API usage, constants & comments
+
+## Prefer constants lists
+
+- Create constants for repeated values (API paths, request body keys, shared config); avoid inlining them in multiple places.
+- Centralise API URLs and request/response shapes so there is a single source of truth and call sites stay consistent.
+
+## Request modifications at the route level
+
+- Keep request modifications (auth headers, body forwarding, upstream proxying) in **route handlers** under `src/app/api/`. Callers (pages, components) should call `/api/...` with a simple request; the route adds session, forwards to upstream, etc.
+
+## Don’t misuse endpoints
+
+- Before adding or changing a call to an API route (e.g. `fetch("/api/...")`), **search the repo** for other uses of that endpoint. This will avoid misuse of backend endpoints.
+- Use the **same** method, body shape, and key names as existing call sites. Inconsistent usage (e.g. one place sending `{ query }`, another `{ userQuery }` to the same route) is a bug.
+- Prefer shared constants or helpers for the request body (and optionally response handling) so the contract is defined once and reused.
+
+## Comments
+
+- Keep generated code light on comments. Add comments only where they explain non-obvious behaviour or constraints, not to restate what the code does.
