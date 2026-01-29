@@ -48,6 +48,23 @@ export default function Compare() {
   const [isLoading1, setIsLoading1] = useState(false);
   const [isLoading2, setIsLoading2] = useState(false);
 
+  // Hidden features state - stores feature names that have been removed
+  const [hiddenFeatures, setHiddenFeatures] = useState<Set<string>>(new Set());
+
+  // Hide a feature (move to pick wrapper)
+  const hideFeature = (featureName: string) => {
+    setHiddenFeatures(prev => new Set([...prev, featureName]));
+  };
+
+  // Show a feature (restore from pick wrapper)
+  const showFeature = (featureName: string) => {
+    setHiddenFeatures(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(featureName);
+      return newSet;
+    });
+  };
+
   // Normalize constituency name for comparison
   const normalizeName = (name: string): string => {
     return name
@@ -526,67 +543,100 @@ export default function Compare() {
 
               {/* Feature comparison rows */}
               <div className="compare-features-container">
-                {getConstituencyFeatures(selectedConstituency1).map((feature1) => {
-                  const features2 = getConstituencyFeatures(selectedConstituency2);
-                  const feature2 = features2.find(f => f.name === feature1.name);
-                  
-                  return (
-                    <div key={feature1.name} className="compare-feature-comparison-row">
-                      {/* Close button - appears on hover */}
-                      <div className="compare-close">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path fillRule="evenodd" clipRule="evenodd" d="M6.01655 6.01643C6.26063 5.77235 6.65636 5.77235 6.90044 6.01643L10.0002 9.11616L13.0999 6.01643C13.344 5.77235 13.7397 5.77235 13.9838 6.01643C14.2278 6.26051 14.2278 6.65624 13.9838 6.90032L10.884 10L13.9838 13.0998C14.2278 13.3438 14.2278 13.7396 13.9838 13.9836C13.7397 14.2277 13.344 14.2277 13.0999 13.9836L10.0002 10.8839L6.90044 13.9836C6.65636 14.2277 6.26063 14.2277 6.01655 13.9836C5.77248 13.7396 5.77248 13.3438 6.01655 13.0998L9.11628 10L6.01655 6.90032C5.77248 6.65624 5.77248 6.26051 6.01655 6.01643Z" fill="#5D5D5D"/>
-                        </svg>
-                      </div>
-                      {/* Left side: icon-pill + value */}
-                      <div className="compare-feature-left">
-                        <div className="compare-feature-icon-pill">
-                          <div className="feature-icon">
-                            {getFeatureIcon(feature1.name)}
-                          </div>
-                          <div className="feature-name label-small">
-                            {feature1.displayName}
-                          </div>
-                        </div>
-                        <div
-                          className={`compare-feature-value ${getBucketClass(
-                            feature1.bucket,
-                            feature1.displayValue
-                          )}`}
+                {getConstituencyFeatures(selectedConstituency1)
+                  .filter(feature => !hiddenFeatures.has(feature.name))
+                  .map((feature1) => {
+                    const features2 = getConstituencyFeatures(selectedConstituency2);
+                    const feature2 = features2.find(f => f.name === feature1.name);
+                    
+                    return (
+                      <div key={feature1.name} className="compare-feature-comparison-row">
+                        {/* Close button - appears on hover */}
+                        <div 
+                          className="compare-close"
+                          onClick={() => hideFeature(feature1.name)}
                         >
-                          <div className="feature-score label-small">
-                            {feature1.displayValue}
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fillRule="evenodd" clipRule="evenodd" d="M6.01655 6.01643C6.26063 5.77235 6.65636 5.77235 6.90044 6.01643L10.0002 9.11616L13.0999 6.01643C13.344 5.77235 13.7397 5.77235 13.9838 6.01643C14.2278 6.26051 14.2278 6.65624 13.9838 6.90032L10.884 10L13.9838 13.0998C14.2278 13.3438 14.2278 13.7396 13.9838 13.9836C13.7397 14.2277 13.344 14.2277 13.0999 13.9836L10.0002 10.8839L6.90044 13.9836C6.65636 14.2277 6.26063 14.2277 6.01655 13.9836C5.77248 13.7396 5.77248 13.3438 6.01655 13.0998L9.11628 10L6.01655 6.90032C5.77248 6.65624 5.77248 6.26051 6.01655 6.01643Z" fill="#5D5D5D"/>
+                          </svg>
+                        </div>
+                        {/* Left side: icon-pill + value */}
+                        <div className="compare-feature-left">
+                          <div className="compare-feature-icon-pill">
+                            <div className="feature-icon">
+                              {getFeatureIcon(feature1.name)}
+                            </div>
+                            <div className="feature-name label-small">
+                              {feature1.displayName}
+                            </div>
+                          </div>
+                          <div
+                            className={`compare-feature-value ${getBucketClass(
+                              feature1.bucket,
+                              feature1.displayValue
+                            )}`}
+                          >
+                            <div className="feature-score label-small">
+                              {feature1.displayValue}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Divider line - fills available space */}
+                        <div className="compare-feature-divider" />
+
+                        {/* Right side: value + icon-pill (reversed order) */}
+                        <div className="compare-feature-right">
+                          <div
+                            className={`compare-feature-value ${getBucketClass(
+                              feature2?.bucket || null,
+                              feature2?.displayValue || "N/A"
+                            )}`}
+                          >
+                            <div className="feature-score label-small">
+                              {feature2?.displayValue || "N/A"}
+                            </div>
+                          </div>
+                          <div className="compare-feature-icon-pill">
+                            <div className="feature-icon">
+                              {getFeatureIcon(feature1.name)}
+                            </div>
+                            <div className="feature-name label-small">
+                              {feature1.displayName}
+                            </div>
                           </div>
                         </div>
                       </div>
+                    );
+                  })}
+              </div>
+            </div>
+            )}
 
-                      {/* Divider line - fills available space */}
-                      <div className="compare-feature-divider" />
-
-                      {/* Right side: value + icon-pill (reversed order) */}
-                      <div className="compare-feature-right">
-                        <div
-                          className={`compare-feature-value ${getBucketClass(
-                            feature2?.bucket || null,
-                            feature2?.displayValue || "N/A"
-                          )}`}
-                        >
-                          <div className="feature-score label-small">
-                            {feature2?.displayValue || "N/A"}
-                          </div>
+            {/* Features Pick Wrapper - shows hidden features that can be restored */}
+            {hiddenFeatures.size > 0 && selectedConstituency1 && selectedConstituency2 && (
+              <div className="features-pick-wrapper">
+                <div className="label-small neutral-800 features-pick-label">
+                  Click to add back a comparison feature
+                </div>
+                <div className="features-pick-divider" />
+                <div className="features-pick-pills">
+                  {getConstituencyFeatures(selectedConstituency1)
+                    .filter(feature => hiddenFeatures.has(feature.name))
+                    .map((feature) => (
+                      <div
+                        key={feature.name}
+                        className="compare-feature-icon-pill is-clickable"
+                        onClick={() => showFeature(feature.name)}
+                      >
+                        <div className="feature-icon">
+                          {getFeatureIcon(feature.name)}
                         </div>
-                        <div className="compare-feature-icon-pill">
-                          <div className="feature-icon">
-                            {getFeatureIcon(feature1.name)}
-                          </div>
-                          <div className="feature-name label-small">
-                            {feature1.displayName}
-                          </div>
+                        <div className="feature-name label-small">
+                          {feature.displayName}
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    ))}
                 </div>
               </div>
             )}

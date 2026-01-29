@@ -406,3 +406,49 @@
 .compare-results-container {
   animation: compareResultsFadeIn 400ms ease forwards;
 }
+
+/* Features Pick Wrapper - stores hidden features */
+.features-pick-wrapper {
+  display: flex;
+  width: 680px;
+  padding: 32px 90px 36px 90px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  border-radius: 24px;
+  border: 1px solid var(--neutral-100, #E7E7E7);
+  background: #F9F9F9;
+}
+
+.features-pick-label {
+  text-align: center;
+}
+
+.features-pick-divider {
+  width: 400px;
+  height: 1px;
+  background: #E7E7E7;
+}
+
+.features-pick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+.features-pick-pills .compare-feature-icon-pill {
+  min-width: unset;
+}
+
+/* Clickable pill in pick wrapper */
+.compare-feature-icon-pill.is-clickable {
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.compare-feature-icon-pill.is-clickable:hover {
+  background: var(--neutral-0, #FFF);
+  border-color: var(--brand-300, #7DD9C8);
+}
