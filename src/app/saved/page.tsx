@@ -34,9 +34,15 @@ export default function Saved() {
       const code = result.constituency_code;
       if (!code) return;
 
+      const wasSaved = isSaved(result.constituencyName);
+      if (wasSaved) {
+        unsaveItem(result.constituencyName);
+      } else {
+        saveItem(result);
+      }
+
       setInFlightCodes((prev) => new Set(prev).add(code));
       try {
-        const wasSaved = isSaved(result.constituencyName);
         const method = wasSaved ? "DELETE" : "PUT";
         const res = await fetch(
           `/api/user/likes/${encodeURIComponent(code)}`,
@@ -44,10 +50,8 @@ export default function Saved() {
         );
 
         if (res.status === 204) {
-          // Refresh from backend after successful like/unlike
           await refreshSavedItems();
           if (wasSaved) {
-            // We just unsaved it
             showToast("unsave", result, async () => {
               const r = await fetch(
                 `/api/user/likes/${encodeURIComponent(code)}`,
@@ -67,15 +71,23 @@ export default function Saved() {
               }
             });
           } else {
-            // We just saved it
             showToast("save", result);
           }
         } else if (res.status === 401) {
+          if (wasSaved) saveItem(result);
+          else unsaveItem(result.constituencyName);
           openLogin();
         } else {
+          if (wasSaved) saveItem(result);
+          else unsaveItem(result.constituencyName);
           setFailedCode(code);
           setTimeout(() => setFailedCode(null), 3000);
         }
+      } catch {
+        if (wasSaved) saveItem(result);
+        else unsaveItem(result.constituencyName);
+        setFailedCode(code);
+        setTimeout(() => setFailedCode(null), 3000);
       } finally {
         setInFlightCodes((prev) => {
           const next = new Set(prev);
@@ -84,7 +96,7 @@ export default function Saved() {
         });
       }
     },
-    [isSaved, showToast, openLogin, refreshSavedItems]
+    [isSaved, saveItem, unsaveItem, showToast, openLogin, refreshSavedItems]
   );
 
   // Track items that are being added or removed
