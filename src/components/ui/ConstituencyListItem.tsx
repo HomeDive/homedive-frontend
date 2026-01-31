@@ -23,11 +23,10 @@ export default function ConstituencyListItem({
   buttonRefs,
 }: ConstituencyListItemProps) {
   const { saveItem, unsaveItem, isSaved, refreshSavedItems } = useSavedItems();
-  const { showToast } = useToast();
+  const { showToast, showErrorToast } = useToast();
   const { openLogin } = useLoginModal();
   const itemRef = useRef<HTMLDivElement>(null);
   const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
-  const [failedCode, setFailedCode] = useState<string | null>(null);
 
   const imagePath = getImagePath(result.constituency_code, "hq");
 
@@ -92,14 +91,12 @@ export default function ConstituencyListItem({
         } else {
           if (wasSaved) saveItem(savedResult);
           else unsaveItem(result.constituencyName);
-          setFailedCode(code);
-          setTimeout(() => setFailedCode(null), 3000);
+          showErrorToast("Something went wrong");
         }
       } catch {
         if (wasSaved) saveItem(savedResult);
         else unsaveItem(result.constituencyName);
-        setFailedCode(code);
-        setTimeout(() => setFailedCode(null), 3000);
+        showErrorToast("Something went wrong");
       } finally {
         setInFlightCodes((prev) => {
           const next = new Set(prev);
@@ -116,6 +113,7 @@ export default function ConstituencyListItem({
       saveItem,
       unsaveItem,
       showToast,
+      showErrorToast,
       openLogin,
       buttonRefs,
       refreshSavedItems,
@@ -180,20 +178,6 @@ export default function ConstituencyListItem({
             </svg>
           )}
         </button>
-        {failedCode === result.constituency_code && (
-          <div
-            style={{
-              position: "absolute",
-              bottom: 8,
-              left: 8,
-              right: 8,
-              textAlign: "center",
-            }}
-            className="label-x-small neutral-600"
-          >
-            Something went wrong
-          </div>
-        )}
       </div>
       <div className="flex-v-2 lhs side-padding-12">
         <div className="heading-medium neutral-950">

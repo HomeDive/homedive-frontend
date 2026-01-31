@@ -3,10 +3,12 @@
 import { useEffect, useState, useImperativeHandle, forwardRef } from "react";
 
 interface ToastProps {
-  type: "save" | "unsave";
+  type: "save" | "unsave" | "error";
+  result?: { constituencyName: string; constituency_code: string; displayName: string };
   onUndo?: () => void;
   onClose: () => void;
   shouldExit?: boolean;
+  message?: string;
 }
 
 export interface ToastHandle {
@@ -14,7 +16,7 @@ export interface ToastHandle {
 }
 
 export const Toast = forwardRef<ToastHandle, ToastProps>(
-  ({ type, onUndo, onClose, shouldExit = false }, ref) => {
+  ({ type, onUndo, onClose, shouldExit = false, message = "Something went wrong" }, ref) => {
     const [isVisible, setIsVisible] = useState(false);
     const [isExiting, setIsExiting] = useState(false);
 
@@ -91,6 +93,36 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
           <span className="label-small brand-800">
             Constituency saved to favourites.
           </span>
+        </div>
+      );
+    }
+
+    if (type === "error") {
+      return (
+        <div
+          className={`error-toast ${isVisible && !isExiting ? "visible" : ""} ${
+            isExiting ? "exiting" : ""
+          }`}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+            >
+              <path
+                d="M12.5001 7.49984L7.50008 12.4998M12.5001 12.4998L7.50008 7.49984M17.7084 9.99984C17.7084 14.257 14.2573 17.7082 10.0001 17.7082C5.74289 17.7082 2.29175 14.257 2.29175 9.99984C2.29175 5.74264 5.74289 2.2915 10.0001 2.2915C14.2573 2.2915 17.7084 5.74264 17.7084 9.99984Z"
+                stroke="#DF1C41"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="label-small" style={{ color: "#710E21" }}>
+              {message}
+            </span>
+          </div>
         </div>
       );
     }

@@ -12,9 +12,11 @@ export function ToastManager() {
         <Toast
           key={toast.id}
           type={toast.type}
+          result={toast.result}
           onUndo={toast.onUndo}
           onClose={() => removeToast(toast.id)}
           shouldExit={toast.shouldExit}
+          message={toast.message}
         />
       ))}
     </>

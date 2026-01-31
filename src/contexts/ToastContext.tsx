@@ -5,14 +5,16 @@ import { SavedResult } from "./SavedItemsContext";
 
 interface ToastState {
   id: string;
-  type: "save" | "unsave";
-  result: SavedResult;
+  type: "save" | "unsave" | "error";
+  result?: SavedResult;
   onUndo?: () => void;
+  message?: string;
   shouldExit?: boolean;
 }
 
 interface ToastContextType {
   showToast: (type: "save" | "unsave", result: SavedResult, onUndo?: () => void) => void;
+  showErrorToast: (message: string) => void;
   toasts: ToastState[];
   removeToast: (id: string) => void;
   forceExitToast: (id: string) => void;
@@ -23,16 +25,24 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const pendingToastRef = useRef<{ type: "save" | "unsave"; result: SavedResult; onUndo?: () => void } | null>(null);
+  const pendingErrorRef = useRef<string | null>(null);
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => {
       const filtered = prev.filter((t) => t.id !== id);
-      // If there's a pending toast and we just removed the last one, show it
-      if (filtered.length === 0 && pendingToastRef.current) {
-        const pending = pendingToastRef.current;
-        pendingToastRef.current = null;
-        const newId = `${pending.type}-${Date.now()}-${Math.random()}`;
-        return [{ id: newId, type: pending.type, result: pending.result, onUndo: pending.onUndo }];
+      if (filtered.length === 0) {
+        if (pendingErrorRef.current) {
+          const message = pendingErrorRef.current;
+          pendingErrorRef.current = null;
+          const newId = `error-${Date.now()}-${Math.random()}`;
+          return [{ id: newId, type: "error" as const, message }];
+        }
+        if (pendingToastRef.current) {
+          const pending = pendingToastRef.current;
+          pendingToastRef.current = null;
+          const newId = `${pending.type}-${Date.now()}-${Math.random()}`;
+          return [{ id: newId, type: pending.type, result: pending.result, onUndo: pending.onUndo }];
+        }
       }
       return filtered;
     });
@@ -46,23 +56,31 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (type: "save" | "unsave", result: SavedResult, onUndo?: () => void) => {
       setToasts((prev) => {
         if (prev.length > 0) {
-          // Mark existing toast(s) for exit
           const updated = prev.map((t) => ({ ...t, shouldExit: true }));
-          // Store the new toast as pending (overwrites any previous pending)
           pendingToastRef.current = { type, result, onUndo };
           return updated;
-        } else {
-          // No existing toast, show immediately
-          const id = `${type}-${Date.now()}-${Math.random()}`;
-          return [{ id, type, result, onUndo }];
         }
+        const id = `${type}-${Date.now()}-${Math.random()}`;
+        return [{ id, type, result, onUndo }];
       });
     },
     []
   );
 
+  const showErrorToast = useCallback((message: string) => {
+    setToasts((prev) => {
+      if (prev.length > 0) {
+        const updated = prev.map((t) => ({ ...t, shouldExit: true }));
+        pendingErrorRef.current = message;
+        return updated;
+      }
+      const id = `error-${Date.now()}-${Math.random()}`;
+      return [{ id, type: "error", message }];
+    });
+  }, []);
+
   return (
-    <ToastContext.Provider value={{ showToast, toasts, removeToast, forceExitToast }}>
+    <ToastContext.Provider value={{ showToast, showErrorToast, toasts, removeToast, forceExitToast }}>
       {children}
     </ToastContext.Provider>
   );

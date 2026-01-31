@@ -9,7 +9,7 @@ import { getImagePath } from "../../lib/utils";
 
 export default function Saved() {
   const { getSavedResults, saveItem, unsaveItem, isSaved, refreshSavedItems } = useSavedItems();
-  const { showToast } = useToast();
+  const { showToast, showErrorToast } = useToast();
   const { openLogin } = useLoginModal();
   const { user, loading } = useAuth();
   const savedResults = getSavedResults();
@@ -17,7 +17,6 @@ export default function Saved() {
   const [exitingItems, setExitingItems] = useState<Set<string>>(new Set());
   const [enteringItems, setEnteringItems] = useState<Set<string>>(new Set());
   const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
-  const [failedCode, setFailedCode] = useState<string | null>(null);
   const prevSavedResultsRef = useRef<SavedResult[]>([]);
   const hasCheckedAuthRef = useRef(false);
 
@@ -80,14 +79,12 @@ export default function Saved() {
         } else {
           if (wasSaved) saveItem(result);
           else unsaveItem(result.constituencyName);
-          setFailedCode(code);
-          setTimeout(() => setFailedCode(null), 3000);
+          showErrorToast("Something went wrong");
         }
       } catch {
         if (wasSaved) saveItem(result);
         else unsaveItem(result.constituencyName);
-        setFailedCode(code);
-        setTimeout(() => setFailedCode(null), 3000);
+        showErrorToast("Something went wrong");
       } finally {
         setInFlightCodes((prev) => {
           const next = new Set(prev);
@@ -96,7 +93,7 @@ export default function Saved() {
         });
       }
     },
-    [isSaved, saveItem, unsaveItem, showToast, openLogin, refreshSavedItems]
+    [isSaved, saveItem, unsaveItem, showToast, showErrorToast, openLogin, refreshSavedItems]
   );
 
   // Track items that are being added or removed
@@ -226,20 +223,6 @@ export default function Saved() {
                     </svg>
                   )}
                 </button>
-                {failedCode === result.constituency_code && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      bottom: 8,
-                      left: 8,
-                      right: 8,
-                      textAlign: "center",
-                    }}
-                    className="label-x-small neutral-600"
-                  >
-                    Something went wrong
-                  </div>
-                )}
               </div>
             </div>
           );
