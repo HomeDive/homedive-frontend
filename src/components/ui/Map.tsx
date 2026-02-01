@@ -259,7 +259,18 @@ export default function Map({
     map.on("mousemove", handleMouseMove);
     map.on("mouseleave", handleMouseLeave);
     map.on("click", handleClick);
-    
+
+    const containerEl = mapContainerRef.current;
+    const onContainerMouseLeave = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      tooltipPositionRef.current = null;
+      setTooltip(null);
+    };
+    containerEl?.addEventListener("mouseleave", onContainerMouseLeave);
+
     // Hide tooltip during map movement to prevent flickering
     const handleMapMoveStart = () => {
       if (rafRef.current) {
@@ -274,6 +285,7 @@ export default function Map({
     map.on("zoomstart", handleMapMoveStart);
 
     return () => {
+      containerEl?.removeEventListener("mouseleave", onContainerMouseLeave);
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
