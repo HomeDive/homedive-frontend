@@ -103,6 +103,8 @@ export default function Home() {
     if (img) {
       // Use the first prefetched image (guaranteed to be loaded)
       const nextImage = prefetchedImages[0];
+      // Reset display in case it was hidden from a previous failed load
+      img.style.display = '';
       img.src = getImagePath(nextImage, "lq");
 
       // Remove used image from prefetch queue
@@ -228,7 +230,7 @@ export default function Home() {
                   className="mini-wrapper centre"
                   onMouseEnter={handleMiniHover}
                 >
-                  <img src={getImagePath("E14001334", "lq")} alt="Mini Card" />
+                  <img src={getImagePath("E14001334", "lq")} alt="Mini Card" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 </div>
                 <div
                   className="mini-wrapper left"
@@ -237,6 +239,7 @@ export default function Home() {
                   <img
                     src={getImagePath("E14001086", "lq")}
                     alt="Mini Card Left"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
                 <div
@@ -246,6 +249,7 @@ export default function Home() {
                   <img
                     src={getImagePath("E14001310", "lq")}
                     alt="Mini Card Right"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
               </div>

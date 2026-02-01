@@ -298,6 +298,8 @@ export default function Compare() {
     if (img) {
       // Use the first prefetched image (guaranteed to be loaded)
       const nextImage = prefetchedImages[0];
+      // Reset display in case it was hidden from a previous failed load
+      img.style.display = '';
       img.src = getImagePath(nextImage, "lq");
 
       // Remove used image from prefetch queue
@@ -353,6 +355,7 @@ export default function Compare() {
                   <img
                     src={getImagePath("E14001334", "lq")}
                     alt="Mini Card Left"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
                 <div
@@ -362,6 +365,7 @@ export default function Compare() {
                   <img
                     src={getImagePath("E14001086", "lq")}
                     alt="Mini Card Right"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </div>
               </div>
@@ -492,6 +496,7 @@ export default function Compare() {
                       className="compare-image"
                       src={getImagePath(selectedConstituency1.constituency_code, "lq")}
                       alt={selectedConstituency1.constituency_name}
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
                     />
                   </div>
                   <div className="display-x-small neutral-950 compare-constituency-name">
@@ -504,6 +509,7 @@ export default function Compare() {
                       className="compare-image"
                       src={getImagePath(selectedConstituency2.constituency_code, "lq")}
                       alt={selectedConstituency2.constituency_name}
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
                     />
                   </div>
                   <div className="display-x-small neutral-950 compare-constituency-name">
