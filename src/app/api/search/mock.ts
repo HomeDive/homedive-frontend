@@ -1353,32 +1353,4 @@ export const MOCK_SEARCH_RESPONSE = {
         "pharmacy_per_10k",
         "rel_wor_per_10k"
     ],
-    "featuresMean": {
-        "distance_from_airport_km": 19.88,
-        "naptan": 19.4,
-        "distance_from_hospital_km": 22.55,
-        "access_to_green_space": 313.66,
-        "violence_and_sexual_offences_p1k_py": 38.2,
-        "broadband%": 12.91,
-        "air_quality%": 47.54,
-        "school_outcomes%": 51.04,
-        "schools_per_10k": 8.09,
-        "crimes_p1k_py": 195.11,
-        "med_house_price_24£": 321988,
-        "comm_art_gall_p100k": 1.17,
-        "cinemas_p100k": 0.6,
-        "lgbt_venues_p100k": 2.6,
-        "museums_p100k": 6.77,
-        "music_venues_p100k": 6.59,
-        "gp_per_10k": 0.34,
-        "dental_prac_per_10k": 0.54,
-        "library_per_10k": 0.23,
-        "pharmacy_per_10k": 0.94,
-        "post_office_per_10k": 1.21,
-        "rel_wor_per_10k": 0.7,
-        "restaurant_per_10k": 3.34,
-        "bars_per_10k": 0.7,
-        "clubs_per_10k": 0.09,
-        "sports_facility_per_10k": 0.2
-    }
 };

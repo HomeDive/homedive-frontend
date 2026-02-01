@@ -88,7 +88,6 @@ const selectDisplayFeatures = (
 
 // Helper function to process search results
 const processSearchResults = (data: {
-  featuresMean?: Record<string, number>;
   results?: Array<{
     constituency_name?: string;
     name?: string;
