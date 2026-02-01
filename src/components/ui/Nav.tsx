@@ -12,11 +12,23 @@ import LoginModal from "./LoginModal";
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
+  const profileModalRef = useRef<HTMLDivElement>(null);
+  const profileBlockRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const isSignedIn = !!user;
   const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
+
+  const closeProfileModal = () => {
+    setIsProfileModalClosing(true);
+    setTimeout(() => {
+      setIsProfileModalOpen(false);
+      setIsProfileModalClosing(false);
+    }, 150);
+  };
 
   // Define the main navigation routes
   const mainRoutes = ["/", "/saved", "/history", "/compare", "/reports"];
@@ -103,6 +115,25 @@ export default function Nav() {
       });
     };
   }, [activeRoute]);
+
+  // Close profile modal when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        isProfileModalOpen &&
+        !isProfileModalClosing &&
+        profileModalRef.current &&
+        profileBlockRef.current &&
+        !profileModalRef.current.contains(event.target as Node) &&
+        !profileBlockRef.current.contains(event.target as Node)
+      ) {
+        closeProfileModal();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isProfileModalOpen, isProfileModalClosing]);
 
   return (
     <nav className="nav">
@@ -248,16 +279,45 @@ export default function Nav() {
               </>
             ) : (
               <div className="user-section">
-                <span className="body-small neutral-600" title={user?.email ?? ""}>
-                  {user?.email ?? "Signed in"}
-                </span>
-                <button
-                  type="button"
-                  className="auth-button signin-button label-medium"
-                  onClick={() => signOut()}
+                <div
+                  ref={profileBlockRef}
+                  className="user-profile-block"
+                  onClick={() => {
+                    if (isProfileModalOpen && !isProfileModalClosing) {
+                      closeProfileModal();
+                    } else if (!isProfileModalOpen) {
+                      setIsProfileModalOpen(true);
+                    }
+                  }}
                 >
-                  Sign out
-                </button>
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fillRule="evenodd" clipRule="evenodd" d="M18 0C8.05888 0 0 8.05888 0 18C0 23.2146 2.21745 27.9114 5.76085 31.1987C8.97253 34.1783 13.2735 36 18 36C22.7265 36 27.0275 34.1783 30.2391 31.1987C33.7825 27.9114 36 23.2146 36 18C36 8.05888 27.9411 0 18 0ZM7.15689 28.7943C9.53854 25.5131 13.3401 23.4 18 23.4C22.6599 23.4 26.4615 25.5131 28.8431 28.7943C26.0724 31.5774 22.2374 33.3 18 33.3C13.7626 33.3 9.92755 31.5774 7.15689 28.7943ZM23.4 14.4C23.4 17.3823 20.9823 19.8 18 19.8C15.0177 19.8 12.6 17.3823 12.6 14.4C12.6 11.4177 15.0177 9 18 9C20.9823 9 23.4 11.4177 23.4 14.4Z" fill="url(#paint0_linear_388_1026)"/>
+                    <defs>
+                      <linearGradient id="paint0_linear_388_1026" x1="18" y1="0" x2="18" y2="36" gradientUnits="userSpaceOnUse">
+                        <stop stopColor="#40C4AA"/>
+                        <stop offset="1" stopColor="#24A890"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                {isProfileModalOpen && (
+                  <div ref={profileModalRef} className={`profile-modal ${isProfileModalClosing ? 'is-closing' : ''}`}>
+                    <div className="flex-v-10 lhs">
+                      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z" fill="#24A890"/>
+                      </svg>
+                      <span className="body-small neutral-600">{user?.email ?? ""}</span>
+                    </div>
+                    <div className="flex-v-12 full-width">
+                      <button type="button" className="invitation-link">
+                        <span className="label-small neutral-0">Invitation Link</span>
+                      </button>
+                      <button type="button" className="signout-button" onClick={() => signOut()}>
+                        <span className="label-small neutral-950">Sign out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
