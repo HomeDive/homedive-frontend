@@ -34,6 +34,7 @@ export default function Results() {
   const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<string | undefined>(undefined);
   const [showTopFade, setShowTopFade] = useState(false);
   const [showBottomFade, setShowBottomFade] = useState(true);
+  const [searchInputValue, setSearchInputValue] = useState(() => query || "");
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
   const listContainerRef = useRef<HTMLDivElement>(null);
 
@@ -111,12 +112,18 @@ export default function Results() {
     };
   }, [isLoading]);
 
+  useEffect(() => {
+    if (query != null) setSearchInputValue(query);
+  }, [query]);
+
   // Perform search when component mounts
   useEffect(() => {
     if (!query) {
       router.push("/");
       return;
     }
+
+    setIsLoading(true);
 
     const performSearch = async () => {
       const cacheKey = `search-results-${query}`;
@@ -253,6 +260,26 @@ export default function Results() {
     return searchResults.map((r) => r.constituency_code).filter(Boolean);
   }, [searchResults]);
 
+  const handleSubmitSearch = useCallback(() => {
+    const trimmed = searchInputValue.trim();
+    if (!trimmed) return;
+    router.push(`/results?q=${encodeURIComponent(trimmed)}`);
+  }, [searchInputValue, router]);
+
+  const handleClearSearch = useCallback(() => {
+    setSearchInputValue("");
+  }, []);
+
+  const handleSearchKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (searchInputValue.trim()) handleSubmitSearch();
+      }
+    },
+    [searchInputValue, handleSubmitSearch]
+  );
+
   if (!query) return null;
 
   return (
@@ -306,32 +333,76 @@ export default function Results() {
       {!isLoading && (
         <div className="search-results-content">
           <div className="container is-1400">
-            {resultsSummary && (
-              <div className="results-summary-div">
-                <div className="results-div-icon">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M10.8673 22.0231C11.5204 22.5773 12.4786 22.5773 13.1317 22.0231L20.3817 15.8716C20.7736 15.5391 20.9995 15.0511 20.9995 14.5372L20.9995 4.75018C20.9995 3.78369 20.216 3.00018 19.2495 3.00018H15.7495C14.783 3.00018 13.9995 3.78369 13.9995 4.75018V8.74102C13.9995 8.87909 13.8876 8.99102 13.7495 8.99102L10.2495 8.99102C10.1114 8.99102 9.99951 8.87909 9.99951 8.74102V4.75018C9.99951 3.78369 9.21601 3.00018 8.24951 3.00018L4.74951 3.00018C3.78301 3.00018 2.99951 3.78368 2.99951 4.75018L2.99951 14.5372C2.99951 15.0511 3.22542 15.5391 3.6173 15.8716L10.8673 22.0231Z"
-                      fill="#24A890"
+            <div className="results-top-row">
+              <div className="results-search-wrap">
+                <div className="search-wrapper">
+                  <div className="search-container">
+                    <textarea
+                      className="search-input"
+                      rows={4}
+                      value={searchInputValue}
+                      onChange={(e) => setSearchInputValue(e.target.value)}
+                      onKeyDown={handleSearchKeyDown}
+                      placeholder="Search again..."
                     />
-                  </svg>
-                </div>
-                <div
-                  className="label-medium neutral-950"
-                >
-                  HomeDive Summary
-                </div>
-                <div className="results-summary body-small">
-                  {resultsSummary}
+                    <div className="search-bottom">
+                      <div
+                        className="clear-search-button body-x-small"
+                        onClick={handleClearSearch}
+                      >
+                        Clear Search
+                      </div>
+                      <div
+                        className={`submit-search-button ${
+                          searchInputValue.trim() ? "active" : ""
+                        }`}
+                        onClick={handleSubmitSearch}
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
+                            stroke="white"
+                            strokeWidth="1.33333"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            )}
+              {resultsSummary && (
+                <div className="results-summary-div">
+                  <div className="results-div-icon">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M10.8673 22.0231C11.5204 22.5773 12.4786 22.5773 13.1317 22.0231L20.3817 15.8716C20.7736 15.5391 20.9995 15.0511 20.9995 14.5372L20.9995 4.75018C20.9995 3.78369 20.216 3.00018 19.2495 3.00018H15.7495C14.783 3.00018 13.9995 3.78369 13.9995 4.75018V8.74102C13.9995 8.87909 13.8876 8.99102 13.7495 8.99102L10.2495 8.99102C10.1114 8.99102 9.99951 8.87909 9.99951 8.74102V4.75018C9.99951 3.78369 9.21601 3.00018 8.24951 3.00018L4.74951 3.00018C3.78301 3.00018 2.99951 3.78368 2.99951 4.75018L2.99951 14.5372C2.99951 15.0511 3.22542 15.5391 3.6173 15.8716L10.8673 22.0231Z"
+                        fill="#24A890"
+                      />
+                    </svg>
+                  </div>
+                  <div className="label-medium neutral-950">
+                    HomeDive Summary
+                  </div>
+                  <div className="results-summary body-small">
+                    {resultsSummary}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="results-layout">
               <div className="results-map-container">
                 <Map

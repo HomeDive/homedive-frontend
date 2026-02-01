@@ -5,18 +5,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import {
-  FEATURE_LABELS,
   allImages,
   placeholderExamples,
-  loadingTexts,
-  allLQImageNames,
 } from "../lib/constants";
 import {
-  formatConstituencyName,
-  formatFeatureValue,
-  getRandomFeatures,
   getImagePath,
-  getRandomShuffleImages,
 } from "../lib/utils";
 
 export default function Home() {
