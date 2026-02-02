@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         password,
         options: {
-          data: { nickname: nickname || '' }
+          data: { full_name: nickname?.trim() ?? '' }
         }
       });
       return { error };

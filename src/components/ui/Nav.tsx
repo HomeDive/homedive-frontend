@@ -326,7 +326,7 @@ export default function Nav() {
                         </Link>
                       </div>
                       <div className="flex-v-2 lhs">
-                        <span className="label-medium neutral-800">{user?.user_metadata?.nickname ?? ""}</span>
+                        <span className="label-medium neutral-800">{user?.user_metadata?.full_name ?? ""}</span>
                         <span className="body-small neutral-600">{user?.email ?? ""}</span>
                       </div>
                     </div>
