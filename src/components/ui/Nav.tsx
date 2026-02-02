@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { pillWidths } from "../../lib/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLoginModal } from "@/contexts/LoginModalContext";
+import { useSavedItems } from "@/contexts/SavedItemsContext";
 import LoginModal from "./LoginModal";
 
 export default function Nav() {
@@ -17,6 +18,7 @@ export default function Nav() {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
+  const { savedItems } = useSavedItems();
   const isSignedIn = !!user;
   const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -133,6 +135,18 @@ export default function Nav() {
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isProfileModalOpen, isProfileModalClosing]);
+
+  // Close profile modal on Escape key
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isProfileModalOpen && !isProfileModalClosing) {
+        closeProfileModal();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
   }, [isProfileModalOpen, isProfileModalClosing]);
 
   return (
@@ -302,11 +316,19 @@ export default function Nav() {
                 </div>
                 {isProfileModalOpen && (
                   <div ref={profileModalRef} className={`profile-modal ${isProfileModalClosing ? 'is-closing' : ''}`}>
-                    <div className="flex-v-10 lhs">
-                      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z" fill="#24A890"/>
-                      </svg>
-                      <span className="body-small neutral-600">{user?.email ?? ""}</span>
+                    <div className="flex-v-10 lhs full-width">
+                      <div className="profile-modal-header">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z" fill="#24A890"/>
+                        </svg>
+                        <Link href="/saved" className="saved-counter">
+                          <span className="label-small brand-50">{savedItems.size} saved</span>
+                        </Link>
+                      </div>
+                      <div className="flex-v-2 lhs">
+                        <span className="label-medium neutral-800">{user?.user_metadata?.nickname ?? ""}</span>
+                        <span className="body-small neutral-600">{user?.email ?? ""}</span>
+                      </div>
                     </div>
                     <div className="flex-v-12 full-width">
                       <button type="button" className="invitation-link">

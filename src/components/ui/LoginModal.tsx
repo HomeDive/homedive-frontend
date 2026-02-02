@@ -129,7 +129,7 @@ export default function LoginModal({
         </div>
 
         <form className="login-modal-form flex-v-32 lhs" onSubmit={handleSubmit}>
-          <div className="flex-v-32">
+          <div className="flex-v-16">
             {tab === "signup" && (
               <div className="flex-v-6 lhs">
                 <label htmlFor="login-nickname" className="label-medium neutral-800">
@@ -163,32 +163,30 @@ export default function LoginModal({
                 disabled={submitting}
               />
             </div>
-            <div className="flex-v-16">
-              <div className="flex-v-6 lhs">
-                <label htmlFor="login-password" className="label-medium neutral-800">
-                  Password
-                </label>
-                <input
-                  id="login-password"
-                  name="password"
-                  type="password"
-                  autoComplete={tab === "signin" ? "current-password" : "new-password"}
-                  required
-                  className="login-modal-input"
-                  placeholder="••••••••••••"
-                  disabled={submitting}
-                />
-              </div>
-              {tab === "signin" && (
-                <button
-                  type="button"
-                  className="forgot-link body-small neutral-600"
-                  onClick={() => {}}
-                >
-                  Forgot password?
-                </button>
-              )}
+            <div className="flex-v-6 lhs">
+              <label htmlFor="login-password" className="label-medium neutral-800">
+                Password
+              </label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autoComplete={tab === "signin" ? "current-password" : "new-password"}
+                required
+                className="login-modal-input"
+                placeholder="••••••••••••"
+                disabled={submitting}
+              />
             </div>
+            {tab === "signin" && (
+              <button
+                type="button"
+                className="forgot-link label-small neutral-400"
+                onClick={() => {}}
+              >
+                Forgot password?
+              </button>
+            )}
           </div>
           {error && <p className="login-modal-error body-small">{error}</p>}
           <div className="flex-v-12 full-width">
