@@ -24,6 +24,7 @@ export default function LoginModal({
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [nickname, setNickname] = useState("");
   const { signIn, signUp, user } = useAuth();
   const { canClose, openLogin, forceClose } = useLoginModal();
   const pathname = usePathname();
@@ -32,6 +33,7 @@ export default function LoginModal({
   useEffect(() => {
     setTab(initialTab);
     setError(null);
+    setNickname("");
   }, [initialTab, isOpen]);
 
   // Close and reset modal when route changes
@@ -95,7 +97,7 @@ export default function LoginModal({
     const { error: err } =
       tab === "signin"
         ? await signIn(email, password)
-        : await signUp(email, password);
+        : await signUp(email, password, nickname);
     setSubmitting(false);
     if (err) {
       setError(err.message);
@@ -128,6 +130,24 @@ export default function LoginModal({
 
         <form className="login-modal-form flex-v-32 lhs" onSubmit={handleSubmit}>
           <div className="flex-v-32">
+            {tab === "signup" && (
+              <div className="flex-v-6 lhs">
+                <label htmlFor="login-nickname" className="label-medium neutral-800">
+                  Nickname
+                </label>
+                <input
+                  id="login-nickname"
+                  name="nickname"
+                  type="text"
+                  autoComplete="nickname"
+                  className="login-modal-input"
+                  placeholder="What shall we call you?"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  disabled={submitting}
+                />
+              </div>
+            )}
             <div className="flex-v-6 lhs">
               <label htmlFor="login-email" className="label-medium neutral-800">
                 Email
