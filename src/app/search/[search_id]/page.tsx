@@ -1,21 +1,21 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
-import { loadingTexts } from "../../lib/constants";
+import { loadingTexts } from "../../../lib/constants";
 import {
   processSearchResults,
   getImagePath,
   getRandomShuffleImages,
-} from "../../lib/utils";
-import ConstituencyModal from "../../components/ui/ConstituencyModal";
-import Map from "../../components/ui/Map";
-import ConstituencyListItem from "../../components/ui/ConstituencyListItem";
+} from "../../../lib/utils";
+import ConstituencyModal from "../../../components/ui/ConstituencyModal";
+import Map from "../../../components/ui/Map";
+import ConstituencyListItem from "../../../components/ui/ConstituencyListItem";
 
-export default function Results() {
-  const searchParams = useSearchParams();
+export default function SearchResults() {
+  const params = useParams();
   const router = useRouter();
-  const query = searchParams.get("q");
+  const searchId = params.search_id as string;
 
   const [isLoading, setIsLoading] = useState(true);
   const [loadingTextIndex, setLoadingTextIndex] = useState(0);
@@ -24,7 +24,7 @@ export default function Results() {
     useState("translateY(6px)");
   const [isCardShuffling, setIsCardShuffling] = useState(false);
   const [shuffleImages, setShuffleImages] = useState(
-    getRandomShuffleImages(query || "")
+    getRandomShuffleImages(searchId || "")
   );
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState("");
@@ -33,10 +33,9 @@ export default function Results() {
   const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<string | undefined>(undefined);
   const [showTopFade, setShowTopFade] = useState(false);
   const [showBottomFade, setShowBottomFade] = useState(true);
-  const [searchInputValue, setSearchInputValue] = useState(() => query || "");
+  const [searchInputValue, setSearchInputValue] = useState("");
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
   const listContainerRef = useRef<HTMLDivElement>(null);
-
 
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
@@ -111,116 +110,77 @@ export default function Results() {
     };
   }, [isLoading]);
 
+  // Load search results from sessionStorage when component mounts
   useEffect(() => {
-    if (query != null) setSearchInputValue(query);
-  }, [query]);
-
-  // Perform search when component mounts
-  useEffect(() => {
-    if (!query) {
-      router.push("/");
+    if (!searchId) {
+      router.replace("/");
       return;
     }
 
     setIsLoading(true);
 
-    const performSearch = async () => {
-      const cacheKey = `search-results-${query}`;
-      let data: any = null;
-
-      // Check for cached results in sessionStorage
+    const loadSearchResults = () => {
+      const cacheKey = `search-${searchId}`;
       const cachedData = sessionStorage.getItem(cacheKey);
-      if (cachedData) {
-        try {
-          data = JSON.parse(cachedData);
-          console.log("Cache hit:", JSON.parse(cachedData));
-        } catch (error) {
-          // If cache is corrupted, clear it and proceed with API call
-          console.error("Error parsing cached data:", error);
-          sessionStorage.removeItem(cacheKey);
-        }
+      
+      if (!cachedData) {
+        // No cached data - redirect to home
+        const url = new URL("/", window.location.origin);
+        url.searchParams.set("error", "expired");
+        router.replace(url.toString());
+        return;
       }
 
-      // If cache miss, fetch from API
-      if (!data) {
-        console.log("Cache miss, fetching from API");
-        try {
-          const response = await fetch("/api/search", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userQuery: query }),
-          });
-
-          // Handle HTTP errors (500, 404, etc.) - redirect to homepage
-          if (!response.ok) {
-            console.log(`API error: ${response.status}`);
-            const url = new URL("/", window.location.origin);
-            url.searchParams.set("error", "user-input");
-            url.searchParams.set("redirect", "true");
-            router.push(url.toString());
-            return; // EXIT EARLY
-          }
-
-          data = await response.json();
-
-          // Handle successful API calls with bad/missing data
-          if (
-            data.error ||
-            !data.results ||
-            data.results.length === 0 ||
-            !data.resultsSummary
-          ) {
-            console.log(
-              "User input issue detected:",
-              data.error || "Missing/empty data"
-            );
-            const url = new URL("/", window.location.origin);
-            url.searchParams.set("error", "user-input");
-            url.searchParams.set("redirect", "true");
-            router.push(url.toString());
-            return; // EXIT EARLY
-          }
-
-          // Validate new format: each result should have constituencyCode and sampleFeatures
-          const hasInvalidResults = data.results.some(
-            (result: any) =>
-              !result.constituencyCode ||
-              !result.sampleFeatures ||
-              !Array.isArray(result.sampleFeatures) ||
-              result.sampleFeatures.length === 0
-          );
-          if (hasInvalidResults) {
-            console.log("Invalid result format detected");
-            const url = new URL("/", window.location.origin);
-            url.searchParams.set("error", "user-input");
-            url.searchParams.set("redirect", "true");
-            router.push(url.toString());
-            return; // EXIT EARLY
-          }
-
-          // Cache the results in sessionStorage
-          sessionStorage.setItem(cacheKey, JSON.stringify(data));
-        } catch (error) {
-          // Handle network errors, JSON parsing errors, etc.
-          console.error("Search failed:", error);
+      try {
+        const data = JSON.parse(cachedData);
+        
+        // Validate data structure
+        if (
+          data.error ||
+          !data.results ||
+          data.results.length === 0 ||
+          !data.resultsSummary
+        ) {
+          console.log("Invalid cached data");
           const url = new URL("/", window.location.origin);
-          url.searchParams.set("error", "user-input");
-          url.searchParams.set("redirect", "true");
-          router.push(url.toString());
+          url.searchParams.set("error", "expired");
+          router.replace(url.toString());
           return;
         }
-      }
 
-      // Set state with results
-      const processedData = processSearchResults(data);
-      setSearchResults(processedData.results);
-      setResultsSummary(processedData.resultsSummary);
-      setIsLoading(false);
-      setIsCardShuffling(false);
+        // Validate new format: each result should have constituencyCode and sampleFeatures
+        const hasInvalidResults = data.results.some(
+          (result: any) =>
+            !result.constituencyCode ||
+            !result.sampleFeatures ||
+            !Array.isArray(result.sampleFeatures) ||
+            result.sampleFeatures.length === 0
+        );
+        if (hasInvalidResults) {
+          console.log("Invalid result format in cached data");
+          const url = new URL("/", window.location.origin);
+          url.searchParams.set("error", "expired");
+          router.replace(url.toString());
+          return;
+        }
+
+        // Set state with results and the query that produced them
+        const processedData = processSearchResults(data);
+        setSearchResults(processedData.results);
+        setResultsSummary(processedData.resultsSummary);
+        if (typeof data.userQuery === "string") setSearchInputValue(data.userQuery);
+        setIsLoading(false);
+        setIsCardShuffling(false);
+      } catch (error) {
+        console.error("Error parsing cached data:", error);
+        const url = new URL("/", window.location.origin);
+        url.searchParams.set("error", "expired");
+        router.replace(url.toString());
+      }
     };
 
-    performSearch();
-  }, [query, router]);
+    loadSearchResults();
+  }, [searchId, router]);
 
   // Scroll detection for list container fades
   useEffect(() => {
@@ -276,8 +236,9 @@ export default function Results() {
   const handleSubmitSearch = useCallback(() => {
     const trimmed = searchInputValue.trim();
     if (!trimmed) return;
-    router.push(`/results?q=${encodeURIComponent(trimmed)}`);
-  }, [searchInputValue, router]);
+    sessionStorage.setItem("pending-search-query", trimmed);
+    window.location.href = "/";
+  }, [searchInputValue]);
 
   const handleClearSearch = useCallback(() => {
     setSearchInputValue("");
@@ -293,7 +254,7 @@ export default function Results() {
     [searchInputValue, handleSubmitSearch]
   );
 
-  if (!query) return null;
+  if (!searchId) return null;
 
   return (
     <>

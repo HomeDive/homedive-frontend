@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import {
   allImages,
   placeholderExamples,
+  loadingTexts,
 } from "../lib/constants";
 import {
   getImagePath,
+  getRandomShuffleImages,
 } from "../lib/utils";
 
 export default function Home() {
@@ -23,20 +23,23 @@ export default function Home() {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isPlaceholderTyping, setIsPlaceholderTyping] = useState(true);
   const [isInputFocused, setIsInputFocused] = useState(false);
-  const [wasInterrupted, setWasInterrupted] = useState(false);
   const [showError, setShowError] = useState(false);
 
-  // Check for error and redirect parameters in URL
+  // Search loading overlay
+  const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [loadingTextIndex, setLoadingTextIndex] = useState(0);
+  const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
+  const [loadingTextTransform, setLoadingTextTransform] = useState("translateY(6px)");
+  const [isCardShuffling, setIsCardShuffling] = useState(false);
+  const [shuffleImages, setShuffleImages] = useState<string[]>([]);
+  const loadingAnimationRef = useRef<NodeJS.Timeout | null>(null);
+  const loadingShuffleRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Check for error parameter in URL (e.g. from expired search cache)
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("error") === "user-input") {
+    if (urlParams.get("error")) {
       setShowError(true);
-    }
-    if (urlParams.get("redirect") === "true") {
-      // Redirect parameter handled - animation will be hidden by IntroGate
-    }
-    // Clean up URL if either parameter exists
-    if (urlParams.get("error") || urlParams.get("redirect")) {
       window.history.replaceState({}, "", "/");
     }
   }, []);
@@ -140,12 +143,76 @@ export default function Home() {
     }
   };
 
-  const handleSubmitSearch = async () => {
+  const performSearch = async (query: string) => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    setIsSearchLoading(true);
+    setShuffleImages(getRandomShuffleImages(trimmed));
+
+    try {
+      const response = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userQuery: trimmed }),
+      });
+
+      if (!response.ok) {
+        setIsSearchLoading(false);
+        setShowError(true);
+        return;
+      }
+
+      const data = await response.json();
+
+      if (
+        data.error ||
+        !data.searchId ||
+        !data.results ||
+        data.results.length === 0 ||
+        !data.resultsSummary
+      ) {
+        setIsSearchLoading(false);
+        setShowError(true);
+        return;
+      }
+
+      const hasInvalidResults = data.results.some(
+        (result: any) =>
+          !result.constituencyCode ||
+          !result.sampleFeatures ||
+          !Array.isArray(result.sampleFeatures) ||
+          result.sampleFeatures.length === 0
+      );
+      if (hasInvalidResults) {
+        setIsSearchLoading(false);
+        setShowError(true);
+        return;
+      }
+
+      const cacheKey = `search-${data.searchId}`;
+      sessionStorage.setItem(cacheKey, JSON.stringify({ ...data, userQuery: trimmed }));
+      window.location.href = `/search/${data.searchId}`;
+    } catch (error) {
+      console.error("Search failed:", error);
+      setIsSearchLoading(false);
+      setShowError(true);
+    }
+  };
+
+  // Run pending search from results page
+  useEffect(() => {
+    const pending = sessionStorage.getItem("pending-search-query");
+    if (pending != null) {
+      sessionStorage.removeItem("pending-search-query");
+      performSearch(pending);
+    }
+  }, []);
+
+  const handleSubmitSearch = () => {
     const searchText = searchInputRef.current?.value || "";
     if (!searchText.trim()) return;
-
-    // Redirect to results page with query
-    window.location.href = `/results?q=${encodeURIComponent(searchText)}`;
+    performSearch(searchText);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -154,7 +221,6 @@ export default function Home() {
 
   const handleInputFocus = () => {
     setIsInputFocused(true);
-    setWasInterrupted(true); // Mark that we interrupted the current placeholder
   };
 
   const handleInputBlur = () => {
@@ -165,7 +231,6 @@ export default function Home() {
       setPlaceholderText("");
       setPlaceholderIndex((prev) => (prev + 1) % placeholderExamples.length);
       setIsPlaceholderTyping(true);
-      setWasInterrupted(false);
     }
   };
 
@@ -178,6 +243,58 @@ export default function Home() {
       }
     }
   };
+
+  // Loading overlay
+  useEffect(() => {
+    if (!isSearchLoading) {
+      if (loadingAnimationRef.current) {
+        clearTimeout(loadingAnimationRef.current);
+        loadingAnimationRef.current = null;
+      }
+      return;
+    }
+    const animateText = () => {
+      setLoadingTextOpacity(1);
+      setLoadingTextTransform("translateY(0px)");
+      const fadeOutTimeout = setTimeout(() => {
+        setLoadingTextOpacity(0);
+        setLoadingTextTransform("translateY(-6px)");
+        const nextTextTimeout = setTimeout(() => {
+          setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
+          setLoadingTextTransform("translateY(6px)");
+          loadingAnimationRef.current = setTimeout(animateText, 50);
+        }, 150);
+        loadingAnimationRef.current = nextTextTimeout;
+      }, 2000);
+      loadingAnimationRef.current = fadeOutTimeout;
+    };
+    loadingAnimationRef.current = setTimeout(animateText, 500);
+    return () => {
+      if (loadingAnimationRef.current) clearTimeout(loadingAnimationRef.current);
+    };
+  }, [isSearchLoading]);
+
+  // Loading overlay: card shuffle animation
+  useEffect(() => {
+    if (!isSearchLoading) {
+      if (loadingShuffleRef.current) {
+        clearTimeout(loadingShuffleRef.current);
+        loadingShuffleRef.current = null;
+      }
+      return;
+    }
+    const startShuffle = () => {
+      setIsCardShuffling(true);
+      loadingShuffleRef.current = setTimeout(() => {
+        setIsCardShuffling(false);
+        loadingShuffleRef.current = setTimeout(startShuffle, 100);
+      }, 3000);
+    };
+    loadingShuffleRef.current = setTimeout(startShuffle, 500);
+    return () => {
+      if (loadingShuffleRef.current) clearTimeout(loadingShuffleRef.current);
+    };
+  }, [isSearchLoading]);
 
   // Typing animation effect
   useEffect(() => {
@@ -214,6 +331,42 @@ export default function Home() {
 
   return (
     <div className="page-wrapper is-fade-in">
+      {/* Search loading overlay */}
+      {isSearchLoading && (
+        <div className="loading-state" style={{ position: "fixed", inset: 0, zIndex: 50 }}>
+          <div className="loading-content">
+            <div className="card-shuffle-wrapper">
+              <ul className={`card-shuffle-list ${isCardShuffling ? "is-shuffling" : ""}`}>
+                {[0, 1, 2].map((cardIndex) => (
+                  <li key={cardIndex} className="card-shuffle-item" data-card={cardIndex}>
+                    <div className="card-shuffle">
+                      <img
+                        src={getImagePath(shuffleImages[cardIndex] ?? "E14001334", "lq")}
+                        alt=""
+                        className="card-shuffle-image"
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="loading-text-wrap">
+              <div
+                className="loading-text body-medium"
+                style={{
+                  opacity: loadingTextOpacity,
+                  transform: loadingTextTransform,
+                  transition: "opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)",
+                  color: "var(--neutral-400)",
+                }}
+              >
+                {loadingTexts[loadingTextIndex] ?? ""}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
         {/* Home Content */}
         <section className="section is-hero">
           <div className="container flex-v-24">

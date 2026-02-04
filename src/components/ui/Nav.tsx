@@ -40,7 +40,7 @@ export default function Nav() {
     if (mainRoutes.includes(pathname)) {
       return pathname;
     }
-    // For external pages (like /results, /privacy-policy, etc.), default to search
+    // For external pages (like /search/{id}, /privacy-policy, etc.), default to search
     return "/";
   };
 
