@@ -45,8 +45,6 @@ export default function Compare() {
   // Selected constituency data
   const [selectedConstituency1, setSelectedConstituency1] = useState<ConstituencyData | null>(null);
   const [selectedConstituency2, setSelectedConstituency2] = useState<ConstituencyData | null>(null);
-  const [isLoading1, setIsLoading1] = useState(false);
-  const [isLoading2, setIsLoading2] = useState(false);
 
   // Hidden features state - stores feature names that have been removed
   const [hiddenFeatures, setHiddenFeatures] = useState<Set<string>>(new Set());
@@ -178,10 +176,8 @@ export default function Compare() {
         setInput1SelectedIndex(-1);
         
         // Fetch constituency data
-        setIsLoading1(true);
         const data = await fetchConstituencyData(selected);
         setSelectedConstituency1(data);
-        setIsLoading1(false);
       }
     } else if (e.key === "Escape") {
       setInput1IsOpen(false);
@@ -199,10 +195,8 @@ export default function Compare() {
     input1Ref.current?.blur();
     
     // Fetch constituency data
-    setIsLoading1(true);
     const data = await fetchConstituencyData(suggestion);
     setSelectedConstituency1(data);
-    setIsLoading1(false);
   };
 
   // Handle input 2 changes
@@ -237,10 +231,8 @@ export default function Compare() {
         setInput2SelectedIndex(-1);
         
         // Fetch constituency data
-        setIsLoading2(true);
         const data = await fetchConstituencyData(selected);
         setSelectedConstituency2(data);
-        setIsLoading2(false);
       }
     } else if (e.key === "Escape") {
       setInput2IsOpen(false);
@@ -258,10 +250,8 @@ export default function Compare() {
     input2Ref.current?.blur();
     
     // Fetch constituency data
-    setIsLoading2(true);
     const data = await fetchConstituencyData(suggestion);
     setSelectedConstituency2(data);
-    setIsLoading2(false);
   };
 
   // Close dropdowns when clicking outside

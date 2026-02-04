@@ -26,7 +26,7 @@ export default function LoginModal({
   const [isClosing, setIsClosing] = useState(false);
   const [nickname, setNickname] = useState("");
   const { signIn, signUp, user } = useAuth();
-  const { canClose, openLogin, forceClose } = useLoginModal();
+  const { canClose, forceClose } = useLoginModal();
   const pathname = usePathname();
   const prevPathnameRef = useRef(pathname);
 

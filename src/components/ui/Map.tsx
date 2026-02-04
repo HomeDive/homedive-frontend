@@ -14,7 +14,6 @@ interface MapProps {
 }
 
 export default function Map({
-  selectedConstituencyCode,
   resultConstituencyCodes = [],
   height,
   className = "",
@@ -350,130 +349,6 @@ export default function Map({
           map.setFilter("default-fill", undefined);
           hasFittedBoundsRef.current = false;
         }
-      }
-    }
-
-    function fitBoundsToResults() {
-      if (memoizedResultCodes.length === 0) return;
-
-      // Wait for map to be fully loaded and tiles to be available
-      const tryFitBounds = () => {
-        if (!map.loaded()) {
-          map.once("load", tryFitBounds);
-          return;
-        }
-
-        // Small delay to ensure tiles are loaded
-        setTimeout(() => {
-          performFitBounds();
-        }, 100);
-      };
-
-      tryFitBounds();
-    }
-
-    function performFitBounds() {
-      try {
-        // Query all features from the source that match our result codes
-        const features = map.querySourceFeatures("mytiles", {
-          sourceLayer: "constituencies",
-          filter: [
-            "in",
-            ["get", "PCON24CD"],
-            ["literal", memoizedResultCodes],
-          ],
-        });
-
-        if (features.length === 0) {
-          // If no features found, try again after a short delay (tiles might still be loading)
-          setTimeout(() => {
-            const retryFeatures = map.querySourceFeatures("mytiles", {
-              sourceLayer: "constituencies",
-              filter: [
-                "in",
-                ["get", "PCON24CD"],
-                ["literal", memoizedResultCodes],
-              ],
-            });
-            if (retryFeatures.length > 0) {
-              calculateAndFitBounds(retryFeatures);
-            }
-          }, 500);
-          return;
-        }
-
-        calculateAndFitBounds(features);
-      } catch (error) {
-        console.error("Error fitting bounds to results:", error);
-      }
-    }
-
-    function calculateAndFitBounds(features: any[]) {
-      // Calculate bounding box from feature coordinates
-      let minLng = Infinity;
-      let maxLng = -Infinity;
-      let minLat = Infinity;
-      let maxLat = -Infinity;
-
-      features.forEach((feature) => {
-        const lat = feature.properties?.LAT ? parseFloat(feature.properties.LAT) : null;
-        const lng = feature.properties?.LONG ? parseFloat(feature.properties.LONG) : null;
-
-        if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
-          minLng = Math.min(minLng, lng);
-          maxLng = Math.max(maxLng, lng);
-          minLat = Math.min(minLat, lat);
-          maxLat = Math.max(maxLat, lat);
-        }
-      });
-
-      // If we have valid bounds, fit the map to them
-      if (
-        minLng !== Infinity &&
-        maxLng !== -Infinity &&
-        minLat !== Infinity &&
-        maxLat !== -Infinity
-      ) {
-        // Handle edge case: if all points are the same (single constituency or very close)
-        const lngRange = maxLng - minLng;
-        const latRange = maxLat - minLat;
-        
-        // Add minimum padding if bounds are too small
-        const minPadding = 0.01; // ~1km
-        if (lngRange < minPadding) {
-          const centerLng = (minLng + maxLng) / 2;
-          minLng = centerLng - minPadding / 2;
-          maxLng = centerLng + minPadding / 2;
-        }
-        if (latRange < minPadding) {
-          const centerLat = (minLat + maxLat) / 2;
-          minLat = centerLat - minPadding / 2;
-          maxLat = centerLat + minPadding / 2;
-        }
-
-        // Add padding around the bounds (in pixels)
-        const padding = {
-          top: 50,
-          bottom: 50,
-          left: 50,
-          right: 50,
-        };
-
-        map.fitBounds(
-          [
-            [minLng, minLat],
-            [maxLng, maxLat],
-          ],
-          {
-            padding,
-            duration: 1000, // Smooth animation duration in milliseconds
-            maxZoom: 12, // Don't zoom in too close
-          }
-        );
-        
-        // Mark as fitted to prevent multiple calls
-        hasFittedBoundsRef.current = true;
-        shouldFitBoundsRef.current = false;
       }
     }
 

@@ -23,8 +23,9 @@ export default function SearchResults() {
   const [loadingTextTransform, setLoadingTextTransform] =
     useState("translateY(6px)");
   const [isCardShuffling, setIsCardShuffling] = useState(false);
-  const [shuffleImages, setShuffleImages] = useState(
-    getRandomShuffleImages(searchId || "")
+  const shuffleImages = useMemo(
+    () => getRandomShuffleImages(searchId || ""),
+    [searchId]
   );
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState("");
