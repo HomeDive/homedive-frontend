@@ -9,7 +9,6 @@ import { useLoginModal } from "@/contexts/LoginModalContext";
 
 interface ConstituencyListItemProps {
   result: any;
-  rawApiData: any;
   isSelected?: boolean;
   onCardClick: () => void;
   buttonRefs: React.MutableRefObject<Map<string, HTMLButtonElement>>;
@@ -17,7 +16,6 @@ interface ConstituencyListItemProps {
 
 export default function ConstituencyListItem({
   result,
-  rawApiData,
   isSelected = false,
   onCardClick,
   buttonRefs,

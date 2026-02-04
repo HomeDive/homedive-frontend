@@ -24,18 +24,19 @@ interface ConstituencyModalProps {
   isOpen: boolean;
   onClose: () => void;
   constituency: ConstituencyData | null;
-  rawData?: any;
 }
 
 export default function ConstituencyModal({
   isOpen,
   onClose,
   constituency,
-  rawData,
 }: ConstituencyModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const [isClosing, setIsClosing] = useState(false);
+  const [metadataLoading, setMetadataLoading] = useState(false);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
+  const [metadata, setMetadata] = useState<any>(null);
 
   // Handle close with animation
   const handleClose = () => {
@@ -70,32 +71,105 @@ export default function ConstituencyModal({
     }
   };
 
+  // Normalise API response to the flat constituency object { constituency_code, med_house_price_24£, ... }
+  const normaliseMetadataResponse = (data: unknown): Record<string, unknown> | null => {
+    if (data == null) return null;
+    if (Array.isArray(data)) return (data[0] as Record<string, unknown>) ?? null;
+    if (typeof data !== "object") return null;
+    const obj = data as Record<string, unknown>;
+    if ("metadata" in obj && obj.metadata != null) {
+      const inner = obj.metadata;
+      if (Array.isArray(inner)) return (inner[0] as Record<string, unknown>) ?? null;
+      if (typeof inner === "object" && inner !== null) return inner as Record<string, unknown>;
+    }
+    return obj;
+  };
+
+  // Fetch metadata when modal opens
+  useEffect(() => {
+    if (!isOpen || !constituency?.constituency_code) {
+      setMetadata(null);
+      setMetadataError(null);
+      setMetadataLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    const code = constituency.constituency_code;
+
+    const fetchMetadata = async () => {
+      setMetadataLoading(true);
+      setMetadataError(null);
+
+      try {
+        const response = await fetch(`/api/metadata/${encodeURIComponent(code)}`);
+        if (!response.ok) throw new Error(`Failed to fetch metadata: ${response.status}`);
+
+        const data = await response.json();
+        const payload = normaliseMetadataResponse(data);
+
+        if (cancelled) return;
+        setMetadata(payload);
+      } catch (error) {
+        console.error("ConstituencyModal metadata fetch:", error);
+        if (!cancelled) {
+          setMetadataError(
+            error instanceof Error ? error.message : "Failed to load constituency details"
+          );
+        }
+      } finally {
+        if (!cancelled) setMetadataLoading(false);
+      }
+    };
+
+    fetchMetadata();
+    return () => { cancelled = true; };
+  }, [isOpen, constituency?.constituency_code]);
+
   if (!isOpen || !constituency) return null;
 
-  // Get all features from raw data if available, otherwise use processed features
-  const rawConstituencyData = rawData || (constituency as any).rawData;
-  const allFeatures: Feature[] = rawConstituencyData
-    ? Object.keys(FEATURE_LABELS)
-        .filter((featureName) => {
-          const value = rawConstituencyData[featureName];
-          return value !== null && value !== undefined;
-        })
-        .map((featureName) => {
-          const value = rawConstituencyData[featureName];
-          const bucket =
-            typeof value === "object" && value !== null
-              ? (value as any).bucket ?? (value as any).label
-              : null;
-          return {
-            name: featureName,
-            displayName:
-              FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] ||
-              featureName,
-            displayValue: formatFeatureValue(featureName, value),
-            bucket: bucket || null,
-          };
-        })
-    : constituency.features;
+  // All feature names from constants – shown instantly; values load from metadata (spinner until then)
+  const allFeatureKeys = (Object.keys(FEATURE_LABELS) as (keyof typeof FEATURE_LABELS)[]).sort(
+    (a, b) => {
+      if (a === "med_house_price_24£") return 1;
+      if (b === "med_house_price_24£") return -1;
+      return 0;
+    }
+  );
+
+  // Data source is normalised metadata (flat object with feature keys) - fall back to the 4 sample features until metadata loads
+  const rawConstituencyData =
+    metadata && typeof metadata === "object" && !Array.isArray(metadata)
+      ? (metadata as Record<string, unknown>)
+      : null;
+
+  const featureMap = new Map<string, { displayValue: string; bucket: string | null }>();
+
+  if (rawConstituencyData && typeof rawConstituencyData === "object" && !Array.isArray(rawConstituencyData)) {
+    allFeatureKeys.forEach((featureName) => {
+      const value = rawConstituencyData[featureName];
+      if (value !== null && value !== undefined) {
+        const bucket =
+          typeof value === "object" && value !== null
+            ? (value as { bucket?: string; label?: string }).bucket ?? (value as { bucket?: string; label?: string }).label
+            : null;
+        featureMap.set(featureName, {
+          displayValue: formatFeatureValue(featureName, value),
+          bucket: bucket ?? null,
+        });
+      }
+    });
+  }
+
+  // If no metadata yet, seed from the 4 sample features so we can show them when not loading
+  if (featureMap.size === 0 && constituency.features?.length) {
+    constituency.features.forEach((f: Feature) => {
+      featureMap.set(f.name, {
+        displayValue: f.displayValue,
+        bucket: f.bucket,
+      });
+    });
+  }
 
   const imagePath = getImagePath(constituency.constituency_code, "hq");
 
@@ -150,33 +224,52 @@ export default function ConstituencyModal({
         <div className="constituency-modal-divider"></div>
 
         <div className="constituency-modal-features">
+          {metadataError && !metadataLoading && (
+            <div className="constituency-modal-error body-small neutral-600">
+              {metadataError}
+            </div>
+          )}
           <div className="constituency-modal-features-grid">
-            {allFeatures.sort((a, b) => {
-              if (a.name === 'med_house_price_24£') return 1;
-              if (b.name === 'med_house_price_24£') return -1;
-              return 0;
-            }).map((feature, index) => (
-              <div key={index} className="constituency-modal-feature-item">
-                <div className="constituency-modal-feature-icon-pill">
-                  <div className="feature-icon">
-                    {getFeatureIcon(feature.name)}
+            {allFeatureKeys.map((featureKey) => {
+              const resolved = featureMap.get(featureKey);
+              const displayName =
+                FEATURE_LABELS[featureKey] || featureKey;
+              const isLoading = metadataLoading && !resolved;
+
+              return (
+                <div key={featureKey} className="constituency-modal-feature-item">
+                  <div className="constituency-modal-feature-icon-pill">
+                    <div className="feature-icon">
+                      {getFeatureIcon(featureKey)}
+                    </div>
+                    <div className="feature-name label-small">
+                      {displayName}
+                    </div>
                   </div>
-                  <div className="feature-name label-small">
-                    {feature.displayName}
+                  <div
+                    className={`constituency-modal-feature-value ${
+                      isLoading
+                        ? "constituency-modal-feature-value-loading"
+                        : getBucketClass(
+                            resolved?.bucket ?? null,
+                            resolved?.displayValue ?? "N/A"
+                          )
+                    }`}
+                  >
+                    {isLoading ? (
+                      <div
+                        className="constituency-modal-value-spinner"
+                        aria-hidden
+                      />
+                    ) : (
+                      <div className="feature-score label-small">
+                        {resolved?.displayValue ?? "N/A"}
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div
-                  className={`constituency-modal-feature-value ${getBucketClass(
-                    feature.bucket,
-                    feature.displayValue
-                  )}`}
-                >
-                  <div className="feature-score label-small">
-                    {feature.displayValue}
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

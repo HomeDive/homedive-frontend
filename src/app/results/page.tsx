@@ -27,7 +27,6 @@ export default function Results() {
     getRandomShuffleImages(query || "")
   );
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [rawApiData, setRawApiData] = useState<any>(null);
   const [resultsSummary, setResultsSummary] = useState("");
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -167,8 +166,6 @@ export default function Results() {
           // Handle successful API calls with bad/missing data
           if (
             data.error ||
-            !data.extractedFeatures ||
-            data.extractedFeatures.length === 0 ||
             !data.results ||
             data.results.length === 0 ||
             !data.resultsSummary
@@ -177,6 +174,23 @@ export default function Results() {
               "User input issue detected:",
               data.error || "Missing/empty data"
             );
+            const url = new URL("/", window.location.origin);
+            url.searchParams.set("error", "user-input");
+            url.searchParams.set("redirect", "true");
+            router.push(url.toString());
+            return; // EXIT EARLY
+          }
+
+          // Validate new format: each result should have constituencyCode and sampleFeatures
+          const hasInvalidResults = data.results.some(
+            (result: any) =>
+              !result.constituencyCode ||
+              !result.sampleFeatures ||
+              !Array.isArray(result.sampleFeatures) ||
+              result.sampleFeatures.length === 0
+          );
+          if (hasInvalidResults) {
+            console.log("Invalid result format detected");
             const url = new URL("/", window.location.origin);
             url.searchParams.set("error", "user-input");
             url.searchParams.set("redirect", "true");
@@ -200,7 +214,6 @@ export default function Results() {
       // Set state with results
       const processedData = processSearchResults(data);
       setSearchResults(processedData.results);
-      setRawApiData(data); // Store raw API data for modal
       setResultsSummary(processedData.resultsSummary);
       setIsLoading(false);
       setIsCardShuffling(false);
@@ -440,13 +453,7 @@ export default function Results() {
                 <div className="results-list-container" ref={listContainerRef}>
                   {searchResults.map((result, index) => {
                     const handleCardClick = () => {
-                      const rawConstituencyData =
-                        rawApiData?.results?.find(
-                          (r: any) =>
-                            r.constituency_code === result.constituency_code ||
-                            r.constituency_name === result.constituencyName
-                        ) || null;
-                      setSelectedConstituency({ ...result, rawData: rawConstituencyData });
+                      setSelectedConstituency(result);
                       setSelectedConstituencyCode(result.constituency_code);
                       setIsModalOpen(true);
                     };
@@ -464,7 +471,6 @@ export default function Results() {
                       >
                         <ConstituencyListItem
                           result={result}
-                          rawApiData={rawApiData}
                           isSelected={isModalOpen && selectedConstituencyCode === result.constituency_code}
                           onCardClick={handleCardClick}
                           buttonRefs={buttonRefs}
@@ -488,7 +494,6 @@ export default function Results() {
           setSelectedConstituencyCode(undefined);
         }}
         constituency={selectedConstituency}
-        rawData={selectedConstituency?.rawData || null}
       />
     </>
   );

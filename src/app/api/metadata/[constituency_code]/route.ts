@@ -1,9 +1,26 @@
+import { getMockMetadata } from "@/app/api/search/mock";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ constituency_code: string }> }
 ) {
+  const { constituency_code } = await params;
+
+  if (process.env.ENABLE_MOCK_SEARCH === "true") {
+    const mock = getMockMetadata(constituency_code);
+    if (mock) {
+      return new Response(JSON.stringify(mock), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return new Response(
+      JSON.stringify({ error: "Mock metadata not available for this constituency" }),
+      { status: 404, headers: { "content-type": "application/json" } }
+    );
+  }
+
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) {
     return new Response(JSON.stringify({ error: "API_BASE_URL is not set" }), {
@@ -12,7 +29,6 @@ export async function GET(
     });
   }
 
-  const { constituency_code } = await params;
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
   const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/metadata/${constituency_code}`;

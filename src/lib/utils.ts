@@ -1,4 +1,4 @@
-import { FEATURE_LABELS, allLQImageNames, allImages } from "./constants";
+import { FEATURE_LABELS, allLQImageNames, allImages, CONSTITUENCY_CODE_TO_NAME } from "./constants";
 
 // Helper function to format constituency name
 const formatConstituencyName = (name: string): string => {
@@ -56,122 +56,52 @@ const formatFeatureValue = (featureName: string, value: any): string => {
   }
 };
 
-// Helper function to get random features
-const getRandomFeatures = (allFeatures: string[], count: number): string[] => {
-  const shuffled = [...allFeatures].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
-};
-
-// Helper function to select exactly 4 display features based on extractedFeatures
-const selectDisplayFeatures = (
-  extractedFeatures: string[],
-  totalNeeded: number = 4
-): string[] => {
-  const allFeatureNames = Object.keys(FEATURE_LABELS);
-
-  if (extractedFeatures.length === totalNeeded) {
-    // Exactly 4 extracted features - return them as-is
-    return extractedFeatures;
-  } else if (extractedFeatures.length < totalNeeded) {
-    // Less than 4 extracted features - prioritize extracted ones, then fill with random
-    const remainingCount = totalNeeded - extractedFeatures.length;
-    const availableFeatures = allFeatureNames.filter(
-      (feature) => !extractedFeatures.includes(feature)
-    );
-    const randomFeatures = getRandomFeatures(availableFeatures, remainingCount);
-    return [...extractedFeatures, ...randomFeatures];
-  } else {
-    // More than 4 extracted features - randomly select 4 from extracted ones
-    return getRandomFeatures(extractedFeatures, totalNeeded);
-  }
-};
-
 // Helper function to process search results
 const processSearchResults = (data: {
   results?: Array<{
-    constituency_name?: string;
-    name?: string;
-    constituency_code?: string;
-    [key: string]: any;
+    constituencyCode?: string;
+    sampleFeatures?: Array<{
+      featureKey: string;
+      raw: number | null;
+      bucket: string;
+    }>;
   }>;
-  extractedFeatures?: string[];
   resultsSummary?: string;
 }) => {
   const topResults = data.results || [];
   const resultsSummary = data.resultsSummary || "";
-  const extractedFeatures = data.extractedFeatures || [];
 
-  const processedResults = topResults
-    .map(
-      (result: {
-        constituency_name?: string;
-        name?: string;
-        constituency_code?: string;
-        [key: string]: any;
-      }) => {
-        // Select target number of features
-        const totalNeeded = 4;
-        const selectedFeatures = selectDisplayFeatures(extractedFeatures, totalNeeded);
+  const validResults = topResults.filter(
+    (r) => r.constituencyCode && Array.isArray(r.sampleFeatures)
+  );
 
-        // Keep only selected features that exist on this result
-        let availableFeatures = selectedFeatures.filter(
-          (featureName) =>
-            Object.prototype.hasOwnProperty.call(result, featureName) &&
-            result[featureName] != null // exclude null and undefined
-        );
+  const processedResults = validResults.map((result) => {
+    const constituencyCode = result.constituencyCode!;
+    const constituencyName = CONSTITUENCY_CODE_TO_NAME[constituencyCode] || constituencyCode;
+    const sampleFeatures = result.sampleFeatures!;
 
-        // Backfill if fewer than required: choose random valid features from the full set
-        if (availableFeatures.length < totalNeeded) {
-          const existingValid = Object.keys(FEATURE_LABELS).filter(
-            (featureName) =>
-              !availableFeatures.includes(featureName) &&
-              Object.prototype.hasOwnProperty.call(result, featureName) &&
-              result[featureName] != null
-          );
-          const toAdd = getRandomFeatures(
-            existingValid,
-            Math.max(0, totalNeeded - availableFeatures.length)
-          );
-          availableFeatures = [...availableFeatures, ...toAdd];
-        }
+    const features = sampleFeatures.slice(0, 4).map((sampleFeature) => {
+      const featureValue = {
+        raw: sampleFeature.raw,
+        bucket: sampleFeature.bucket,
+      };
+      return {
+        name: sampleFeature.featureKey,
+        displayName:
+          FEATURE_LABELS[sampleFeature.featureKey as keyof typeof FEATURE_LABELS] ||
+          sampleFeature.featureKey,
+        displayValue: formatFeatureValue(sampleFeature.featureKey, featureValue),
+        bucket: sampleFeature.bucket || null,
+      };
+    });
 
-        // Create feature objects using the individual constituency's data
-        const features = availableFeatures.slice(0, totalNeeded).map((featureName) => {
-          const featureValue = result[featureName];
-          const bucket =
-            typeof featureValue === "object" && featureValue !== null
-              ? (featureValue as any).bucket ?? (featureValue as any).label
-              : null;
-          return {
-            name: featureName,
-            displayName:
-              FEATURE_LABELS[featureName as keyof typeof FEATURE_LABELS] ||
-              featureName,
-            displayValue: formatFeatureValue(featureName, featureValue),
-            bucket: bucket || null,
-          };
-        });
-
-        return {
-          constituencyName: result.constituency_name || result.name || "",
-          constituency_code: result.constituency_code || "",
-          displayName: formatConstituencyName(
-            result.constituency_name || result.name || ""
-          ),
-          features,
-        } as {
-          constituencyName: string;
-          constituency_code: string;
-          displayName: string;
-          features: {
-            name: string;
-            displayName: string;
-            displayValue: string;
-            bucket: string | null;
-          }[];
-        };
-      }
-    );
+    return {
+      constituencyName,
+      constituency_code: constituencyCode,
+      displayName: formatConstituencyName(constituencyName),
+      features,
+    };
+  });
 
   return {
     results: processedResults,
@@ -245,8 +175,6 @@ export {
   formatConstituencyName,
   formatFeatureValue,
   getBucketClass,
-  getRandomFeatures,
-  selectDisplayFeatures,
   processSearchResults,
   getImagePath,
   getRandomShuffleImages,

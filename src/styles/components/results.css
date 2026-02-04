@@ -1066,6 +1066,25 @@
   background: var(--brand-500, #24a890);
 }
 
+.constituency-modal-feature-value-loading {
+  background: var(--neutral-100, #e7e7e7);
+}
+
+.constituency-modal-value-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--neutral-200, #dadada);
+  border-top-color: var(--neutral-500, #737373);
+  border-radius: 50%;
+  animation: constituency-modal-spin 0.7s linear infinite;
+}
+
+@keyframes constituency-modal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (max-width: 768px) {
   .constituency-modal {
     max-width: 100%;
