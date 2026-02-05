@@ -111,7 +111,55 @@ export default function SearchResults() {
     };
   }, [isLoading]);
 
-  // Load search results from sessionStorage when component mounts
+  // Shared helper to validate and apply search data
+  const applySearchData = (data: any) => {
+    // Validate data structure
+    if (
+      data.error ||
+      !data.results ||
+      data.results.length === 0 ||
+      !data.resultsSummary
+    ) {
+      console.log("Invalid search data");
+      const url = new URL("/", window.location.origin);
+      url.searchParams.set("error", "expired");
+      router.replace(url.toString());
+      return false;
+    }
+
+    // Validate new format: each result should have constituencyCode and sampleFeatures
+    const hasInvalidResults = data.results.some(
+      (result: any) =>
+        !result.constituencyCode ||
+        !result.sampleFeatures ||
+        !Array.isArray(result.sampleFeatures) ||
+        result.sampleFeatures.length === 0
+    );
+    if (hasInvalidResults) {
+      console.log("Invalid result format in search data");
+      const url = new URL("/", window.location.origin);
+      url.searchParams.set("error", "expired");
+      router.replace(url.toString());
+      return false;
+    }
+
+    // Set state with results and the query that produced them
+    const processedData = processSearchResults(data);
+    setSearchResults(processedData.results);
+    setResultsSummary(processedData.resultsSummary);
+    if (typeof data.userQuery === "string") setSearchInputValue(data.userQuery);
+    setIsLoading(false);
+    setIsCardShuffling(false);
+    return true;
+  };
+
+  const redirectToError = () => {
+    const url = new URL("/", window.location.origin);
+    url.searchParams.set("error", "expired");
+    router.replace(url.toString());
+  };
+
+  // Load search results from sessionStorage or API when component mounts
   useEffect(() => {
     if (!searchId) {
       router.replace("/");
@@ -120,63 +168,43 @@ export default function SearchResults() {
 
     setIsLoading(true);
 
-    const loadSearchResults = () => {
+    const loadSearchResults = async () => {
       const cacheKey = `search-${searchId}`;
       const cachedData = sessionStorage.getItem(cacheKey);
       
-      if (!cachedData) {
-        // No cached data - redirect to home
-        const url = new URL("/", window.location.origin);
-        url.searchParams.set("error", "expired");
-        router.replace(url.toString());
+      if (cachedData) {
+        // Try sessionStorage first
+        try {
+          const data = JSON.parse(cachedData);
+          applySearchData(data);
+        } catch (error) {
+          console.error("Error parsing cached data:", error);
+          redirectToError();
+        }
         return;
       }
 
+      // No cached data - fetch from API
       try {
-        const data = JSON.parse(cachedData);
+        const res = await fetch(`/api/search/${searchId}`, {
+          credentials: "include",
+        });
+
+        if (!res.ok) {
+          redirectToError();
+          return;
+        }
+
+        const data = await res.json();
         
-        // Validate data structure
-        if (
-          data.error ||
-          !data.results ||
-          data.results.length === 0 ||
-          !data.resultsSummary
-        ) {
-          console.log("Invalid cached data");
-          const url = new URL("/", window.location.origin);
-          url.searchParams.set("error", "expired");
-          router.replace(url.toString());
-          return;
+        // Apply the same validation and state updates
+        if (applySearchData(data)) {
+          // Cache the fetched data for future use
+          sessionStorage.setItem(cacheKey, JSON.stringify({ ...data, userQuery: data.userQuery ?? "" }));
         }
-
-        // Validate new format: each result should have constituencyCode and sampleFeatures
-        const hasInvalidResults = data.results.some(
-          (result: any) =>
-            !result.constituencyCode ||
-            !result.sampleFeatures ||
-            !Array.isArray(result.sampleFeatures) ||
-            result.sampleFeatures.length === 0
-        );
-        if (hasInvalidResults) {
-          console.log("Invalid result format in cached data");
-          const url = new URL("/", window.location.origin);
-          url.searchParams.set("error", "expired");
-          router.replace(url.toString());
-          return;
-        }
-
-        // Set state with results and the query that produced them
-        const processedData = processSearchResults(data);
-        setSearchResults(processedData.results);
-        setResultsSummary(processedData.resultsSummary);
-        if (typeof data.userQuery === "string") setSearchInputValue(data.userQuery);
-        setIsLoading(false);
-        setIsCardShuffling(false);
       } catch (error) {
-        console.error("Error parsing cached data:", error);
-        const url = new URL("/", window.location.origin);
-        url.searchParams.set("error", "expired");
-        router.replace(url.toString());
+        console.error("Error fetching search data:", error);
+        redirectToError();
       }
     };
 
