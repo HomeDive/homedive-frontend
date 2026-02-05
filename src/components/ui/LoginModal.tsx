@@ -22,6 +22,9 @@ export default function LoginModal({
   const backdropRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [error, setError] = useState<string | null>(null);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorEntering, setErrorEntering] = useState(false);
+  const [errorPulse, setErrorPulse] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [nickname, setNickname] = useState("");
@@ -33,6 +36,9 @@ export default function LoginModal({
   useEffect(() => {
     setTab(initialTab);
     setError(null);
+    setErrorVisible(false);
+    setErrorEntering(false);
+    setErrorPulse(false);
     setNickname("");
   }, [initialTab, isOpen]);
 
@@ -85,11 +91,18 @@ export default function LoginModal({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
     const form = e.currentTarget;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const password = (form.elements.namedItem("password") as HTMLInputElement).value;
     if (!email || !password) {
+      if (errorVisible) {
+        setErrorPulse(true);
+        setTimeout(() => setErrorPulse(false), 200);
+      } else {
+        setErrorVisible(true);
+        setErrorEntering(true);
+        setTimeout(() => setErrorEntering(false), 200);
+      }
       setError("Please enter email and password.");
       return;
     }
@@ -100,10 +113,21 @@ export default function LoginModal({
         : await signUp(email, password, nickname);
     setSubmitting(false);
     if (err) {
+      if (errorVisible) {
+        setErrorPulse(true);
+        setTimeout(() => setErrorPulse(false), 200);
+      } else {
+        setErrorVisible(true);
+        setErrorEntering(true);
+        setTimeout(() => setErrorEntering(false), 200);
+      }
       setError(err.message);
       return;
     }
     // After successful login, handleClose will allow closing (checks user state)
+    setError(null);
+    setErrorVisible(false);
+    setErrorEntering(false);
     handleClose();
   };
 
@@ -115,10 +139,11 @@ export default function LoginModal({
       className={`login-modal-backdrop ${isClosing ? "closing" : ""}`}
       onClick={handleBackdropClick}
     >
-      <div
-        ref={modalRef}
-        className={`login-modal ${isClosing ? "closing" : ""}`}
-      >
+      <div className="login-modal-container">
+        <div
+          ref={modalRef}
+          className={`login-modal ${isClosing ? "closing" : ""}`}
+        >
         <div className="flex-v-12 login-modal-logo">
           <svg width="25" height="27" viewBox="0 0 25 27" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M10.9275 26.4208C11.8346 27.1905 13.1654 27.1905 14.0725 26.4208L24.142 17.877C24.6862 17.4152 25 16.7375 25 16.0237L25 2.43063C25 1.08827 23.9118 7.37211e-05 22.5694 7.37211e-05H17.7083C16.366 7.37211e-05 15.2778 1.08827 15.2778 2.43063L15.2778 7.97347C15.2778 8.16523 15.1223 8.32069 14.9306 8.32069L10.0694 8.32069C9.87768 8.32069 9.72222 8.16523 9.72222 7.97347L9.72222 2.43063C9.72222 1.08827 8.63402 7.37211e-05 7.29167 7.37211e-05H2.43055C1.0882 7.37211e-05 -1.19209e-06 1.08827 -1.19209e-06 2.43063L-1.19209e-06 16.0237C-1.19209e-06 16.7375 0.313763 17.4152 0.858038 17.877L10.9275 26.4208Z" fill="#24A890"/>
@@ -188,7 +213,6 @@ export default function LoginModal({
               </button>
             )}
           </div>
-          {error && <p className="login-modal-error body-small">{error}</p>}
           <div className="flex-v-12 full-width">
             <button
               type="submit"
@@ -210,6 +234,17 @@ export default function LoginModal({
             </button>
           </div>
         </form>
+        </div>
+        {error && (
+          <div className={`login-error-div ${errorEntering ? "entering" : ""} ${errorPulse ? "pulse" : ""}`}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1.8335 7.99992C1.8335 4.59416 4.59441 1.83325 8.00016 1.83325C11.4059 1.83325 14.1668 4.59416 14.1668 7.99992C14.1668 11.4057 11.4059 14.1666 8.00016 14.1666C4.59441 14.1666 1.8335 11.4057 1.8335 7.99992Z" fill="#FFF0F3"/>
+              <path d="M8.00017 8.66658L8.00016 5.16659M1.8335 7.99992C1.8335 4.59416 4.59441 1.83325 8.00016 1.83325C11.4059 1.83325 14.1668 4.59416 14.1668 7.99992C14.1668 11.4057 11.4059 14.1666 8.00016 14.1666C4.59441 14.1666 1.8335 11.4057 1.8335 7.99992Z" stroke="#DF1C41" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M7.99951 10.0833C8.32157 10.0833 8.58332 10.3442 8.5835 10.6663C8.5835 10.9884 8.32168 11.2502 7.99951 11.2502C7.67749 11.2501 7.4165 10.9883 7.4165 10.6663C7.41668 10.3444 7.6776 10.0834 7.99951 10.0833Z" fill="#DF1C41" stroke="#DF1C41" strokeWidth="0.5"/>
+            </svg>
+            <span className="label-x-small" style={{ color: '#DF1C41' }}>{error}</span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -345,10 +345,55 @@
   box-shadow: 0 1px 2px 0 rgba(25, 108, 95, 0.32), 0 0 0 1px #24A890, 0 0 0 2px #FFF, 0 0 0 3px rgba(36, 168, 144, 0.24);
 }
 
-.login-modal-error {
-  color: #dc2626;
-  font-size: 14px;
-  line-height: 20px;
+/* Login Modal Container */
+.login-modal-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Login Error Div */
+.login-error-div {
+  display: flex;
+  padding: 12px 16px 12px 12px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--neutral-100, #E7E7E7);
+  background: #FFF;
+  box-shadow: 0 128px 36px 0 rgba(135, 135, 135, 0.00), 0 82px 33px 0 rgba(135, 135, 135, 0.01), 0 46px 28px 0 rgba(135, 135, 135, 0.03), 0 20px 20px 0 rgba(135, 135, 135, 0.05), 0 5px 11px 0 rgba(135, 135, 135, 0.06);
+  margin-top: 36px;
+}
+
+.login-error-div.entering {
+  animation: loginErrorEntry 200ms ease forwards;
+}
+
+.login-error-div.pulse {
+  animation: loginErrorPulse 200ms ease;
+}
+
+@keyframes loginErrorEntry {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loginErrorPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .full-width {
