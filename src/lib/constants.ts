@@ -67,3 +67,12 @@ export const ALL_CONSTITUENCY_NAMES = Object.values(CONSTITUENCY_CODE_TO_NAME).s
 
 // Random LQ images for card shuffle - same as allImages (English constituencies)
 export const allLQImageNames = allImages;
+
+// API paths
+export const SEARCHES_API_PATH = "/searches";
+
+// Search history item type
+export type SearchHistoryItem = {
+  searchId?: string;
+  userQuery?: string;
+};

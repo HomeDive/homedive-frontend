@@ -1,0 +1,37 @@
+.history-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table thead {
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.history-table th {
+  text-align: left;
+  padding: 12px 16px;
+}
+
+.history-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--neutral-100);
+}
+
+.history-table tbody tr:hover {
+  background-color: var(--neutral-50);
+}
+
+.history-link {
+  color: var(--brand-600);
+  text-decoration: none;
+}
+
+.history-link:hover {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
