@@ -23,6 +23,17 @@ export default function Nav() {
   const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const handleCopyInvitationLink = async () => {
+    try {
+      await navigator.clipboard.writeText("homedive.co");
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+    }
+  };
 
   const closeProfileModal = () => {
     setIsProfileModalClosing(true);
@@ -326,13 +337,14 @@ export default function Nav() {
                         </Link>
                       </div>
                       <div className="flex-v-2 lhs">
-                        <span className="label-medium neutral-800">{user?.user_metadata?.full_name ?? ""}</span>
+                        <span className="label-medium neutral-800">{user?.user_metadata?.full_name || user?.user_metadata?.nickname || ""}</span>
                         <span className="body-small neutral-600">{user?.email ?? ""}</span>
                       </div>
                     </div>
                     <div className="flex-v-12 full-width">
-                      <button type="button" className="invitation-link">
-                        <span className="label-small neutral-0">Invitation Link</span>
+                      <button type="button" className="invitation-link" onClick={handleCopyInvitationLink}>
+                        <span className={`invitation-link-text label-small neutral-0 ${linkCopied ? "hidden" : ""}`}>Invitation Link</span>
+                        <span className={`invitation-link-text invitation-link-copied label-small neutral-0 ${linkCopied ? "visible" : ""}`}>Copied!</span>
                       </button>
                       <button type="button" className="signout-button" onClick={() => signOut()}>
                         <span className="label-small neutral-950">Sign out</span>
