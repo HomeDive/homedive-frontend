@@ -106,6 +106,18 @@ export default function LoginModal({
       setError("Please enter email and password.");
       return;
     }
+    if (tab === "signup" && !nickname.trim()) {
+      if (errorVisible) {
+        setErrorPulse(true);
+        setTimeout(() => setErrorPulse(false), 200);
+      } else {
+        setErrorVisible(true);
+        setErrorEntering(true);
+        setTimeout(() => setErrorEntering(false), 200);
+      }
+      setError("Please enter a name!");
+      return;
+    }
     setSubmitting(true);
     const { error: err } =
       tab === "signin"
@@ -237,12 +249,14 @@ export default function LoginModal({
         </div>
         {error && (
           <div className={`login-error-div ${errorEntering ? "entering" : ""} ${errorPulse ? "pulse" : ""}`}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M1.8335 7.99992C1.8335 4.59416 4.59441 1.83325 8.00016 1.83325C11.4059 1.83325 14.1668 4.59416 14.1668 7.99992C14.1668 11.4057 11.4059 14.1666 8.00016 14.1666C4.59441 14.1666 1.8335 11.4057 1.8335 7.99992Z" fill="#FFF0F3"/>
-              <path d="M8.00017 8.66658L8.00016 5.16659M1.8335 7.99992C1.8335 4.59416 4.59441 1.83325 8.00016 1.83325C11.4059 1.83325 14.1668 4.59416 14.1668 7.99992C14.1668 11.4057 11.4059 14.1666 8.00016 14.1666C4.59441 14.1666 1.8335 11.4057 1.8335 7.99992Z" stroke="#DF1C41" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M7.99951 10.0833C8.32157 10.0833 8.58332 10.3442 8.5835 10.6663C8.5835 10.9884 8.32168 11.2502 7.99951 11.2502C7.67749 11.2501 7.4165 10.9883 7.4165 10.6663C7.41668 10.3444 7.6776 10.0834 7.99951 10.0833Z" fill="#DF1C41" stroke="#DF1C41" strokeWidth="0.5"/>
-            </svg>
-            <span className="label-x-small" style={{ color: '#DF1C41' }}>{error}</span>
+            <div className="login-error-content">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1.8335 7.99992C1.8335 4.59416 4.59441 1.83325 8.00016 1.83325C11.4059 1.83325 14.1668 4.59416 14.1668 7.99992C14.1668 11.4057 11.4059 14.1666 8.00016 14.1666C4.59441 14.1666 1.8335 11.4057 1.8335 7.99992Z" fill="#FFF0F3"/>
+                <path d="M8.00017 8.66658L8.00016 5.16659M1.8335 7.99992C1.8335 4.59416 4.59441 1.83325 8.00016 1.83325C11.4059 1.83325 14.1668 4.59416 14.1668 7.99992C14.1668 11.4057 11.4059 14.1666 8.00016 14.1666C4.59441 14.1666 1.8335 11.4057 1.8335 7.99992Z" stroke="#DF1C41" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M7.99951 10.0833C8.32157 10.0833 8.58332 10.3442 8.5835 10.6663C8.5835 10.9884 8.32168 11.2502 7.99951 11.2502C7.67749 11.2501 7.4165 10.9883 7.4165 10.6663C7.41668 10.3444 7.6776 10.0834 7.99951 10.0833Z" fill="#DF1C41" stroke="#DF1C41" strokeWidth="0.5"/>
+              </svg>
+              <span className="label-x-small" style={{ color: '#DF1C41' }}>{error}</span>
+            </div>
           </div>
         )}
       </div>
