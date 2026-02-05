@@ -70,86 +70,81 @@ export default function Map({
     const tileServerUrl = process.env.NEXT_PUBLIC_TILESERVER_URL;
     const tileUrl = `${tileServerUrl}/data/constituencies/{z}/{x}/{y}.pbf`;
 
-    const defaultFill = getComputedStyle(document.documentElement)
-      .getPropertyValue("--brand-200")
-      .trim();
-    
-    const resultFill = getComputedStyle(document.documentElement)
-      .getPropertyValue("--brand-500")
-      .trim();
-    
-    const outlineColour = getComputedStyle(document.documentElement)
-      .getPropertyValue("--brand-100")
-      .trim();
-    
     mapRef.current = new mapboxgl.Map({
       container: mapContainerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          mytiles: {
-            type: "vector",
-            tiles: [tileUrl],
-            minzoom: 0,
-            maxzoom: 14,
-          },
-        },
-        layers: [
-          {
-            id: "background",
-            type: "background",
-            paint: {
-              "background-color": "#f9f9f9",
-            },
-          },
-          // Default constituencies fill (exclude result constituencies)
-          {
-            id: "default-fill",
-            type: "fill",
-            source: "mytiles",
-            "source-layer": "constituencies",
-            filter: memoizedResultCodes.length > 0
-              ? ["!", ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]]
-              : undefined,
-            paint: {
-              "fill-opacity": 1,
-              "fill-color": defaultFill,
-            },
-          },
-          // Result constituencies fill (brand-200)
-          {
-            id: "result-fill",
-            type: "fill",
-            source: "mytiles",
-            "source-layer": "constituencies",
-            filter: memoizedResultCodes.length > 0
-              ? ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]
-              : ["literal", false],
-            paint: {
-              "fill-opacity": 1,
-              "fill-color": resultFill,
-            },
-          },
-          // Outlines for all constituencies
-          {
-            id: "default-outline",
-            type: "line",
-            source: "mytiles",
-            "source-layer": "constituencies",
-            layout: {
-              "line-join": "round",
-              "line-cap": "round",
-            },
-            paint: {
-              "line-color": outlineColour,
-              "line-width": 0.5,
-              "line-opacity": 1.0,
-            },
-          },
-        ],
-      },
+      style: "mapbox://styles/mapbox/light-v11",
       center: [-3, 55.5],
       zoom: 5.1,
+    });
+
+    const map = mapRef.current;
+
+    map.on("load", () => {
+      const defaultFill = getComputedStyle(document.documentElement)
+        .getPropertyValue("--brand-200")
+        .trim();
+      const resultFill = getComputedStyle(document.documentElement)
+        .getPropertyValue("--brand-500")
+        .trim();
+      const outlineColour = getComputedStyle(document.documentElement)
+        .getPropertyValue("--brand-100")
+        .trim();
+
+      const defaultFilter =
+        memoizedResultCodes.length > 0
+          ? ["!", ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]]
+          : undefined;
+      const resultFilter: mapboxgl.ExpressionSpecification =
+        memoizedResultCodes.length > 0
+          ? ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]
+          : ["literal", false];
+
+      map.addSource("mytiles", {
+        type: "vector",
+        tiles: [tileUrl],
+        minzoom: 0,
+        maxzoom: 14,
+      });
+
+      map.addLayer({
+        id: "default-fill",
+        type: "fill",
+        source: "mytiles",
+        "source-layer": "constituencies",
+        filter: defaultFilter,
+        paint: {
+          "fill-opacity": 0.35,
+          "fill-color": defaultFill,
+        },
+      });
+
+      map.addLayer({
+        id: "result-fill",
+        type: "fill",
+        source: "mytiles",
+        "source-layer": "constituencies",
+        filter: resultFilter,
+        paint: {
+          "fill-opacity": 0.35,
+          "fill-color": resultFill,
+        },
+      });
+
+      map.addLayer({
+        id: "default-outline",
+        type: "line",
+        source: "mytiles",
+        "source-layer": "constituencies",
+        layout: {
+          "line-join": "round",
+          "line-cap": "round",
+        },
+        paint: {
+          "line-color": outlineColour,
+          "line-width": 1.25,
+          "line-opacity": 1.0,
+        },
+      });
     });
 
     mapRef.current.addControl(new mapboxgl.NavigationControl({ 
@@ -159,7 +154,6 @@ export default function Map({
     }), "top-right");
 
     // Add hover tooltip
-    const map = mapRef.current;
     let hoveredConstituencyId: string | null = null;
 
     const updateTooltipPosition = () => {
