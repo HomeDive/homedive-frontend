@@ -27,7 +27,11 @@ export default function Nav() {
 
   const handleCopyInvitationLink = async () => {
     try {
-      await navigator.clipboard.writeText("homedive.co");
+      const name = user?.user_metadata?.full_name || user?.user_metadata?.nickname;
+      const message = name
+        ? `${name} is inviting you to HomeDive! Visit homedive.co to sign up, for free.`
+        : `You've been invited to HomeDive! Visit homedive.co to sign up, for free.`;
+      await navigator.clipboard.writeText(message);
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err) {
