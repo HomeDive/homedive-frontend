@@ -35,12 +35,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 You can build and run this app in a Docker container:
 
 Build:
-```bash
+```sh
 docker build -t homedive .
 ```
 
 Run:
-```
+```sh
 docker run -p 3000:3000 --rm homedive
 ```
 
