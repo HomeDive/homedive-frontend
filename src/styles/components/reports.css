@@ -1,0 +1,263 @@
+/* Reports Page */
+.reports-page-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 160px;
+  padding-bottom: 80px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.reports-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+/* Report Modal */
+.report-modal-backdrop {
+  position: fixed;
+  top: 100px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 100px);
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 150px;
+  padding-bottom: 150px;
+  padding-left: 20px;
+  padding-right: 20px;
+  animation: reportModalFadeIn 200ms ease;
+}
+
+.report-modal-backdrop.closing {
+  animation: reportModalFadeOut 150ms ease forwards;
+}
+
+@keyframes reportModalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reportModalFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.report-modal {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 396px;
+  padding: 40px 48px 32px 48px;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+  border-radius: 24px;
+  border: 1px solid var(--neutral-100, #E7E7E7);
+  background: #FFF;
+  box-shadow: 0 128px 36px 0 rgba(135, 135, 135, 0.00),
+    0 82px 33px 0 rgba(135, 135, 135, 0.01),
+    0 46px 28px 0 rgba(135, 135, 135, 0.03),
+    0 20px 20px 0 rgba(135, 135, 135, 0.05),
+    0 5px 11px 0 rgba(135, 135, 135, 0.06);
+  animation: reportModalSlideUp 200ms ease 100ms backwards;
+}
+
+.report-modal.closing {
+  animation: reportModalFadeOut 150ms ease forwards;
+}
+
+@keyframes reportModalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.report-modal-form {
+  width: 100%;
+}
+
+.report-modal-input {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  padding: 6px 8px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 6px;
+  background: var(--neutral-0, #FFF);
+  box-shadow: 0 1px 2px 0 rgba(18, 55, 105, 0.08), 0 0 0 1px rgba(9, 25, 72, 0.13);
+  border: none;
+  font-family: "SF Pro", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--neutral-950);
+  transition: box-shadow 200ms ease;
+}
+
+.report-modal-input:hover {
+  box-shadow: 0 1px 2px 0 rgba(9, 25, 72, 0.16), 0 0 0 1px rgba(9, 25, 72, 0.16);
+}
+
+.report-modal-input:focus {
+  outline: none;
+  box-shadow: 0 1px 2px 0 rgba(25, 108, 95, 0.32), 0 0 0 1px #24A890, 0 0 0 2px #FFF, 0 0 0 3px rgba(36, 168, 144, 0.24);
+}
+
+/* Report Generate Button (page) */
+.report-generate-button {
+  width: 100%;
+  max-width: 300px;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+  transition: transform 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  user-select: none;
+  background-color: var(--brand-500);
+  color: var(--neutral-0);
+  font-family: "SF Pro", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+}
+
+.report-generate-button:active {
+  transform: scale(0.96);
+}
+
+.report-generate-button::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.12) 100%);
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  pointer-events: none;
+}
+
+.report-generate-button:hover::after {
+  opacity: 1;
+}
+
+/* Report Modal Submit Button */
+.report-submit-button {
+  width: 100%;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+  transition: transform 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  user-select: none;
+  background-color: var(--brand-500);
+  color: var(--neutral-0);
+  font-family: "SF Pro", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+}
+
+.report-submit-button:active {
+  transform: scale(0.96);
+}
+
+.report-submit-button::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.12) 100%);
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  pointer-events: none;
+}
+
+.report-submit-button:hover:not(:disabled)::after {
+  opacity: 1;
+}
+
+.report-submit-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Report Modal Cancel Button */
+.report-cancel-button {
+  width: 100%;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.05),
+    0 0 0 1px rgba(34, 42, 53, 0.08), 0 1px 5px -4px rgba(19, 19, 22, 0.7);
+  transition: box-shadow 300ms cubic-bezier(0.6, 0.6, 0, 1), transform 300ms cubic-bezier(0.6, 0.6, 0, 1);
+  user-select: none;
+  background-color: var(--neutral-0);
+  color: var(--neutral-950);
+  font-family: "SF Pro", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.report-cancel-button:hover {
+  box-shadow: 0 4px 8px 0 rgba(34, 42, 53, 0.10),
+    0 0 0 1px rgba(34, 42, 53, 0.14), 0 1px 5px -4px rgba(19, 19, 22, 0.9);
+}
+
+.report-cancel-button:active {
+  transform: scale(0.96);
+}
