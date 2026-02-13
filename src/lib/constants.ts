@@ -45,7 +45,6 @@ export const pillWidths = {
   Saved: 97,
   History: 106,
   Compare: 120,
-  Reports: 110,
 };
 
 // Placeholder examples for search input
