@@ -33,6 +33,8 @@
 
 .container.is-saved {
   gap: 60px;
+  min-height: 100vh;
+  justify-content: flex-start;
 }
 
 .container.padding-bottom-120 {
