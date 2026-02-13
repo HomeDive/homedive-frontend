@@ -652,6 +652,15 @@
   }
 }
 
+/* Saved Page Hero */
+.saved-hero-text {
+  margin-top: -16px;
+}
+
+.saved-hero-description {
+  max-width: 504px;
+}
+
 /* Saved Page Grid Wrapper */
 .saved-grid-wrapper {
   min-height: 100vh;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useSavedItems, SavedResult } from "../../contexts/SavedItemsContext";
 import { useToast } from "../../contexts/ToastContext";
@@ -132,6 +133,11 @@ export default function Saved() {
     prevSavedResultsRef.current = savedResults;
   }, [savedResults]);
 
+  const firstName =
+    user?.user_metadata?.full_name?.split(" ")[0] ||
+    user?.user_metadata?.nickname ||
+    "";
+
   // Combine current saved results with exiting items for rendering
   const currentIds = new Set(savedResults.map(r => r.constituencyName));
   const exitingResults = prevSavedResultsRef.current.filter(
@@ -139,9 +145,33 @@ export default function Saved() {
   );
   const itemsToRender = [...savedResults, ...exitingResults];
 
+  const heroSection = (
+    <div className="flex-v-16">
+      <Image
+        src="/assets/saved-file.png"
+        alt="Saved areas"
+        width={64}
+        height={0}
+        style={{ height: "auto" }}
+        priority
+      />
+      <div className="flex-v-8 saved-hero-text">
+        <h1 className="display-large neutral-950">
+          <span>{firstName ? `${firstName}\u2019s` : "Your"}</span> Saved Areas
+        </h1>
+        <p className="body-large neutral-600 saved-hero-description text-center">
+          Group your favourites into
+          collections, compare top picks, and share them with anyone helping your
+          search.
+        </p>
+      </div>
+    </div>
+  );
+
   if (savedResults.length === 0 && exitingItems.size === 0) {
     return (
-      <div className="container">
+      <div className="container is-saved">
+        {heroSection}
         <div className="saved-grid-wrapper">
           <div className="label-medium neutral-800">
             No saved items yet
@@ -152,7 +182,8 @@ export default function Saved() {
   }
 
   return (
-    <div className="container">
+    <div className="container is-saved">
+      {heroSection}
       <div className="saved-grid-wrapper">
         <div className="saved-grid">
           {itemsToRender.map((result: SavedResult) => {

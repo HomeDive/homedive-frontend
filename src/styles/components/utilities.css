@@ -31,6 +31,10 @@
   gap: 60px;
 }
 
+.container.is-saved {
+  gap: 60px;
+}
+
 .container.padding-bottom-120 {
   padding-bottom: 120px;
 }
