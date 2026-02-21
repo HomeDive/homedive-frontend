@@ -11,7 +11,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 100;
   opacity: 1;
   transition: opacity 200ms ease;
 }
@@ -42,6 +42,44 @@
   flex-direction: column;
   align-items: center;
   gap: 80px;
+}
+
+.extracted-features-viz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 200px;
+}
+
+.extracted-features-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 240px;
+}
+
+.extracted-feature-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.extracted-feature-bar-wrap {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--neutral-200);
+  overflow: hidden;
+}
+
+.extracted-feature-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--brand-400);
+  transition: width 400ms ease-out;
 }
 
 .card-shuffle-wrapper {

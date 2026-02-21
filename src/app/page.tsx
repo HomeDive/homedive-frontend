@@ -2,15 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import {
-  allImages,
-  placeholderExamples,
-  loadingTexts,
-} from "../lib/constants";
-import {
-  getImagePath,
-  getRandomShuffleImages,
-} from "../lib/utils";
+import { allImages, placeholderExamples } from "../lib/constants";
+import { getImagePath, getRandomShuffleImages } from "../lib/utils";
+import { SearchLoadingOverlay } from "../components/ui/SearchLoadingOverlay";
 import { useExtractFeatures } from "../hooks/useExtractFeatures";
 import {
   executeSearchRequest,
@@ -32,15 +26,10 @@ export default function Home() {
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [showError, setShowError] = useState(false);
 
-  // Search loading overlay
+  const [isPreparingSearch, setIsPreparingSearch] = useState(false);
   const [isSearchLoading, setIsSearchLoading] = useState(false);
-  const [loadingTextIndex, setLoadingTextIndex] = useState(0);
-  const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
-  const [loadingTextTransform, setLoadingTextTransform] = useState("translateY(6px)");
-  const [isCardShuffling, setIsCardShuffling] = useState(false);
   const [shuffleImages, setShuffleImages] = useState<string[]>([]);
-  const loadingAnimationRef = useRef<NodeJS.Timeout | null>(null);
-  const loadingShuffleRef = useRef<NodeJS.Timeout | null>(null);
+  const [searchExtractedFeatures, setSearchExtractedFeatures] = useState<Record<string, unknown> | null>(null);
 
   const { scheduleDebouncedExtract, queryRef: extractQueryRef } = useExtractFeatures(3000);
 
@@ -157,6 +146,7 @@ export default function Home() {
     if (!trimmed) return;
 
     setIsSearchLoading(true);
+    setSearchExtractedFeatures(extractedFeatures);
     setShuffleImages(getRandomShuffleImages(trimmed));
 
     try {
@@ -166,6 +156,7 @@ export default function Home() {
     } catch (error) {
       console.error("Search failed:", error);
       setIsSearchLoading(false);
+      setSearchExtractedFeatures(null);
       setShowError(true);
     }
   };
@@ -181,9 +172,19 @@ export default function Home() {
 
   const handleSubmitSearch = async () => {
     const query = searchInputRef.current?.value?.trim() ?? "";
-    if (!query) return;
-    const extractedFeatures = await getExtractedFeaturesForQuery(query);
-    performSearch(query, extractedFeatures);
+    if (!query || isPreparingSearch || isSearchLoading) return;
+    setIsPreparingSearch(true);
+    try {
+      const extractedFeatures = await getExtractedFeaturesForQuery(query);
+      setIsPreparingSearch(false);
+      setShuffleImages(getRandomShuffleImages(query));
+      setSearchExtractedFeatures(extractedFeatures);
+      setIsSearchLoading(true);
+      await performSearch(query, extractedFeatures);
+    } catch {
+      setIsPreparingSearch(false);
+      setShowError(true);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -216,58 +217,6 @@ export default function Home() {
       }
     }
   };
-
-  // Loading overlay
-  useEffect(() => {
-    if (!isSearchLoading) {
-      if (loadingAnimationRef.current) {
-        clearTimeout(loadingAnimationRef.current);
-        loadingAnimationRef.current = null;
-      }
-      return;
-    }
-    const animateText = () => {
-      setLoadingTextOpacity(1);
-      setLoadingTextTransform("translateY(0px)");
-      const fadeOutTimeout = setTimeout(() => {
-        setLoadingTextOpacity(0);
-        setLoadingTextTransform("translateY(-6px)");
-        const nextTextTimeout = setTimeout(() => {
-          setLoadingTextIndex((prev) => (prev + 1) % loadingTexts.length);
-          setLoadingTextTransform("translateY(6px)");
-          loadingAnimationRef.current = setTimeout(animateText, 50);
-        }, 150);
-        loadingAnimationRef.current = nextTextTimeout;
-      }, 2000);
-      loadingAnimationRef.current = fadeOutTimeout;
-    };
-    loadingAnimationRef.current = setTimeout(animateText, 500);
-    return () => {
-      if (loadingAnimationRef.current) clearTimeout(loadingAnimationRef.current);
-    };
-  }, [isSearchLoading]);
-
-  // Loading overlay: card shuffle animation
-  useEffect(() => {
-    if (!isSearchLoading) {
-      if (loadingShuffleRef.current) {
-        clearTimeout(loadingShuffleRef.current);
-        loadingShuffleRef.current = null;
-      }
-      return;
-    }
-    const startShuffle = () => {
-      setIsCardShuffling(true);
-      loadingShuffleRef.current = setTimeout(() => {
-        setIsCardShuffling(false);
-        loadingShuffleRef.current = setTimeout(startShuffle, 100);
-      }, 3000);
-    };
-    loadingShuffleRef.current = setTimeout(startShuffle, 500);
-    return () => {
-      if (loadingShuffleRef.current) clearTimeout(loadingShuffleRef.current);
-    };
-  }, [isSearchLoading]);
 
   // Typing animation effect
   useEffect(() => {
@@ -306,38 +255,12 @@ export default function Home() {
     <div className="page-wrapper is-fade-in">
       {/* Search loading overlay */}
       {isSearchLoading && (
-        <div className="loading-state" style={{ position: "fixed", inset: 0, zIndex: 50 }}>
-          <div className="loading-content">
-            <div className="card-shuffle-wrapper">
-              <ul className={`card-shuffle-list ${isCardShuffling ? "is-shuffling" : ""}`}>
-                {[0, 1, 2].map((cardIndex) => (
-                  <li key={cardIndex} className="card-shuffle-item" data-card={cardIndex}>
-                    <div className="card-shuffle">
-                      <img
-                        src={getImagePath(shuffleImages[cardIndex] ?? "E14001334", "lq")}
-                        alt=""
-                        className="card-shuffle-image"
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="loading-text-wrap">
-              <div
-                className="loading-text body-medium"
-                style={{
-                  opacity: loadingTextOpacity,
-                  transform: loadingTextTransform,
-                  transition: "opacity 150ms ease, transform 300ms cubic-bezier(0.6, 0.6, 0, 1)",
-                  color: "var(--neutral-400)",
-                }}
-              >
-                {loadingTexts[loadingTextIndex] ?? ""}
-              </div>
-            </div>
-          </div>
-        </div>
+        <SearchLoadingOverlay
+          isActive={isSearchLoading}
+          shuffleImages={shuffleImages}
+          extractedFeatures={searchExtractedFeatures}
+          className="loading-state"
+        />
       )}
 
         {/* Home Content */}
@@ -487,24 +410,47 @@ export default function Home() {
                     <div
                       className={`submit-search-button ${
                         isTyping ? "active" : ""
-                      }`}
-                      onClick={handleSubmitSearch}
+                      } ${isPreparingSearch || isSearchLoading ? "loading" : ""}`}
+                      onClick={isPreparingSearch || isSearchLoading ? undefined : handleSubmitSearch}
+                      aria-busy={isPreparingSearch || isSearchLoading}
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
-                          stroke="white"
-                          strokeWidth="1.33333"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      <span className="submit-search-button-icon">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          aria-hidden
+                        >
+                          <path
+                            d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
+                            stroke="white"
+                            strokeWidth="1.33333"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                      <span className="submit-search-button-spinner" aria-hidden>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <circle
+                            cx="8"
+                            cy="8"
+                            r="6"
+                            stroke="white"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeDasharray="24 12"
+                          />
+                        </svg>
+                      </span>
                     </div>
                   </div>
                 </div>
