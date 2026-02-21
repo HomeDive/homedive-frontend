@@ -11,6 +11,13 @@ import {
   getImagePath,
   getRandomShuffleImages,
 } from "../lib/utils";
+import { useExtractFeatures } from "../hooks/useExtractFeatures";
+import {
+  executeSearchRequest,
+  cacheSearchResult,
+  getExtractedFeaturesForQuery,
+} from "../lib/searchFlow";
+import { getPendingSearchQuery, clearPendingSearchQuery } from "../lib/cache";
 
 export default function Home() {
   const searchInputRef = useRef<HTMLTextAreaElement>(null);
@@ -34,6 +41,8 @@ export default function Home() {
   const [shuffleImages, setShuffleImages] = useState<string[]>([]);
   const loadingAnimationRef = useRef<NodeJS.Timeout | null>(null);
   const loadingShuffleRef = useRef<NodeJS.Timeout | null>(null);
+
+  const { scheduleDebouncedExtract, queryRef: extractQueryRef } = useExtractFeatures(3000);
 
   // Check for error parameter in URL (e.g. from expired search cache)
   useEffect(() => {
@@ -143,7 +152,7 @@ export default function Home() {
     }
   };
 
-  const performSearch = async (query: string) => {
+  const performSearch = async (query: string, extractedFeatures: Record<string, unknown>) => {
     const trimmed = query.trim();
     if (!trimmed) return;
 
@@ -151,47 +160,8 @@ export default function Home() {
     setShuffleImages(getRandomShuffleImages(trimmed));
 
     try {
-      const response = await fetch("/api/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userQuery: trimmed }),
-      });
-
-      if (!response.ok) {
-        setIsSearchLoading(false);
-        setShowError(true);
-        return;
-      }
-
-      const data = await response.json();
-
-      if (
-        data.error ||
-        !data.searchId ||
-        !data.results ||
-        data.results.length === 0 ||
-        !data.resultsSummary
-      ) {
-        setIsSearchLoading(false);
-        setShowError(true);
-        return;
-      }
-
-      const hasInvalidResults = data.results.some(
-        (result: any) =>
-          !result.constituencyCode ||
-          !result.sampleFeatures ||
-          !Array.isArray(result.sampleFeatures) ||
-          result.sampleFeatures.length === 0
-      );
-      if (hasInvalidResults) {
-        setIsSearchLoading(false);
-        setShowError(true);
-        return;
-      }
-
-      const cacheKey = `search-${data.searchId}`;
-      sessionStorage.setItem(cacheKey, JSON.stringify({ ...data, userQuery: trimmed }));
+      const data = await executeSearchRequest(trimmed, extractedFeatures);
+      cacheSearchResult(data, trimmed);
       window.location.href = `/search/${data.searchId}`;
     } catch (error) {
       console.error("Search failed:", error);
@@ -202,21 +172,24 @@ export default function Home() {
 
   // Run pending search from results page
   useEffect(() => {
-    const pending = sessionStorage.getItem("pending-search-query");
+    const pending = getPendingSearchQuery();
     if (pending != null) {
-      sessionStorage.removeItem("pending-search-query");
-      performSearch(pending);
+      clearPendingSearchQuery();
+      getExtractedFeaturesForQuery(pending).then((features) => performSearch(pending, features));
     }
   }, []);
 
-  const handleSubmitSearch = () => {
-    const searchText = searchInputRef.current?.value || "";
-    if (!searchText.trim()) return;
-    performSearch(searchText);
+  const handleSubmitSearch = async () => {
+    const query = searchInputRef.current?.value?.trim() ?? "";
+    if (!query) return;
+    const extractedFeatures = await getExtractedFeaturesForQuery(query);
+    performSearch(query, extractedFeatures);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setIsTyping(e.target.value.trim() !== "");
+    extractQueryRef.current = e.target.value;
+    scheduleDebouncedExtract();
   };
 
   const handleInputFocus = () => {

@@ -1,14 +1,15 @@
-import { MOCK_SEARCH_RESPONSE } from "./mock";
+import { getMockSearchResponse } from "./mock";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
-  // Check if mock mode is enabled via feature flag
   const useMockData = process.env.ENABLE_MOCK_SEARCH === "true";
-  
+
   if (useMockData) {
-    console.log("Using mock search response");
-    await new Promise(resolve => setTimeout(resolve, 500));
-    return new Response(JSON.stringify(MOCK_SEARCH_RESPONSE), {
+    const body = await req.json().catch(() => ({}));
+    const userQuery = typeof body?.userQuery === "string" ? body.userQuery : "";
+    const response = getMockSearchResponse(userQuery);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return new Response(JSON.stringify(response), {
       status: 200,
       headers: { "content-type": "application/json" },
     });

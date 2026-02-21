@@ -8,6 +8,9 @@ import {
   getImagePath,
   getRandomShuffleImages,
 } from "../../../lib/utils";
+import { useExtractFeatures } from "../../../hooks/useExtractFeatures";
+import { executeSearchRequest, cacheSearchResult } from "../../../lib/searchFlow";
+import { getSearchResult, setSearchResult } from "../../../lib/cache";
 import ConstituencyModal from "../../../components/ui/ConstituencyModal";
 import Map from "../../../components/ui/Map";
 import ConstituencyListItem from "../../../components/ui/ConstituencyListItem";
@@ -41,6 +44,17 @@ export default function SearchResults() {
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
   const buttonRefs = useRef(new globalThis.Map<string, HTMLButtonElement>());
+
+  const searchInputValueRef = useRef("");
+
+  useEffect(() => {
+    searchInputValueRef.current = searchInputValue;
+  }, [searchInputValue]);
+
+  const { getExtractedFeaturesForQuery, scheduleDebouncedExtract } = useExtractFeatures(
+    3000,
+    searchInputValueRef
+  );
 
   // Loading text animation effect
   useEffect(() => {
@@ -159,6 +173,26 @@ export default function SearchResults() {
     router.replace(url.toString());
   };
 
+  const performSearch = useCallback(
+    async (query: string, extractedFeatures: Record<string, unknown>) => {
+      const trimmed = query.trim();
+      if (!trimmed) return;
+
+      setIsLoading(true);
+
+      try {
+        const data = await executeSearchRequest(trimmed, extractedFeatures);
+        cacheSearchResult(data, trimmed);
+        window.location.href = `/search/${data.searchId}`;
+      } catch (error) {
+        console.error("Search failed:", error);
+        setIsLoading(false);
+        redirectToError();
+      }
+    },
+    []
+  );
+
   // Load search results from sessionStorage or API when component mounts
   useEffect(() => {
     if (!searchId) {
@@ -169,11 +203,9 @@ export default function SearchResults() {
     setIsLoading(true);
 
     const loadSearchResults = async () => {
-      const cacheKey = `search-${searchId}`;
-      const cachedData = sessionStorage.getItem(cacheKey);
-      
+      const cachedData = getSearchResult(searchId);
+
       if (cachedData) {
-        // Try sessionStorage first
         try {
           const data = JSON.parse(cachedData);
           applySearchData(data);
@@ -184,7 +216,6 @@ export default function SearchResults() {
         return;
       }
 
-      // No cached data - fetch from API
       try {
         const res = await fetch(`/api/search/${searchId}`, {
           credentials: "include",
@@ -196,11 +227,9 @@ export default function SearchResults() {
         }
 
         const data = await res.json();
-        
-        // Apply the same validation and state updates
+
         if (applySearchData(data)) {
-          // Cache the fetched data for future use
-          sessionStorage.setItem(cacheKey, JSON.stringify({ ...data, userQuery: data.userQuery ?? "" }));
+          setSearchResult(searchId, { ...data, userQuery: data.userQuery ?? "" });
         }
       } catch (error) {
         console.error("Error fetching search data:", error);
@@ -262,12 +291,20 @@ export default function SearchResults() {
     return searchResults.map((r) => r.constituency_code).filter(Boolean);
   }, [searchResults]);
 
-  const handleSubmitSearch = useCallback(() => {
-    const trimmed = searchInputValue.trim();
-    if (!trimmed) return;
-    sessionStorage.setItem("pending-search-query", trimmed);
-    window.location.href = "/";
-  }, [searchInputValue]);
+  const handleSubmitSearch = useCallback(async () => {
+    const query = searchInputValue.trim();
+    if (!query) return;
+    const extractedFeatures = await getExtractedFeaturesForQuery(query);
+    performSearch(query, extractedFeatures);
+  }, [searchInputValue, getExtractedFeaturesForQuery, performSearch]);
+
+  const handleSearchInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      setSearchInputValue(e.target.value);
+      scheduleDebouncedExtract();
+    },
+    [scheduleDebouncedExtract]
+  );
 
   const handleClearSearch = useCallback(() => {
     setSearchInputValue("");
@@ -344,7 +381,7 @@ export default function SearchResults() {
                       className="search-input"
                       rows={4}
                       value={searchInputValue}
-                      onChange={(e) => setSearchInputValue(e.target.value)}
+                      onChange={handleSearchInputChange}
                       onKeyDown={handleSearchKeyDown}
                       placeholder="Search again..."
                     />

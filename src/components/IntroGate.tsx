@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { setIntroAnimationSeen } from "@/lib/cache";
 
 export default function IntroGate({
   hasSeen,
@@ -9,14 +10,13 @@ export default function IntroGate({
   hasSeen: boolean;
   children: React.ReactNode;
 }) {
-  // Start from the server's truth — prevents any flash/hydration mismatch
   const [seen, setSeen] = useState(hasSeen);
 
   const markSeen = useCallback(() => {
     setSeen(true);
     try {
       document.cookie = "hd_seen_intro=1; Max-Age=31536000; Path=/; SameSite=Lax";
-      localStorage.setItem("homedive-has-seen-animation", "true");
+      setIntroAnimationSeen();
     } catch {}
   }, []);
 
