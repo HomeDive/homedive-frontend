@@ -425,9 +425,10 @@ export default function HomeDiveReport({
               key={c.constituency_code}
               style={[
                 styles.comparisonHeaderCell,
-                idx === 0 && styles.comparisonHeaderCellFirst,
-                idx === constituencies.length - 1 &&
-                  styles.comparisonHeaderCellLast,
+                idx === 0 ? styles.comparisonHeaderCellFirst : {},
+                idx === constituencies.length - 1
+                  ? styles.comparisonHeaderCellLast
+                  : {},
               ]}
             >
               <Text style={styles.comparisonHeaderText}>{c.name}</Text>
@@ -444,7 +445,7 @@ export default function HomeDiveReport({
               key={featureKey}
               style={[
                 styles.comparisonRow,
-                rowIdx % 2 === 1 && styles.comparisonRowAlt,
+                rowIdx % 2 === 1 ? styles.comparisonRowAlt : {},
               ]}
             >
               <View style={styles.comparisonLabelCell}>
