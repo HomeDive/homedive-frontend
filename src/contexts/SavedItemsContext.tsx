@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth } from "./AuthContext";
+import { logger } from "../lib/logger";
 
 export interface SavedResult {
   constituencyName: string;
@@ -76,10 +77,10 @@ export function SavedItemsProvider({
         // User not authenticated, clear saved items
         setSavedItems(new Map());
       } else {
-        console.error("Failed to fetch saved items:", res.status);
+        logger.warn("Failed to fetch saved items", { status: res.status });
       }
     } catch (error) {
-      console.error("Failed to fetch saved items:", error);
+      logger.error("Failed to fetch saved items", error);
     } finally {
       setIsLoading(false);
     }

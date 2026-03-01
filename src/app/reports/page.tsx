@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLoginModal } from "@/contexts/LoginModalContext";
+import { useToast } from "@/contexts/ToastContext";
 import { CONSTITUENCY_CODE_TO_NAME } from "@/lib/constants";
+import { logger } from "@/lib/logger";
 import ReportModal from "@/components/ui/ReportModal";
 import "../../styles/components/reports.css";
 
@@ -13,6 +15,7 @@ const TEST_CONSTITUENCY_CODES = ["E14001290", "E14001260", "E14001310"];
 export default function Reports() {
   const { user, loading } = useAuth();
   const { openLogin } = useLoginModal();
+  const { showErrorToast } = useToast();
   const hasCheckedAuthRef = useRef(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -88,12 +91,13 @@ export default function Reports() {
 
         setIsModalOpen(false);
       } catch (err) {
-        console.error("Report generation failed:", err);
+        logger.error("Report generation failed", err);
+        showErrorToast("Failed to generate report");
       } finally {
         setGenerating(false);
       }
     },
-    [user, fetchMetadata]
+    [user, fetchMetadata, showErrorToast]
   );
 
   return (

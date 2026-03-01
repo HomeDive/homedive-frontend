@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { logger } from "@/lib/logger";
 
 
 interface MapProps {
@@ -432,7 +433,7 @@ export default function Map({
               }
             }
           } catch (error) {
-            console.error("Error fitting bounds to results:", error);
+            logger.warn("Error fitting map bounds", error);
           }
         }, 100);
       };

@@ -6,12 +6,14 @@ import { allImages, placeholderExamples } from "../lib/constants";
 import { getImagePath, getRandomShuffleImages } from "../lib/utils";
 import { SearchLoadingOverlay } from "../components/ui/SearchLoadingOverlay";
 import { useExtractFeatures } from "../hooks/useExtractFeatures";
+import { useToast } from "../contexts/ToastContext";
 import {
   executeSearchRequest,
   cacheSearchResult,
   getExtractedFeaturesForQuery,
 } from "../lib/searchFlow";
 import { getPendingSearchQuery, clearPendingSearchQuery } from "../lib/cache";
+import { logger } from "../lib/logger";
 
 export default function Home() {
   const searchInputRef = useRef<HTMLTextAreaElement>(null);
@@ -30,6 +32,7 @@ export default function Home() {
   const [isSearchLoading, setIsSearchLoading] = useState(false);
   const [shuffleImages, setShuffleImages] = useState<string[]>([]);
   const [searchExtractedFeatures, setSearchExtractedFeatures] = useState<Record<string, unknown> | null>(null);
+  const { showErrorToast } = useToast();
 
   const { scheduleDebouncedExtract, queryRef: extractQueryRef } = useExtractFeatures(3000);
 
@@ -154,10 +157,11 @@ export default function Home() {
       cacheSearchResult(data, trimmed);
       window.location.href = `/search/${data.searchId}`;
     } catch (error) {
-      console.error("Search failed:", error);
+      logger.error("Search failed", error);
       setIsSearchLoading(false);
       setSearchExtractedFeatures(null);
       setShowError(true);
+      showErrorToast("Search failed. Please try again.");
     }
   };
 
@@ -184,6 +188,7 @@ export default function Home() {
     } catch {
       setIsPreparingSearch(false);
       setShowError(true);
+      showErrorToast("Search failed. Please try again.");
     }
   };
 

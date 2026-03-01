@@ -13,11 +13,14 @@ import { SearchLoadingOverlay } from "../../../components/ui/SearchLoadingOverla
 import ConstituencyModal from "../../../components/ui/ConstituencyModal";
 import Map from "../../../components/ui/Map";
 import ConstituencyListItem from "../../../components/ui/ConstituencyListItem";
+import { useToast } from "../../../contexts/ToastContext";
+import { logger } from "../../../lib/logger";
 
 export default function SearchResults() {
   const params = useParams();
   const router = useRouter();
   const searchId = params.search_id as string;
+  const { showErrorToast } = useToast();
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
@@ -61,7 +64,8 @@ export default function SearchResults() {
       data.results.length === 0 ||
       !data.resultsSummary
     ) {
-      console.log("Invalid search data");
+      logger.warn("Invalid search data");
+      showErrorToast("Search data is unavailable. Please run a new search.");
       const url = new URL("/", window.location.origin);
       url.searchParams.set("error", "expired");
       router.replace(url.toString());
@@ -77,7 +81,8 @@ export default function SearchResults() {
         result.sampleFeatures.length === 0
     );
     if (hasInvalidResults) {
-      console.log("Invalid result format in search data");
+      logger.warn("Invalid search result format");
+      showErrorToast("Search data is unavailable. Please run a new search.");
       const url = new URL("/", window.location.origin);
       url.searchParams.set("error", "expired");
       router.replace(url.toString());
@@ -114,15 +119,16 @@ export default function SearchResults() {
         const data = await executeSearchRequest(trimmed, extractedFeatures);
         cacheSearchResult(data, trimmed);
         window.location.href = `/search/${data.searchId}`;
-      } catch (error) {
-        console.error("Search failed:", error);
+    } catch (error) {
+        logger.error("Search failed", error);
+        showErrorToast("Search failed. Please try again.");
         setIsLoading(false);
         setLoadingShuffleImages([]);
         setLoadingExtractedFeatures(null);
         redirectToError();
       }
     },
-    []
+    [showErrorToast]
   );
 
   // Load search results from sessionStorage or API when component mounts
@@ -142,7 +148,8 @@ export default function SearchResults() {
           const data = JSON.parse(cachedData);
           applySearchData(data);
         } catch (error) {
-          console.error("Error parsing cached data:", error);
+          logger.warn("Error parsing cached search data", error);
+          showErrorToast("Cached search data is invalid. Please run a new search.");
           redirectToError();
         }
         return;
@@ -164,13 +171,14 @@ export default function SearchResults() {
           setSearchResult(searchId, { ...data, userQuery: data.userQuery ?? "" });
         }
       } catch (error) {
-        console.error("Error fetching search data:", error);
+        logger.error("Error fetching search data", error);
+        showErrorToast("Unable to load this search. Please try again.");
         redirectToError();
       }
     };
 
     loadSearchResults();
-  }, [searchId, router]);
+  }, [searchId, router, showErrorToast]);
 
   // Scroll detection for list container fades
   useEffect(() => {

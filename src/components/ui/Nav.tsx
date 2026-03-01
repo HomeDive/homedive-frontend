@@ -8,6 +8,8 @@ import { pillWidths } from "../../lib/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLoginModal } from "@/contexts/LoginModalContext";
 import { useSavedItems } from "@/contexts/SavedItemsContext";
+import { useToast } from "@/contexts/ToastContext";
+import { logger } from "@/lib/logger";
 import LoginModal from "./LoginModal";
 
 export default function Nav() {
@@ -19,6 +21,7 @@ export default function Nav() {
   const { user, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const { savedItems } = useSavedItems();
+  const { showErrorToast } = useToast();
   const isSignedIn = !!user;
   const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -35,7 +38,8 @@ export default function Nav() {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err) {
-      console.error("Failed to copy:", err);
+      logger.warn("Failed to copy invitation link", err);
+      showErrorToast("Could not copy invitation link");
     }
   };
 

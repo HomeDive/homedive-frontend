@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { getFeatureIcon } from "../icons/feature-icons";
 import { FEATURE_LABELS } from "../../lib/constants";
 import { formatFeatureValue, getImagePath, getBucketClass } from "../../lib/utils";
+import { logger } from "../../lib/logger";
+import { useToast } from "../../contexts/ToastContext";
 
 interface Feature {
   name: string;
@@ -37,6 +39,7 @@ export default function ConstituencyModal({
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
+  const { showErrorToast } = useToast();
 
   // Handle close with animation
   const handleClose = () => {
@@ -111,8 +114,9 @@ export default function ConstituencyModal({
         if (cancelled) return;
         setMetadata(payload);
       } catch (error) {
-        console.error("ConstituencyModal metadata fetch:", error);
+        logger.error("ConstituencyModal metadata fetch failed", error);
         if (!cancelled) {
+          showErrorToast("Unable to load constituency details");
           setMetadataError(
             error instanceof Error ? error.message : "Failed to load constituency details"
           );
@@ -124,7 +128,7 @@ export default function ConstituencyModal({
 
     fetchMetadata();
     return () => { cancelled = true; };
-  }, [isOpen, constituency?.constituency_code]);
+  }, [isOpen, constituency?.constituency_code, showErrorToast]);
 
   if (!isOpen || !constituency) return null;
 

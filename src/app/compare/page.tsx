@@ -7,6 +7,8 @@ import "../../styles/components/results.css";
 import { allImages, ALL_CONSTITUENCY_NAMES, CONSTITUENCY_NAME_TO_CODE, FEATURE_LABELS } from "../../lib/constants";
 import { getImagePath, formatFeatureValue, getBucketClass } from "../../lib/utils";
 import { getFeatureIcon } from "../../components/icons/feature-icons";
+import { useToast } from "../../contexts/ToastContext";
+import { logger } from "../../lib/logger";
 
 interface ConstituencyData {
   constituency_code: string;
@@ -22,6 +24,7 @@ interface Feature {
 }
 
 export default function Compare() {
+  const { showErrorToast } = useToast();
   const [prefetchedImages, setPrefetchedImages] = useState<string[]>([]);
   const [shuffledImages, setShuffledImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -77,7 +80,8 @@ export default function Compare() {
         ...metadata,
       } as ConstituencyData;
     } catch (error) {
-      console.error("Error fetching constituency data:", error);
+      logger.warn("Failed to fetch constituency data", error);
+      showErrorToast("Unable to fetch constituency data");
       return null;
     }
   };
