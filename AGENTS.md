@@ -44,3 +44,4 @@ Frontend does not read data artifacts directly. It consumes backend APIs and til
 - Pushes to `main` must contain only merge commits (commits created by merging a branch into `main`).
 - Agents must never merge into `main` automatically; the user must review and approve first.
 - Never bypass `main` policy checks with `--no-verify` or any other bypass mechanism.
+- Delete git branches after they are merged into another branch and are no longer needed.
