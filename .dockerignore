@@ -1,0 +1,9 @@
+.git
+.gitignore
+.next
+coverage
+node_modules
+test-results
+playwright-report
+dist
+.DS_Store
