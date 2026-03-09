@@ -43,3 +43,4 @@ Frontend does not read data artifacts directly. It consumes backend APIs and til
 - Do all work on feature branches.
 - Pushes to `main` must contain only merge commits (commits created by merging a branch into `main`).
 - Agents must never merge into `main` automatically; the user must review and approve first.
+- Never bypass `main` policy checks with `--no-verify` or any other bypass mechanism.
