@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { SavedItemsProvider } from "../../contexts/SavedItemsContext";
+import { SavedItemsProvider } from '../../contexts/SavedItemsContext';
 
 export function SavedItemsProviderWrapper({
   children,

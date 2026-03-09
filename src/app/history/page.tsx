@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { SearchHistoryItem } from "@/lib/constants";
-import { useLoginModal } from "@/contexts/LoginModalContext";
-import { useAuth } from "@/contexts/AuthContext";
-import "../../styles/components/history.css";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { SearchHistoryItem } from '@/lib/constants';
+import { useLoginModal } from '@/contexts/LoginModalContext';
+import { useAuth } from '@/contexts/AuthContext';
+import '../../styles/components/history.css';
 
 export default function History() {
   const { openLogin } = useLoginModal();
@@ -37,8 +37,8 @@ export default function History() {
       try {
         setIsLoading(true);
         setError(null);
-        const res = await fetch("/api/searches", {
-          credentials: "include",
+        const res = await fetch('/api/searches', {
+          credentials: 'include',
         });
 
         if (!res.ok) {
@@ -57,7 +57,9 @@ export default function History() {
 
         setSearches(searchesArray);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load search history");
+        setError(
+          err instanceof Error ? err.message : 'Failed to load search history',
+        );
       } finally {
         setIsLoading(false);
       }
@@ -66,8 +68,9 @@ export default function History() {
     fetchSearches();
   }, [loading, user]);
 
-  const getSearchId = (item: SearchHistoryItem): string => item.searchId ?? "";
-  const getUserQuery = (item: SearchHistoryItem): string => item.userQuery ?? "";
+  const getSearchId = (item: SearchHistoryItem): string => item.searchId ?? '';
+  const getUserQuery = (item: SearchHistoryItem): string =>
+    item.userQuery ?? '';
 
   return (
     <div className="page-wrapper is-fade-in">
@@ -99,19 +102,24 @@ export default function History() {
                     {searches.map((item, index) => {
                       const searchId = getSearchId(item);
                       const userQuery = getUserQuery(item);
-                      
+
                       return (
                         <tr key={searchId || index}>
                           <td className="body-small neutral-800">
                             {searchId ? (
-                              <Link href={`/search/${searchId}`} className="history-link">
+                              <Link
+                                href={`/search/${searchId}`}
+                                className="history-link"
+                              >
                                 {searchId}
                               </Link>
                             ) : (
-                              "-"
+                              '-'
                             )}
                           </td>
-                          <td className="body-small neutral-800">{userQuery || "-"}</td>
+                          <td className="body-small neutral-800">
+                            {userQuery || '-'}
+                          </td>
                         </tr>
                       );
                     })}

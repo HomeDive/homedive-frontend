@@ -1,8 +1,14 @@
-"use client";
+'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { useAuth } from "./AuthContext";
-import { logger } from "../lib/logger";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
+import { useAuth } from './AuthContext';
+import { logger } from '../lib/logger';
 
 export interface SavedResult {
   constituencyName: string;
@@ -22,20 +28,20 @@ interface SavedItemsContextType {
 }
 
 const SavedItemsContext = createContext<SavedItemsContextType | undefined>(
-  undefined
+  undefined,
 );
 
 // Helper to format constituency name (matches utils.ts)
 const formatConstituencyName = (name: string): string => {
-  return name.replace(/\s+and\s+/g, " & ");
+  return name.replace(/\s+and\s+/g, ' & ');
 };
 
 // Map API response to SavedResult format
 const mapApiResponseToSavedResult = (item: any): SavedResult => {
-  const constituencyName = item.constituency_name || item.name || "";
+  const constituencyName = item.constituency_name || item.name || '';
   return {
     constituencyName,
-    constituency_code: item.constituency_code || "",
+    constituency_code: item.constituency_code || '',
     displayName: formatConstituencyName(constituencyName),
   };
 };
@@ -46,7 +52,7 @@ export function SavedItemsProvider({
   children: React.ReactNode;
 }) {
   const [savedItems, setSavedItems] = useState<Map<string, SavedResult>>(
-    new Map()
+    new Map(),
   );
   const [isLoading, setIsLoading] = useState(false);
   const { user, loading: authLoading } = useAuth();
@@ -59,9 +65,9 @@ export function SavedItemsProvider({
 
     setIsLoading(true);
     try {
-      const res = await fetch("/api/user/likes", {
-        method: "GET",
-        credentials: "include",
+      const res = await fetch('/api/user/likes', {
+        method: 'GET',
+        credentials: 'include',
       });
 
       if (res.status === 200) {
@@ -77,10 +83,10 @@ export function SavedItemsProvider({
         // User not authenticated, clear saved items
         setSavedItems(new Map());
       } else {
-        logger.warn("Failed to fetch saved items", { status: res.status });
+        logger.warn('Failed to fetch saved items', { status: res.status });
       }
     } catch (error) {
-      logger.error("Failed to fetch saved items", error);
+      logger.error('Failed to fetch saved items', error);
     } finally {
       setIsLoading(false);
     }
@@ -113,7 +119,7 @@ export function SavedItemsProvider({
     setSavedItems((prev) => {
       const newMap = new Map(prev);
       const wasSaved = newMap.has(result.constituencyName);
-      
+
       if (wasSaved) {
         newMap.delete(result.constituencyName);
       } else {
@@ -152,7 +158,7 @@ export function SavedItemsProvider({
 export function useSavedItems() {
   const context = useContext(SavedItemsContext);
   if (context === undefined) {
-    throw new Error("useSavedItems must be used within a SavedItemsProvider");
+    throw new Error('useSavedItems must be used within a SavedItemsProvider');
   }
   return context;
 }

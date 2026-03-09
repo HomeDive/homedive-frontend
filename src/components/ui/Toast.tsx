@@ -1,10 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useState, useImperativeHandle, forwardRef } from "react";
+import { useEffect, useState, useImperativeHandle, forwardRef } from 'react';
 
 interface ToastProps {
-  type: "save" | "unsave" | "error";
-  result?: { constituencyName: string; constituency_code: string; displayName: string };
+  type: 'save' | 'unsave' | 'error';
+  result?: {
+    constituencyName: string;
+    constituency_code: string;
+    displayName: string;
+  };
   onUndo?: () => void;
   onClose: () => void;
   shouldExit?: boolean;
@@ -16,7 +20,16 @@ export interface ToastHandle {
 }
 
 export const Toast = forwardRef<ToastHandle, ToastProps>(
-  ({ type, onUndo, onClose, shouldExit = false, message = "Something went wrong" }, ref) => {
+  (
+    {
+      type,
+      onUndo,
+      onClose,
+      shouldExit = false,
+      message = 'Something went wrong',
+    },
+    ref,
+  ) => {
     const [isVisible, setIsVisible] = useState(false);
     const [isExiting, setIsExiting] = useState(false);
 
@@ -69,11 +82,11 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
       }
     };
 
-    if (type === "save") {
+    if (type === 'save') {
       return (
         <div
-          className={`save-toast ${isVisible && !isExiting ? "visible" : ""} ${
-            isExiting ? "exiting" : ""
+          className={`save-toast ${isVisible && !isExiting ? 'visible' : ''} ${
+            isExiting ? 'exiting' : ''
           }`}
         >
           <svg
@@ -97,14 +110,14 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
       );
     }
 
-    if (type === "error") {
+    if (type === 'error') {
       return (
         <div
-          className={`error-toast ${isVisible && !isExiting ? "visible" : ""} ${
-            isExiting ? "exiting" : ""
+          className={`error-toast ${isVisible && !isExiting ? 'visible' : ''} ${
+            isExiting ? 'exiting' : ''
           }`}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
@@ -119,7 +132,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
                 strokeLinecap="round"
               />
             </svg>
-            <span className="label-small" style={{ color: "#710E21" }}>
+            <span className="label-small" style={{ color: '#710E21' }}>
               {message}
             </span>
           </div>
@@ -129,11 +142,11 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
 
     return (
       <div
-        className={`unsave-toast ${isVisible && !isExiting ? "visible" : ""} ${
-          isExiting ? "exiting" : ""
+        className={`unsave-toast ${isVisible && !isExiting ? 'visible' : ''} ${
+          isExiting ? 'exiting' : ''
         }`}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="20"
@@ -148,16 +161,18 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
               strokeLinecap="round"
             />
           </svg>
-          <span className="label-small" style={{ color: "#710E21" }}>
+          <span className="label-small" style={{ color: '#710E21' }}>
             Constituency removed from favourites.
           </span>
         </div>
-        <button className="toast-undo-button" onClick={handleUndo} type="button">
-          <span className="label-x-small neutral-900">
-            Undo
-          </span>
+        <button
+          className="toast-undo-button"
+          onClick={handleUndo}
+          type="button"
+        >
+          <span className="label-x-small neutral-900">Undo</span>
         </button>
       </div>
     );
-  }
+  },
 );

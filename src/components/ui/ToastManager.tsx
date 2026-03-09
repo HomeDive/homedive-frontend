@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { Toast } from "./Toast";
-import { useToast } from "../../contexts/ToastContext";
+import { Toast } from './Toast';
+import { useToast } from '../../contexts/ToastContext';
 
 export function ToastManager() {
   const { toasts, removeToast } = useToast();

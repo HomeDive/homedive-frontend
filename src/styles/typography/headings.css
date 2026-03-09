@@ -1,6 +1,6 @@
 /* Heading Styles - SF Pro Display */
 .heading-large {
-  font-family: "SF Pro Display", sans-serif;
+  font-family: 'SF Pro Display', sans-serif;
   font-size: 20px;
   line-height: 28px;
   font-weight: 500;
@@ -8,7 +8,7 @@
 }
 
 .heading-medium {
-  font-family: "SF Pro Display", sans-serif;
+  font-family: 'SF Pro Display', sans-serif;
   font-size: 18px;
   line-height: 24px;
   font-weight: 500;
@@ -16,7 +16,7 @@
 }
 
 .heading-small {
-  font-family: "SF Pro Display", sans-serif;
+  font-family: 'SF Pro Display', sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;

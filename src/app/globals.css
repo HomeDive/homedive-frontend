@@ -5,48 +5,48 @@ html {
 
 /* Font Face Declarations */
 @font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display-medium.woff2") format("woff2");
+  font-family: 'SF Pro Display';
+  src: url('/fonts/sf-pro-display-medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "SF Pro";
-  src: url("/fonts/sf-pro-text-medium.woff2") format("woff2");
+  font-family: 'SF Pro';
+  src: url('/fonts/sf-pro-text-medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "SF Pro";
-  src: url("/fonts/sf-pro-text-regular.woff2") format("woff2");
+  font-family: 'SF Pro';
+  src: url('/fonts/sf-pro-text-regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 /* Import Typography and Design System */
-@import url("../styles/typography/display.css");
-@import url("../styles/typography/headings.css");
-@import url("../styles/typography/labels.css");
-@import url("../styles/typography/body.css");
-@import url("../styles/variables/design-system.css");
-@import url("../styles/variables/colour.css");
-@import url("../styles/layout/flex.css");
-@import url("../styles/components/utilities.css");
-@import url("../styles/components/page-load.css");
-@import url("../styles/components/mini-cards.css");
-@import url("../styles/components/hero-badge.css");
-@import url("../styles/components/search.css");
-@import url("../styles/components/search-load.css");
-@import url("../styles/components/results.css");
-@import url("../styles/components/auth.css");
-@import url("../styles/components/nav.css");
-@import url("../styles/components/footer.css");
-@import url("../styles/components/toast.css");
+@import url('../styles/typography/display.css');
+@import url('../styles/typography/headings.css');
+@import url('../styles/typography/labels.css');
+@import url('../styles/typography/body.css');
+@import url('../styles/variables/design-system.css');
+@import url('../styles/variables/colour.css');
+@import url('../styles/layout/flex.css');
+@import url('../styles/components/utilities.css');
+@import url('../styles/components/page-load.css');
+@import url('../styles/components/mini-cards.css');
+@import url('../styles/components/hero-badge.css');
+@import url('../styles/components/search.css');
+@import url('../styles/components/search-load.css');
+@import url('../styles/components/results.css');
+@import url('../styles/components/auth.css');
+@import url('../styles/components/nav.css');
+@import url('../styles/components/footer.css');
+@import url('../styles/components/toast.css');
 
 /* Layout Components */
 .page-wrapper {

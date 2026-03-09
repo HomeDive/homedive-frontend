@@ -1,40 +1,44 @@
-import { getMockMetadata } from "@/app/api/search/mock";
-import { createClient } from "@/lib/supabase/server";
+import { getMockMetadata } from '@/app/api/search/mock';
+import { createClient } from '@/lib/supabase/server';
 
 export async function GET(
   _req: Request,
-  { params }: { params: Promise<{ constituency_code: string }> }
+  { params }: { params: Promise<{ constituency_code: string }> },
 ) {
   const { constituency_code } = await params;
 
-  if (process.env.ENABLE_MOCK_SEARCH === "true") {
+  if (process.env.ENABLE_MOCK_SEARCH === 'true') {
     const mock = getMockMetadata(constituency_code);
     if (mock) {
       return new Response(JSON.stringify(mock), {
         status: 200,
-        headers: { "content-type": "application/json" },
+        headers: { 'content-type': 'application/json' },
       });
     }
     return new Response(
-      JSON.stringify({ error: "Mock metadata not available for this constituency" }),
-      { status: 404, headers: { "content-type": "application/json" } }
+      JSON.stringify({
+        error: 'Mock metadata not available for this constituency',
+      }),
+      { status: 404, headers: { 'content-type': 'application/json' } },
     );
   }
 
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) {
-    return new Response(JSON.stringify({ error: "API_BASE_URL is not set" }), {
+    return new Response(JSON.stringify({ error: 'API_BASE_URL is not set' }), {
       status: 500,
-      headers: { "content-type": "application/json" },
+      headers: { 'content-type': 'application/json' },
     });
   }
 
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/metadata/${constituency_code}`;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/metadata/${constituency_code}`;
 
   const res = await fetch(upstreamUrl, {
-    method: "GET",
+    method: 'GET',
     headers: {
       ...(session?.access_token && {
         authorization: `Bearer ${session.access_token}`,
@@ -47,7 +51,7 @@ export async function GET(
   return new Response(text, {
     status: res.status,
     headers: {
-      "content-type": res.headers.get("content-type") ?? "application/json",
+      'content-type': res.headers.get('content-type') ?? 'application/json',
     },
   });
 }

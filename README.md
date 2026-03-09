@@ -29,17 +29,18 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-
 ## Run with Docker
 
 You can build and run this app in a Docker container:
 
 Build:
+
 ```sh
 docker build -t homedive .
 ```
 
 Run:
+
 ```sh
 docker run -p 3000:3000 --rm homedive
 ```
@@ -51,21 +52,37 @@ In `homedive-data`, build the required `.mbtiles` file, then refer to `homedive-
 ## Tests
 
 Install deps:
+
 ```bash
 npm install
 ```
 
 Run unit tests:
+
 ```bash
 npm run test:unit
 ```
 
+Run lint checks:
+
+```bash
+npm run lint
+```
+
+Run formatting checks:
+
+```bash
+npm run format:check
+```
+
 Run integration tests:
+
 ```bash
 npm run test:integration
 ```
 
 Run e2e tests:
+
 ```bash
 npm run test:e2e
 ```

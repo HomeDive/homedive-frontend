@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useRef, useState, useCallback } from "react";
-import { getFeatureIcon } from "../icons/feature-icons";
-import { getImagePath, getBucketClass } from "../../lib/utils";
-import { useSavedItems } from "../../contexts/SavedItemsContext";
-import { useToast } from "../../contexts/ToastContext";
-import { useLoginModal } from "@/contexts/LoginModalContext";
+import { useRef, useState, useCallback } from 'react';
+import { getFeatureIcon } from '../icons/feature-icons';
+import { getImagePath, getBucketClass } from '../../lib/utils';
+import { useSavedItems } from '../../contexts/SavedItemsContext';
+import { useToast } from '../../contexts/ToastContext';
+import { useLoginModal } from '@/contexts/LoginModalContext';
 
 interface ConstituencyListItemProps {
   result: any;
@@ -26,7 +26,7 @@ export default function ConstituencyListItem({
   const itemRef = useRef<HTMLDivElement>(null);
   const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
 
-  const imagePath = getImagePath(result.constituency_code, "hq");
+  const imagePath = getImagePath(result.constituency_code, 'hq');
 
   const handleCardClick = () => {
     onCardClick();
@@ -52,27 +52,32 @@ export default function ConstituencyListItem({
 
       setInFlightCodes((prev) => new Set(prev).add(code));
       try {
-        const method = wasSaved ? "DELETE" : "PUT";
-        const res = await fetch(
-          `/api/user/likes/${encodeURIComponent(code)}`,
-          { method, credentials: "include" }
-        );
+        const method = wasSaved ? 'DELETE' : 'PUT';
+        const res = await fetch(`/api/user/likes/${encodeURIComponent(code)}`, {
+          method,
+          credentials: 'include',
+        });
 
         if (res.status === 204) {
           await refreshSavedItems();
           if (wasSaved) {
-            showToast("unsave", savedResult, async () => {
+            showToast('unsave', savedResult, async () => {
               const r = await fetch(
                 `/api/user/likes/${encodeURIComponent(code)}`,
-                { method: "PUT", credentials: "include" }
+                { method: 'PUT', credentials: 'include' },
               );
               if (r.ok) {
                 await refreshSavedItems();
                 requestAnimationFrame(() => {
-                  const button = buttonRefs.current.get(result.constituencyName);
+                  const button = buttonRefs.current.get(
+                    result.constituencyName,
+                  );
                   if (button) {
-                    button.classList.add("animate-click");
-                    setTimeout(() => button.classList.remove("animate-click"), 400);
+                    button.classList.add('animate-click');
+                    setTimeout(
+                      () => button.classList.remove('animate-click'),
+                      400,
+                    );
                   }
                 });
               } else if (r.status === 401) {
@@ -80,7 +85,7 @@ export default function ConstituencyListItem({
               }
             });
           } else {
-            showToast("save", savedResult);
+            showToast('save', savedResult);
           }
         } else if (res.status === 401) {
           if (wasSaved) saveItem(savedResult);
@@ -89,12 +94,12 @@ export default function ConstituencyListItem({
         } else {
           if (wasSaved) saveItem(savedResult);
           else unsaveItem(result.constituencyName);
-          showErrorToast("Something went wrong");
+          showErrorToast('Something went wrong');
         }
       } catch {
         if (wasSaved) saveItem(savedResult);
         else unsaveItem(result.constituencyName);
-        showErrorToast("Something went wrong");
+        showErrorToast('Something went wrong');
       } finally {
         setInFlightCodes((prev) => {
           const next = new Set(prev);
@@ -115,13 +120,13 @@ export default function ConstituencyListItem({
       openLogin,
       buttonRefs,
       refreshSavedItems,
-    ]
+    ],
   );
 
   return (
     <div
       ref={itemRef}
-      className={`result-compressed-wrapper ${isSelected ? "selected" : ""}`}
+      className={`result-compressed-wrapper ${isSelected ? 'selected' : ''}`}
       onClick={handleCardClick}
     >
       <div className="result-compressed-image-wrapper">
@@ -138,7 +143,7 @@ export default function ConstituencyListItem({
             }
           }}
           className={`saved-button ${
-            isSaved(result.constituencyName) ? "saved" : ""
+            isSaved(result.constituencyName) ? 'saved' : ''
           }`}
           onClick={handleSaveClick}
           disabled={inFlightCodes.has(result.constituency_code)}
@@ -178,9 +183,7 @@ export default function ConstituencyListItem({
         </button>
       </div>
       <div className="flex-v-2 lhs side-padding-12">
-        <div className="heading-medium neutral-950">
-          {result.displayName}
-        </div>
+        <div className="heading-medium neutral-950">{result.displayName}</div>
         <div className="body-small neutral-600">
           This constituency is a vibrant and well-connected constituency, known
           for its riverside charm, thriving local communities, and proximity to
@@ -189,42 +192,50 @@ export default function ConstituencyListItem({
       </div>
       <div className="flex-v-10 lhs side-padding-12">
         <div className="flex-h-10">
-          {result.features.slice(0, 2).map((feature: any, featureIndex: number) => (
-            <div key={featureIndex} className="feature-pair flex-h-4">
-              <div className="feature-name-badge">
-                <div className="feature-icon">
-                  {getFeatureIcon(feature.name)}
+          {result.features
+            .slice(0, 2)
+            .map((feature: any, featureIndex: number) => (
+              <div key={featureIndex} className="feature-pair flex-h-4">
+                <div className="feature-name-badge">
+                  <div className="feature-icon">
+                    {getFeatureIcon(feature.name)}
+                  </div>
+                  <div className="label-x-small neutral-900">
+                    {feature.displayName}
+                  </div>
                 </div>
-                <div className="label-x-small neutral-900">
-                  {feature.displayName}
+                <div
+                  className={`feature-score-badge ${getBucketClass(feature.bucket, feature.displayValue)}`}
+                >
+                  <div className="label-x-small neutral-0">
+                    {feature.displayValue}
+                  </div>
                 </div>
               </div>
-              <div className={`feature-score-badge ${getBucketClass(feature.bucket, feature.displayValue)}`}>
-                <div className="label-x-small neutral-0">
-                  {feature.displayValue}
-                </div>
-              </div>
-            </div>
-          ))}
+            ))}
         </div>
         <div className="flex-h-10">
-          {result.features.slice(2, 4).map((feature: any, featureIndex: number) => (
-            <div key={featureIndex + 2} className="feature-pair flex-h-4">
-              <div className="feature-name-badge">
-                <div className="feature-icon">
-                  {getFeatureIcon(feature.name)}
+          {result.features
+            .slice(2, 4)
+            .map((feature: any, featureIndex: number) => (
+              <div key={featureIndex + 2} className="feature-pair flex-h-4">
+                <div className="feature-name-badge">
+                  <div className="feature-icon">
+                    {getFeatureIcon(feature.name)}
+                  </div>
+                  <div className="label-x-small neutral-900">
+                    {feature.displayName}
+                  </div>
                 </div>
-                <div className="label-x-small neutral-900">
-                  {feature.displayName}
+                <div
+                  className={`feature-score-badge ${getBucketClass(feature.bucket, feature.displayValue)}`}
+                >
+                  <div className="label-x-small neutral-0">
+                    {feature.displayValue}
+                  </div>
                 </div>
               </div>
-              <div className={`feature-score-badge ${getBucketClass(feature.bucket, feature.displayValue)}`}>
-                <div className="label-x-small neutral-0">
-                  {feature.displayValue}
-                </div>
-              </div>
-            </div>
-          ))}
+            ))}
         </div>
       </div>
     </div>

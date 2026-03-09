@@ -1,20 +1,22 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from '@/lib/supabase/server';
 
 async function proxyLikes(
   constituencyCode: string,
-  method: "PUT" | "DELETE"
+  method: 'PUT' | 'DELETE',
 ): Promise<Response> {
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) {
-    return new Response(JSON.stringify({ error: "API_BASE_URL is not set" }), {
+    return new Response(JSON.stringify({ error: 'API_BASE_URL is not set' }), {
       status: 500,
-      headers: { "content-type": "application/json" },
+      headers: { 'content-type': 'application/json' },
     });
   }
 
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  const upstreamUrl = `${baseUrl.replace(/\/$/, "")}/user/likes/${constituencyCode}`;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/user/likes/${constituencyCode}`;
 
   const res = await fetch(upstreamUrl, {
     method,
@@ -29,23 +31,23 @@ async function proxyLikes(
   return new Response(res.status === 204 ? null : text, {
     status: res.status,
     headers: {
-      "content-type": res.headers.get("content-type") ?? "application/json",
+      'content-type': res.headers.get('content-type') ?? 'application/json',
     },
   });
 }
 
 export async function PUT(
   _req: Request,
-  { params }: { params: Promise<{ constituency_code: string }> }
+  { params }: { params: Promise<{ constituency_code: string }> },
 ) {
   const { constituency_code } = await params;
-  return proxyLikes(constituency_code, "PUT");
+  return proxyLikes(constituency_code, 'PUT');
 }
 
 export async function DELETE(
   _req: Request,
-  { params }: { params: Promise<{ constituency_code: string }> }
+  { params }: { params: Promise<{ constituency_code: string }> },
 ) {
   const { constituency_code } = await params;
-  return proxyLikes(constituency_code, "DELETE");
+  return proxyLikes(constituency_code, 'DELETE');
 }

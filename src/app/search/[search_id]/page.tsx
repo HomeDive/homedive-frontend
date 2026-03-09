@@ -1,20 +1,23 @@
-"use client";
+'use client';
 
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import {
   processSearchResults,
   getRandomShuffleImages,
-} from "../../../lib/utils";
-import { useExtractFeatures } from "../../../hooks/useExtractFeatures";
-import { executeSearchRequest, cacheSearchResult } from "../../../lib/searchFlow";
-import { getSearchResult, setSearchResult } from "../../../lib/cache";
-import { SearchLoadingOverlay } from "../../../components/ui/SearchLoadingOverlay";
-import ConstituencyModal from "../../../components/ui/ConstituencyModal";
-import Map from "../../../components/ui/Map";
-import ConstituencyListItem from "../../../components/ui/ConstituencyListItem";
-import { useToast } from "../../../contexts/ToastContext";
-import { logger } from "../../../lib/logger";
+} from '../../../lib/utils';
+import { useExtractFeatures } from '../../../hooks/useExtractFeatures';
+import {
+  executeSearchRequest,
+  cacheSearchResult,
+} from '../../../lib/searchFlow';
+import { getSearchResult, setSearchResult } from '../../../lib/cache';
+import { SearchLoadingOverlay } from '../../../components/ui/SearchLoadingOverlay';
+import ConstituencyModal from '../../../components/ui/ConstituencyModal';
+import Map from '../../../components/ui/Map';
+import ConstituencyListItem from '../../../components/ui/ConstituencyListItem';
+import { useToast } from '../../../contexts/ToastContext';
+import { logger } from '../../../lib/logger';
 
 export default function SearchResults() {
   const params = useParams();
@@ -24,36 +27,40 @@ export default function SearchResults() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
-  const [loadingShuffleImages, setLoadingShuffleImages] = useState<string[]>([]);
-  const [loadingExtractedFeatures, setLoadingExtractedFeatures] = useState<Record<string, unknown> | null>(null);
-  const shuffleImages = useMemo(
-    () => getRandomShuffleImages(searchId || ""),
-    [searchId]
+  const [loadingShuffleImages, setLoadingShuffleImages] = useState<string[]>(
+    [],
   );
-  const overlayShuffleImages = loadingShuffleImages.length > 0 ? loadingShuffleImages : shuffleImages;
+  const [loadingExtractedFeatures, setLoadingExtractedFeatures] =
+    useState<Record<string, unknown> | null>(null);
+  const shuffleImages = useMemo(
+    () => getRandomShuffleImages(searchId || ''),
+    [searchId],
+  );
+  const overlayShuffleImages =
+    loadingShuffleImages.length > 0 ? loadingShuffleImages : shuffleImages;
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [resultsSummary, setResultsSummary] = useState("");
+  const [resultsSummary, setResultsSummary] = useState('');
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<string | undefined>(undefined);
+  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
+    string | undefined
+  >(undefined);
   const [showTopFade, setShowTopFade] = useState(false);
   const [showBottomFade, setShowBottomFade] = useState(true);
-  const [searchInputValue, setSearchInputValue] = useState("");
+  const [searchInputValue, setSearchInputValue] = useState('');
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
   const listContainerRef = useRef<HTMLDivElement>(null);
 
   const buttonRefs = useRef(new globalThis.Map<string, HTMLButtonElement>());
 
-  const searchInputValueRef = useRef("");
+  const searchInputValueRef = useRef('');
 
   useEffect(() => {
     searchInputValueRef.current = searchInputValue;
   }, [searchInputValue]);
 
-  const { getExtractedFeaturesForQuery, scheduleDebouncedExtract } = useExtractFeatures(
-    3000,
-    searchInputValueRef
-  );
+  const { getExtractedFeaturesForQuery, scheduleDebouncedExtract } =
+    useExtractFeatures(3000, searchInputValueRef);
 
   // Shared helper to validate and apply search data
   const applySearchData = (data: any) => {
@@ -64,10 +71,10 @@ export default function SearchResults() {
       data.results.length === 0 ||
       !data.resultsSummary
     ) {
-      logger.warn("Invalid search data");
-      showErrorToast("Search data is unavailable. Please run a new search.");
-      const url = new URL("/", window.location.origin);
-      url.searchParams.set("error", "expired");
+      logger.warn('Invalid search data');
+      showErrorToast('Search data is unavailable. Please run a new search.');
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('error', 'expired');
       router.replace(url.toString());
       return false;
     }
@@ -78,13 +85,13 @@ export default function SearchResults() {
         !result.constituencyCode ||
         !result.sampleFeatures ||
         !Array.isArray(result.sampleFeatures) ||
-        result.sampleFeatures.length === 0
+        result.sampleFeatures.length === 0,
     );
     if (hasInvalidResults) {
-      logger.warn("Invalid search result format");
-      showErrorToast("Search data is unavailable. Please run a new search.");
-      const url = new URL("/", window.location.origin);
-      url.searchParams.set("error", "expired");
+      logger.warn('Invalid search result format');
+      showErrorToast('Search data is unavailable. Please run a new search.');
+      const url = new URL('/', window.location.origin);
+      url.searchParams.set('error', 'expired');
       router.replace(url.toString());
       return false;
     }
@@ -93,7 +100,7 @@ export default function SearchResults() {
     const processedData = processSearchResults(data);
     setSearchResults(processedData.results);
     setResultsSummary(processedData.resultsSummary);
-    if (typeof data.userQuery === "string") setSearchInputValue(data.userQuery);
+    if (typeof data.userQuery === 'string') setSearchInputValue(data.userQuery);
     setIsLoading(false);
     setLoadingShuffleImages([]);
     setLoadingExtractedFeatures(null);
@@ -101,8 +108,8 @@ export default function SearchResults() {
   };
 
   const redirectToError = () => {
-    const url = new URL("/", window.location.origin);
-    url.searchParams.set("error", "expired");
+    const url = new URL('/', window.location.origin);
+    url.searchParams.set('error', 'expired');
     router.replace(url.toString());
   };
 
@@ -119,22 +126,22 @@ export default function SearchResults() {
         const data = await executeSearchRequest(trimmed, extractedFeatures);
         cacheSearchResult(data, trimmed);
         window.location.href = `/search/${data.searchId}`;
-    } catch (error) {
-        logger.error("Search failed", error);
-        showErrorToast("Search failed. Please try again.");
+      } catch (error) {
+        logger.error('Search failed', error);
+        showErrorToast('Search failed. Please try again.');
         setIsLoading(false);
         setLoadingShuffleImages([]);
         setLoadingExtractedFeatures(null);
         redirectToError();
       }
     },
-    [showErrorToast]
+    [showErrorToast],
   );
 
   // Load search results from sessionStorage or API when component mounts
   useEffect(() => {
     if (!searchId) {
-      router.replace("/");
+      router.replace('/');
       return;
     }
 
@@ -148,8 +155,10 @@ export default function SearchResults() {
           const data = JSON.parse(cachedData);
           applySearchData(data);
         } catch (error) {
-          logger.warn("Error parsing cached search data", error);
-          showErrorToast("Cached search data is invalid. Please run a new search.");
+          logger.warn('Error parsing cached search data', error);
+          showErrorToast(
+            'Cached search data is invalid. Please run a new search.',
+          );
           redirectToError();
         }
         return;
@@ -157,7 +166,7 @@ export default function SearchResults() {
 
       try {
         const res = await fetch(`/api/search/${searchId}`, {
-          credentials: "include",
+          credentials: 'include',
         });
 
         if (!res.ok) {
@@ -168,11 +177,14 @@ export default function SearchResults() {
         const data = await res.json();
 
         if (applySearchData(data)) {
-          setSearchResult(searchId, { ...data, userQuery: data.userQuery ?? "" });
+          setSearchResult(searchId, {
+            ...data,
+            userQuery: data.userQuery ?? '',
+          });
         }
       } catch (error) {
-        logger.error("Error fetching search data", error);
-        showErrorToast("Unable to load this search. Please try again.");
+        logger.error('Error fetching search data', error);
+        showErrorToast('Unable to load this search. Please try again.');
         redirectToError();
       }
     };
@@ -187,19 +199,19 @@ export default function SearchResults() {
 
     const handleListScroll = () => {
       const { scrollTop, scrollHeight, clientHeight } = container;
-      
+
       // Show top fade if scrolled down from top
       setShowTopFade(scrollTop > 10);
-      
+
       // Show bottom fade if not at bottom (with 10px threshold)
       setShowBottomFade(scrollTop + clientHeight < scrollHeight - 10);
     };
 
-    container.addEventListener("scroll", handleListScroll);
+    container.addEventListener('scroll', handleListScroll);
     handleListScroll(); // Check initial state
 
     return () => {
-      container.removeEventListener("scroll", handleListScroll);
+      container.removeEventListener('scroll', handleListScroll);
     };
   }, [searchResults]);
 
@@ -207,21 +219,21 @@ export default function SearchResults() {
   const scrollToConstituency = useCallback((constituencyCode: string) => {
     const itemElement = listItemRefs.current.get(constituencyCode);
     const container = listContainerRef.current;
-    
+
     if (itemElement && container) {
       const containerRect = container.getBoundingClientRect();
       const itemRect = itemElement.getBoundingClientRect();
       const scrollTop = container.scrollTop;
       const itemTop = itemRect.top - containerRect.top + scrollTop;
-      
+
       // Scroll to center the item in the viewport
       const itemHeight = itemRect.height;
       const containerHeight = container.clientHeight;
-      const targetScroll = itemTop - (containerHeight / 2) + (itemHeight / 2);
-      
+      const targetScroll = itemTop - containerHeight / 2 + itemHeight / 2;
+
       container.scrollTo({
         top: Math.max(0, targetScroll),
-        behavior: "smooth",
+        behavior: 'smooth',
       });
     }
   }, []);
@@ -246,28 +258,34 @@ export default function SearchResults() {
       setIsPreparingSearch(false);
       redirectToError();
     }
-  }, [searchInputValue, isPreparingSearch, isLoading, getExtractedFeaturesForQuery, performSearch]);
+  }, [
+    searchInputValue,
+    isPreparingSearch,
+    isLoading,
+    getExtractedFeaturesForQuery,
+    performSearch,
+  ]);
 
   const handleSearchInputChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setSearchInputValue(e.target.value);
       scheduleDebouncedExtract();
     },
-    [scheduleDebouncedExtract]
+    [scheduleDebouncedExtract],
   );
 
   const handleClearSearch = useCallback(() => {
-    setSearchInputValue("");
+    setSearchInputValue('');
   }, []);
 
   const handleSearchKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
         if (searchInputValue.trim()) handleSubmitSearch();
       }
     },
-    [searchInputValue, handleSubmitSearch]
+    [searchInputValue, handleSubmitSearch],
   );
 
   if (!searchId) return null;
@@ -308,9 +326,13 @@ export default function SearchResults() {
                       </div>
                       <div
                         className={`submit-search-button ${
-                          searchInputValue.trim() ? "active" : ""
-                        } ${isPreparingSearch || isLoading ? "loading" : ""}`}
-                        onClick={isPreparingSearch || isLoading ? undefined : handleSubmitSearch}
+                          searchInputValue.trim() ? 'active' : ''
+                        } ${isPreparingSearch || isLoading ? 'loading' : ''}`}
+                        onClick={
+                          isPreparingSearch || isLoading
+                            ? undefined
+                            : handleSubmitSearch
+                        }
                         aria-busy={isPreparingSearch || isLoading}
                       >
                         <span className="submit-search-button-icon">
@@ -331,7 +353,10 @@ export default function SearchResults() {
                             />
                           </svg>
                         </span>
-                        <span className="submit-search-button-spinner" aria-hidden>
+                        <span
+                          className="submit-search-button-spinner"
+                          aria-hidden
+                        >
                           <svg
                             width="16"
                             height="16"
@@ -384,7 +409,9 @@ export default function SearchResults() {
               <div className="results-map-container">
                 <Map
                   height="100%"
-                  selectedConstituencyCode={isModalOpen ? selectedConstituencyCode : undefined}
+                  selectedConstituencyCode={
+                    isModalOpen ? selectedConstituencyCode : undefined
+                  }
                   resultConstituencyCodes={resultConstituencyCodes}
                   onConstituencyClick={scrollToConstituency}
                 />
@@ -392,7 +419,9 @@ export default function SearchResults() {
                 <div className="colour-key">
                   <div className="colour-code-flex">
                     <div className="colour-code-dot outstanding"></div>
-                    <div className="colour-code-label label-medium">Outstanding</div>
+                    <div className="colour-code-label label-medium">
+                      Outstanding
+                    </div>
                   </div>
                   <div className="colour-code-flex">
                     <div className="colour-code-dot great"></div>
@@ -404,7 +433,9 @@ export default function SearchResults() {
                   </div>
                   <div className="colour-code-flex">
                     <div className="colour-code-dot average"></div>
-                    <div className="colour-code-label label-medium">Average</div>
+                    <div className="colour-code-label label-medium">
+                      Average
+                    </div>
                   </div>
                   <div className="colour-code-flex">
                     <div className="colour-code-dot poor"></div>
@@ -413,7 +444,9 @@ export default function SearchResults() {
                 </div>
               </div>
               <div className="results-list-wrapper">
-                <div className={`results-div-fade-top ${showTopFade ? 'visible' : ''}`}></div>
+                <div
+                  className={`results-div-fade-top ${showTopFade ? 'visible' : ''}`}
+                ></div>
                 <div className="results-list-container" ref={listContainerRef}>
                   {searchResults.map((result, index) => {
                     const handleCardClick = () => {
@@ -427,15 +460,24 @@ export default function SearchResults() {
                         key={result.constituency_code || index}
                         ref={(el) => {
                           if (el && result.constituency_code) {
-                            listItemRefs.current.set(result.constituency_code, el);
+                            listItemRefs.current.set(
+                              result.constituency_code,
+                              el,
+                            );
                           } else if (!result.constituency_code) {
-                            listItemRefs.current.delete(result.constituency_code || "");
+                            listItemRefs.current.delete(
+                              result.constituency_code || '',
+                            );
                           }
                         }}
                       >
                         <ConstituencyListItem
                           result={result}
-                          isSelected={isModalOpen && selectedConstituencyCode === result.constituency_code}
+                          isSelected={
+                            isModalOpen &&
+                            selectedConstituencyCode ===
+                              result.constituency_code
+                          }
                           onCardClick={handleCardClick}
                           buttonRefs={buttonRefs}
                         />
@@ -443,7 +485,9 @@ export default function SearchResults() {
                     );
                   })}
                 </div>
-                <div className={`results-div-fade ${showBottomFade ? 'visible' : ''}`}></div>
+                <div
+                  className={`results-div-fade ${showBottomFade ? 'visible' : ''}`}
+                ></div>
               </div>
             </div>
           </div>

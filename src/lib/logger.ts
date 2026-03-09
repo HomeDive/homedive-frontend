@@ -1,5 +1,5 @@
-const isDevelopment = process.env.NODE_ENV !== "production";
-const isServer = typeof window === "undefined";
+const isDevelopment = process.env.NODE_ENV !== 'production';
+const isServer = typeof window === 'undefined';
 
 const shouldLog = () => isDevelopment && isServer;
 

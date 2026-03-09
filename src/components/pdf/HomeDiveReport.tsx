@@ -1,41 +1,35 @@
-"use client";
+'use client';
 
-import {
-  Document,
-  Page,
-  Text,
-  View,
-  StyleSheet,
-} from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 
 /* ───── Brand colour hex values ───── */
 const BRAND = {
-  50: "#F1FCF8",
-  100: "#D1F6EB",
-  200: "#A2EDD9",
-  300: "#6CDCC2",
-  400: "#40C4AA",
-  500: "#24A890",
-  600: "#1B8675",
-  700: "#196C5F",
-  800: "#19564E",
-  900: "#194842",
-  950: "#082B28",
+  50: '#F1FCF8',
+  100: '#D1F6EB',
+  200: '#A2EDD9',
+  300: '#6CDCC2',
+  400: '#40C4AA',
+  500: '#24A890',
+  600: '#1B8675',
+  700: '#196C5F',
+  800: '#19564E',
+  900: '#194842',
+  950: '#082B28',
 };
 
 const NEUTRAL = {
-  0: "#FFFFFF",
-  50: "#F6F6F6",
-  100: "#E7E7E7",
-  200: "#DADADA",
-  300: "#B0B0B0",
-  400: "#888888",
-  500: "#6D6D6D",
-  600: "#5D5D5D",
-  700: "#4F4F4F",
-  800: "#454545",
-  900: "#3D3D3D",
-  950: "#0A0A0A",
+  0: '#FFFFFF',
+  50: '#F6F6F6',
+  100: '#E7E7E7',
+  200: '#DADADA',
+  300: '#B0B0B0',
+  400: '#888888',
+  500: '#6D6D6D',
+  600: '#5D5D5D',
+  700: '#4F4F4F',
+  800: '#454545',
+  900: '#3D3D3D',
+  950: '#0A0A0A',
 };
 
 const BUCKET_COLORS: Record<string, string> = {
@@ -43,53 +37,53 @@ const BUCKET_COLORS: Record<string, string> = {
   Great: BRAND[500],
   Good: BRAND[400],
   Average: NEUTRAL[400],
-  Poor: "#DF1C41",
+  Poor: '#DF1C41',
 };
 
 /* ───── Feature display labels ───── */
 const FEATURE_LABELS: Record<string, string> = {
-  distance_from_airport_km: "Airport Distance",
-  naptan: "Public Transport",
-  distance_from_hospital_km: "Hospital Distance",
-  access_to_green_space: "Nature Access",
-  violence_and_sexual_offences_p1k_py: "Female Safety",
-  "broadband%": "Broadband Speed",
-  "air_quality%": "Air Quality",
-  "school_outcomes%": "School Outcomes",
-  schools_per_10k: "School Density",
-  crimes_p1k_py: "Crime Rate",
-  "med_house_price_24£": "House Price",
-  comm_art_gall_p100k: "Art Galleries",
-  cinemas_p100k: "Cinemas",
-  lgbt_venues_p100k: "LGBT Venues",
-  museums_p100k: "Public Museums",
-  music_venues_p100k: "Music Venues",
-  gp_per_10k: "GP Surgeries",
-  dental_prac_per_10k: "Dental Practices",
-  library_per_10k: "Libraries",
-  pharmacy_per_10k: "Pharmacies",
-  post_office_per_10k: "Post Offices",
-  rel_wor_per_10k: "Places of Worship",
-  restaurant_per_10k: "Restaurants",
-  bars_per_10k: "Bars",
-  clubs_per_10k: "Clubs",
-  sports_facility_per_10k: "Sports Facilities",
+  distance_from_airport_km: 'Airport Distance',
+  naptan: 'Public Transport',
+  distance_from_hospital_km: 'Hospital Distance',
+  access_to_green_space: 'Nature Access',
+  violence_and_sexual_offences_p1k_py: 'Female Safety',
+  'broadband%': 'Broadband Speed',
+  'air_quality%': 'Air Quality',
+  'school_outcomes%': 'School Outcomes',
+  schools_per_10k: 'School Density',
+  crimes_p1k_py: 'Crime Rate',
+  'med_house_price_24£': 'House Price',
+  comm_art_gall_p100k: 'Art Galleries',
+  cinemas_p100k: 'Cinemas',
+  lgbt_venues_p100k: 'LGBT Venues',
+  museums_p100k: 'Public Museums',
+  music_venues_p100k: 'Music Venues',
+  gp_per_10k: 'GP Surgeries',
+  dental_prac_per_10k: 'Dental Practices',
+  library_per_10k: 'Libraries',
+  pharmacy_per_10k: 'Pharmacies',
+  post_office_per_10k: 'Post Offices',
+  rel_wor_per_10k: 'Places of Worship',
+  restaurant_per_10k: 'Restaurants',
+  bars_per_10k: 'Bars',
+  clubs_per_10k: 'Clubs',
+  sports_facility_per_10k: 'Sports Facilities',
 };
 
 /* ───── Key features to show in comparison (curated subset) ───── */
 const KEY_FEATURES = [
-  "crimes_p1k_py",
-  "naptan",
-  "access_to_green_space",
-  "air_quality%",
-  "school_outcomes%",
-  "gp_per_10k",
-  "med_house_price_24£",
-  "violence_and_sexual_offences_p1k_py",
-  "restaurant_per_10k",
-  "broadband%",
-  "distance_from_hospital_km",
-  "sports_facility_per_10k",
+  'crimes_p1k_py',
+  'naptan',
+  'access_to_green_space',
+  'air_quality%',
+  'school_outcomes%',
+  'gp_per_10k',
+  'med_house_price_24£',
+  'violence_and_sexual_offences_p1k_py',
+  'restaurant_per_10k',
+  'broadband%',
+  'distance_from_hospital_km',
+  'sports_facility_per_10k',
 ];
 
 /* ───── Types ───── */
@@ -111,7 +105,7 @@ const styles = StyleSheet.create({
   page: {
     paddingHorizontal: 48,
     paddingVertical: 56,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     backgroundColor: NEUTRAL[0],
   },
 
@@ -119,22 +113,22 @@ const styles = StyleSheet.create({
   coverPage: {
     paddingHorizontal: 48,
     paddingVertical: 0,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     backgroundColor: BRAND[950],
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "flex-end",
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
   },
   coverContent: {
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     gap: 16,
     paddingBottom: 56,
   },
   coverBadge: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     marginBottom: 24,
   },
@@ -146,26 +140,26 @@ const styles = StyleSheet.create({
   },
   coverBadgeText: {
     fontSize: 11,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: BRAND[300],
     letterSpacing: 1.5,
-    textTransform: "uppercase",
+    textTransform: 'uppercase',
   },
   coverTitle: {
     fontSize: 36,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[0],
     lineHeight: 1.2,
   },
   coverSubtitle: {
     fontSize: 14,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: BRAND[200],
     lineHeight: 1.5,
   },
   coverDate: {
     fontSize: 11,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: BRAND[400],
     marginTop: 8,
   },
@@ -179,21 +173,21 @@ const styles = StyleSheet.create({
   /* Page 2 – Criteria */
   sectionTitle: {
     fontSize: 22,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[950],
     marginBottom: 24,
   },
   sectionSubtitle: {
     fontSize: 13,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[700],
     marginBottom: 8,
-    textTransform: "uppercase",
+    textTransform: 'uppercase',
     letterSpacing: 1,
   },
   bodyText: {
     fontSize: 11,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: NEUTRAL[600],
     lineHeight: 1.6,
     marginBottom: 16,
@@ -208,8 +202,8 @@ const styles = StyleSheet.create({
 
   /* Page 3+ – Comparison */
   comparisonHeader: {
-    display: "flex",
-    flexDirection: "row",
+    display: 'flex',
+    flexDirection: 'row',
     marginBottom: 12,
     gap: 0,
   },
@@ -234,18 +228,18 @@ const styles = StyleSheet.create({
   },
   comparisonHeaderText: {
     fontSize: 10,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[0],
-    textAlign: "center",
+    textAlign: 'center',
   },
   comparisonHeaderLabelText: {
     fontSize: 10,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[700],
   },
   comparisonRow: {
-    display: "flex",
-    flexDirection: "row",
+    display: 'flex',
+    flexDirection: 'row',
     borderBottom: `1px solid ${NEUTRAL[100]}`,
   },
   comparisonRowAlt: {
@@ -255,21 +249,21 @@ const styles = StyleSheet.create({
     width: 120,
     paddingVertical: 8,
     paddingHorizontal: 8,
-    display: "flex",
-    justifyContent: "center",
+    display: 'flex',
+    justifyContent: 'center',
   },
   comparisonLabelText: {
     fontSize: 9,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[800],
   },
   comparisonValueCell: {
     flex: 1,
     paddingVertical: 8,
     paddingHorizontal: 4,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
     gap: 2,
   },
   bucketBadge: {
@@ -279,51 +273,51 @@ const styles = StyleSheet.create({
   },
   bucketBadgeText: {
     fontSize: 8,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: 'Helvetica-Bold',
     color: NEUTRAL[0],
-    textAlign: "center",
+    textAlign: 'center',
   },
   rawValueText: {
     fontSize: 8,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: NEUTRAL[500],
-    textAlign: "center",
+    textAlign: 'center',
   },
 
   /* Footer */
   footer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 24,
     left: 48,
     right: 48,
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   footerText: {
     fontSize: 8,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: NEUTRAL[300],
   },
   footerPageNumber: {
     fontSize: 8,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: NEUTRAL[400],
   },
 
   /* Colour key */
   colourKey: {
-    display: "flex",
-    flexDirection: "row",
+    display: 'flex',
+    flexDirection: 'row',
     gap: 12,
     marginTop: 16,
     marginBottom: 8,
   },
   colourKeyItem: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
   },
   colourKeyDot: {
@@ -333,17 +327,17 @@ const styles = StyleSheet.create({
   },
   colourKeyLabel: {
     fontSize: 8,
-    fontFamily: "Helvetica",
+    fontFamily: 'Helvetica',
     color: NEUTRAL[500],
   },
 });
 
 /* ───── Helpers ───── */
 function formatRaw(key: string, raw: number | null): string {
-  if (raw === null) return "N/A";
-  if (key === "med_house_price_24£") return `£${raw.toLocaleString()}`;
-  if (key.endsWith("%")) return `${raw.toFixed(1)}%`;
-  if (key.endsWith("km")) return `${raw.toFixed(1)} km`;
+  if (raw === null) return 'N/A';
+  if (key === 'med_house_price_24£') return `£${raw.toLocaleString()}`;
+  if (key.endsWith('%')) return `${raw.toFixed(1)}%`;
+  if (key.endsWith('km')) return `${raw.toFixed(1)} km`;
   return raw.toFixed(2);
 }
 
@@ -364,7 +358,7 @@ export default function HomeDiveReport({
             <Text style={styles.coverBadgeText}>HomeDive Report</Text>
           </View>
           <Text style={styles.coverTitle}>
-            {userName ? `${userName}'s` : "Your"} HomeDive{"\n"}Report
+            {userName ? `${userName}'s` : 'Your'} HomeDive{'\n'}Report
           </Text>
           {recipientName ? (
             <Text style={styles.coverSubtitle}>
@@ -383,8 +377,8 @@ export default function HomeDiveReport({
           <Text style={styles.sectionSubtitle}>Your Preferences</Text>
           <Text style={styles.bodyText}>
             This report compares {constituencies.length} areas based on your
-            HomeDive search criteria. The areas analysed are:{" "}
-            {constituencies.map((c) => c.name).join(", ")}.
+            HomeDive search criteria. The areas analysed are:{' '}
+            {constituencies.map((c) => c.name).join(', ')}.
           </Text>
           <Text style={styles.bodyText}>
             Each feature is scored and rated as Outstanding, Great, Good, or
@@ -438,8 +432,7 @@ export default function HomeDiveReport({
 
         {/* Table rows */}
         {KEY_FEATURES.map((featureKey, rowIdx) => {
-          const label =
-            FEATURE_LABELS[featureKey] ?? featureKey;
+          const label = FEATURE_LABELS[featureKey] ?? featureKey;
           return (
             <View
               key={featureKey}
@@ -455,12 +448,10 @@ export default function HomeDiveReport({
                 const val = c[featureKey] as
                   | { raw: number | null; bucket: string }
                   | undefined;
-                const bucket = val?.bucket ?? "N/A";
+                const bucket = val?.bucket ?? 'N/A';
                 const raw = val?.raw ?? null;
-                const bgColour =
-                  BUCKET_COLORS[bucket] ?? NEUTRAL[100];
-                const textColour =
-                  bucket === "N/A" ? NEUTRAL[600] : NEUTRAL[0];
+                const bgColour = BUCKET_COLORS[bucket] ?? NEUTRAL[100];
+                const textColour = bucket === 'N/A' ? NEUTRAL[600] : NEUTRAL[0];
 
                 return (
                   <View
@@ -474,10 +465,7 @@ export default function HomeDiveReport({
                       ]}
                     >
                       <Text
-                        style={[
-                          styles.bucketBadgeText,
-                          { color: textColour },
-                        ]}
+                        style={[styles.bucketBadgeText, { color: textColour }]}
                       >
                         {bucket}
                       </Text>

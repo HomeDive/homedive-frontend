@@ -1,7 +1,7 @@
 export async function GET() {
-  return Response.json({ 
-    status: 'ok', 
+  return Response.json({
+    status: 'ok',
     message: 'HomeDive API is running',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 }

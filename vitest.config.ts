@@ -1,29 +1,27 @@
-import path from "path";
-import { defineConfig } from "vitest/config";
+import path from 'path';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   esbuild: {
-    jsx: "automatic",
+    jsx: 'automatic',
   },
   test: {
-    environment: "jsdom",
+    environment: 'jsdom',
     globals: true,
-    setupFiles: ["./vitest.setup.ts"],
+    setupFiles: ['./vitest.setup.ts'],
     css: false,
-    exclude: ["tests/e2e/**", "node_modules/**", ".next/**"],
+    exclude: ['tests/e2e/**', 'node_modules/**', '.next/**'],
     coverage: {
       include: [
-        "src/lib/**/*.ts",
-        "src/components/ui/ConstituencyModal.tsx",
-        "src/components/ui/Toast.tsx",
-        "src/components/ui/ToastManager.tsx",
-        "src/components/ui/SearchLoadingOverlay.tsx",
-        "src/contexts/ToastContext.tsx",
-        "src/hooks/useExtractFeatures.ts",
+        'src/lib/**/*.ts',
+        'src/components/ui/ConstituencyModal.tsx',
+        'src/components/ui/Toast.tsx',
+        'src/components/ui/ToastManager.tsx',
+        'src/components/ui/SearchLoadingOverlay.tsx',
+        'src/contexts/ToastContext.tsx',
+        'src/hooks/useExtractFeatures.ts',
       ],
-      exclude: [
-        "src/lib/supabase/**/*.ts",
-      ],
+      exclude: ['src/lib/supabase/**/*.ts'],
       thresholds: {
         lines: 70,
         branches: 55,
@@ -34,7 +32,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      '@': path.resolve(__dirname, './src'),
     },
   },
 });

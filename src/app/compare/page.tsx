@@ -1,14 +1,23 @@
-"use client";
+'use client';
 
-import { useEffect, useState, useRef } from "react";
-import "../../styles/components/compare.css";
-import "../../styles/components/mini-cards.css";
-import "../../styles/components/results.css";
-import { allImages, ALL_CONSTITUENCY_NAMES, CONSTITUENCY_NAME_TO_CODE, FEATURE_LABELS } from "../../lib/constants";
-import { getImagePath, formatFeatureValue, getBucketClass } from "../../lib/utils";
-import { getFeatureIcon } from "../../components/icons/feature-icons";
-import { useToast } from "../../contexts/ToastContext";
-import { logger } from "../../lib/logger";
+import { useEffect, useState, useRef } from 'react';
+import '../../styles/components/compare.css';
+import '../../styles/components/mini-cards.css';
+import '../../styles/components/results.css';
+import {
+  allImages,
+  ALL_CONSTITUENCY_NAMES,
+  CONSTITUENCY_NAME_TO_CODE,
+  FEATURE_LABELS,
+} from '../../lib/constants';
+import {
+  getImagePath,
+  formatFeatureValue,
+  getBucketClass,
+} from '../../lib/utils';
+import { getFeatureIcon } from '../../components/icons/feature-icons';
+import { useToast } from '../../contexts/ToastContext';
+import { logger } from '../../lib/logger';
 
 interface ConstituencyData {
   constituency_code: string;
@@ -30,7 +39,7 @@ export default function Compare() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   // Autocomplete state for first input
-  const [input1Value, setInput1Value] = useState("");
+  const [input1Value, setInput1Value] = useState('');
   const [input1Suggestions, setInput1Suggestions] = useState<string[]>([]);
   const [input1SelectedIndex, setInput1SelectedIndex] = useState(-1);
   const [input1IsOpen, setInput1IsOpen] = useState(false);
@@ -38,7 +47,7 @@ export default function Compare() {
   const dropdown1Ref = useRef<HTMLDivElement>(null);
 
   // Autocomplete state for second input
-  const [input2Value, setInput2Value] = useState("");
+  const [input2Value, setInput2Value] = useState('');
   const [input2Suggestions, setInput2Suggestions] = useState<string[]>([]);
   const [input2SelectedIndex, setInput2SelectedIndex] = useState(-1);
   const [input2IsOpen, setInput2IsOpen] = useState(false);
@@ -46,27 +55,31 @@ export default function Compare() {
   const dropdown2Ref = useRef<HTMLDivElement>(null);
 
   // Selected constituency data
-  const [selectedConstituency1, setSelectedConstituency1] = useState<ConstituencyData | null>(null);
-  const [selectedConstituency2, setSelectedConstituency2] = useState<ConstituencyData | null>(null);
+  const [selectedConstituency1, setSelectedConstituency1] =
+    useState<ConstituencyData | null>(null);
+  const [selectedConstituency2, setSelectedConstituency2] =
+    useState<ConstituencyData | null>(null);
 
   // Hidden features state - stores feature names that have been removed
   const [hiddenFeatures, setHiddenFeatures] = useState<Set<string>>(new Set());
 
   // Hide a feature (move to pick wrapper)
   const hideFeature = (featureName: string) => {
-    setHiddenFeatures(prev => new Set([...prev, featureName]));
+    setHiddenFeatures((prev) => new Set([...prev, featureName]));
   };
 
   // Show a feature (restore from pick wrapper)
   const showFeature = (featureName: string) => {
-    setHiddenFeatures(prev => {
+    setHiddenFeatures((prev) => {
       const newSet = new Set(prev);
       newSet.delete(featureName);
       return newSet;
     });
   };
 
-  const fetchConstituencyData = async (constituencyName: string): Promise<ConstituencyData | null> => {
+  const fetchConstituencyData = async (
+    constituencyName: string,
+  ): Promise<ConstituencyData | null> => {
     const code = CONSTITUENCY_NAME_TO_CODE[constituencyName];
     if (!code) return null;
     try {
@@ -80,8 +93,8 @@ export default function Compare() {
         ...metadata,
       } as ConstituencyData;
     } catch (error) {
-      logger.warn("Failed to fetch constituency data", error);
-      showErrorToast("Unable to fetch constituency data");
+      logger.warn('Failed to fetch constituency data', error);
+      showErrorToast('Unable to fetch constituency data');
       return null;
     }
   };
@@ -96,8 +109,8 @@ export default function Compare() {
       .map(([featureName, displayName]) => {
         const value = data[featureName];
         const bucket =
-          typeof value === "object" && value !== null
-            ? (value as any).bucket ?? (value as any).label
+          typeof value === 'object' && value !== null
+            ? ((value as any).bucket ?? (value as any).label)
             : null;
         return {
           name: featureName,
@@ -116,9 +129,9 @@ export default function Compare() {
 
     // Also preload the current display images so first hover is instant
     const currentDisplayImages = [
-      "E14001334", // leyton+wanstead
-      "E14001086", // bethnal_green+stepney
-      "E14001310", // kensington+bayswater
+      'E14001334', // leyton+wanstead
+      'E14001086', // bethnal_green+stepney
+      'E14001310', // kensington+bayswater
     ];
 
     // Prefetch first 3 shuffled images + current display images
@@ -129,13 +142,13 @@ export default function Compare() {
     // Actually preload the shuffled images
     initialPrefetch.forEach((imageName) => {
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(imageName, "lq");
+      preloadImg.src = getImagePath(imageName, 'lq');
     });
 
     // Also preload current display images for instant first hover
     currentDisplayImages.forEach((imageName) => {
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(imageName, "lq");
+      preloadImg.src = getImagePath(imageName, 'lq');
     });
   }, []);
 
@@ -144,7 +157,7 @@ export default function Compare() {
     if (!query.trim()) return [];
     const lowerQuery = query.toLowerCase();
     return ALL_CONSTITUENCY_NAMES.filter((name) =>
-      name.toLowerCase().includes(lowerQuery)
+      name.toLowerCase().includes(lowerQuery),
     ).slice(0, 10); // Limit to 10 results
   };
 
@@ -159,31 +172,36 @@ export default function Compare() {
   };
 
   // Handle input 1 keydown
-  const handleInput1KeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleInput1KeyDown = async (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
     if (!input1IsOpen || input1Suggestions.length === 0) return;
 
-    if (e.key === "ArrowDown") {
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setInput1SelectedIndex((prev) =>
-        prev < input1Suggestions.length - 1 ? prev + 1 : prev
+        prev < input1Suggestions.length - 1 ? prev + 1 : prev,
       );
-    } else if (e.key === "ArrowUp") {
+    } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setInput1SelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
-    } else if (e.key === "Enter") {
+    } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (input1SelectedIndex >= 0 && input1SelectedIndex < input1Suggestions.length) {
+      if (
+        input1SelectedIndex >= 0 &&
+        input1SelectedIndex < input1Suggestions.length
+      ) {
         const selected = input1Suggestions[input1SelectedIndex];
         setInput1Value(selected);
         setInput1IsOpen(false);
         setInput1Suggestions([]);
         setInput1SelectedIndex(-1);
-        
+
         // Fetch constituency data
         const data = await fetchConstituencyData(selected);
         setSelectedConstituency1(data);
       }
-    } else if (e.key === "Escape") {
+    } else if (e.key === 'Escape') {
       setInput1IsOpen(false);
       setInput1Suggestions([]);
       setInput1SelectedIndex(-1);
@@ -197,7 +215,7 @@ export default function Compare() {
     setInput1Suggestions([]);
     setInput1SelectedIndex(-1);
     input1Ref.current?.blur();
-    
+
     // Fetch constituency data
     const data = await fetchConstituencyData(suggestion);
     setSelectedConstituency1(data);
@@ -214,31 +232,36 @@ export default function Compare() {
   };
 
   // Handle input 2 keydown
-  const handleInput2KeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleInput2KeyDown = async (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
     if (!input2IsOpen || input2Suggestions.length === 0) return;
 
-    if (e.key === "ArrowDown") {
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setInput2SelectedIndex((prev) =>
-        prev < input2Suggestions.length - 1 ? prev + 1 : prev
+        prev < input2Suggestions.length - 1 ? prev + 1 : prev,
       );
-    } else if (e.key === "ArrowUp") {
+    } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setInput2SelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
-    } else if (e.key === "Enter") {
+    } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (input2SelectedIndex >= 0 && input2SelectedIndex < input2Suggestions.length) {
+      if (
+        input2SelectedIndex >= 0 &&
+        input2SelectedIndex < input2Suggestions.length
+      ) {
         const selected = input2Suggestions[input2SelectedIndex];
         setInput2Value(selected);
         setInput2IsOpen(false);
         setInput2Suggestions([]);
         setInput2SelectedIndex(-1);
-        
+
         // Fetch constituency data
         const data = await fetchConstituencyData(selected);
         setSelectedConstituency2(data);
       }
-    } else if (e.key === "Escape") {
+    } else if (e.key === 'Escape') {
       setInput2IsOpen(false);
       setInput2Suggestions([]);
       setInput2SelectedIndex(-1);
@@ -252,7 +275,7 @@ export default function Compare() {
     setInput2Suggestions([]);
     setInput2SelectedIndex(-1);
     input2Ref.current?.blur();
-    
+
     // Fetch constituency data
     const data = await fetchConstituencyData(suggestion);
     setSelectedConstituency2(data);
@@ -279,22 +302,22 @@ export default function Compare() {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const handleMiniHover = (e: React.MouseEvent) => {
     // Don't do anything if no prefetched images available yet
     if (prefetchedImages.length === 0) return;
 
-    const img = e.currentTarget.querySelector("img") as HTMLImageElement;
+    const img = e.currentTarget.querySelector('img') as HTMLImageElement;
 
     if (img) {
       // Use the first prefetched image (guaranteed to be loaded)
       const nextImage = prefetchedImages[0];
       // Reset display in case it was hidden from a previous failed load
       img.style.display = '';
-      img.src = getImagePath(nextImage, "lq");
+      img.src = getImagePath(nextImage, 'lq');
 
       // Remove used image from prefetch queue
       const remainingPrefetched = prefetchedImages.slice(1);
@@ -310,7 +333,7 @@ export default function Compare() {
 
       // Preload the new image
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(newImageToPrefetch, "lq");
+      preloadImg.src = getImagePath(newImageToPrefetch, 'lq');
 
       // Update state
       setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
@@ -347,9 +370,11 @@ export default function Compare() {
                   onMouseEnter={handleMiniHover}
                 >
                   <img
-                    src={getImagePath("E14001334", "lq")}
+                    src={getImagePath('E14001334', 'lq')}
                     alt="Mini Card Left"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                 </div>
                 <div
@@ -357,9 +382,11 @@ export default function Compare() {
                   onMouseEnter={handleMiniHover}
                 >
                   <img
-                    src={getImagePath("E14001086", "lq")}
+                    src={getImagePath('E14001086', 'lq')}
                     alt="Mini Card Right"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                 </div>
               </div>
@@ -390,7 +417,9 @@ export default function Compare() {
                     </svg>
                   </div>
                   <div className="flex-v-16">
-                    <div className="display-x-small neutral-950">Add your first area</div>
+                    <div className="display-x-small neutral-950">
+                      Add your first area
+                    </div>
                     <div className="compare-search-wrapper">
                       <input
                         ref={input1Ref}
@@ -401,20 +430,28 @@ export default function Compare() {
                         onChange={handleInput1Change}
                         onKeyDown={handleInput1KeyDown}
                         onFocus={() => {
-                          if (input1Suggestions.length > 0 && input1Value.trim().length > 0) {
+                          if (
+                            input1Suggestions.length > 0 &&
+                            input1Value.trim().length > 0
+                          ) {
                             setInput1IsOpen(true);
                           }
                         }}
                       />
                       {input1IsOpen && input1Suggestions.length > 0 && (
-                        <div ref={dropdown1Ref} className="compare-autocomplete-dropdown">
+                        <div
+                          ref={dropdown1Ref}
+                          className="compare-autocomplete-dropdown"
+                        >
                           {input1Suggestions.map((suggestion, index) => (
                             <div
                               key={suggestion}
                               className={`compare-autocomplete-item ${
-                                index === input1SelectedIndex ? "selected" : ""
+                                index === input1SelectedIndex ? 'selected' : ''
                               }`}
-                              onClick={() => handleInput1SuggestionClick(suggestion)}
+                              onClick={() =>
+                                handleInput1SuggestionClick(suggestion)
+                              }
                               onMouseEnter={() => setInput1SelectedIndex(index)}
                             >
                               {suggestion}
@@ -441,7 +478,9 @@ export default function Compare() {
                     </svg>
                   </div>
                   <div className="flex-v-16">
-                    <div className="display-x-small neutral-950">Add your second area</div>
+                    <div className="display-x-small neutral-950">
+                      Add your second area
+                    </div>
                     <div className="compare-search-wrapper">
                       <input
                         ref={input2Ref}
@@ -452,20 +491,28 @@ export default function Compare() {
                         onChange={handleInput2Change}
                         onKeyDown={handleInput2KeyDown}
                         onFocus={() => {
-                          if (input2Suggestions.length > 0 && input2Value.trim().length > 0) {
+                          if (
+                            input2Suggestions.length > 0 &&
+                            input2Value.trim().length > 0
+                          ) {
                             setInput2IsOpen(true);
                           }
                         }}
                       />
                       {input2IsOpen && input2Suggestions.length > 0 && (
-                        <div ref={dropdown2Ref} className="compare-autocomplete-dropdown">
+                        <div
+                          ref={dropdown2Ref}
+                          className="compare-autocomplete-dropdown"
+                        >
                           {input2Suggestions.map((suggestion, index) => (
                             <div
                               key={suggestion}
                               className={`compare-autocomplete-item ${
-                                index === input2SelectedIndex ? "selected" : ""
+                                index === input2SelectedIndex ? 'selected' : ''
                               }`}
-                              onClick={() => handleInput2SuggestionClick(suggestion)}
+                              onClick={() =>
+                                handleInput2SuggestionClick(suggestion)
+                              }
                               onMouseEnter={() => setInput2SelectedIndex(index)}
                             >
                               {suggestion}
@@ -482,135 +529,171 @@ export default function Compare() {
             {/* Compare Results - Only show when BOTH constituencies are selected */}
             {selectedConstituency1 && selectedConstituency2 && (
               <div className="compare-results-container">
-              {/* Header row with both images and names */}
-              <div className="compare-header-row">
-                <div className="compare-header-left">
-                  <div className="compare-image-wrapper">
-                    <img
-                      className="compare-image"
-                      src={getImagePath(selectedConstituency1.constituency_code, "lq")}
-                      alt={selectedConstituency1.constituency_name}
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
+                {/* Header row with both images and names */}
+                <div className="compare-header-row">
+                  <div className="compare-header-left">
+                    <div className="compare-image-wrapper">
+                      <img
+                        className="compare-image"
+                        src={getImagePath(
+                          selectedConstituency1.constituency_code,
+                          'lq',
+                        )}
+                        alt={selectedConstituency1.constituency_name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                    <div className="display-x-small neutral-950 compare-constituency-name">
+                      {selectedConstituency1.constituency_name?.replace(
+                        /\s+and\s+/g,
+                        ' & ',
+                      )}
+                    </div>
                   </div>
-                  <div className="display-x-small neutral-950 compare-constituency-name">
-                    {selectedConstituency1.constituency_name?.replace(/\s+and\s+/g, " & ")}
+                  <div className="compare-header-right">
+                    <div className="compare-image-wrapper">
+                      <img
+                        className="compare-image"
+                        src={getImagePath(
+                          selectedConstituency2.constituency_code,
+                          'lq',
+                        )}
+                        alt={selectedConstituency2.constituency_name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                    <div className="display-x-small neutral-950 compare-constituency-name">
+                      {selectedConstituency2.constituency_name?.replace(
+                        /\s+and\s+/g,
+                        ' & ',
+                      )}
+                    </div>
                   </div>
                 </div>
-                <div className="compare-header-right">
-                  <div className="compare-image-wrapper">
-                    <img
-                      className="compare-image"
-                      src={getImagePath(selectedConstituency2.constituency_code, "lq")}
-                      alt={selectedConstituency2.constituency_name}
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  </div>
-                  <div className="display-x-small neutral-950 compare-constituency-name">
-                    {selectedConstituency2.constituency_name?.replace(/\s+and\s+/g, " & ")}
-                  </div>
-                </div>
-              </div>
 
-              {/* Feature comparison rows */}
-              <div className="compare-features-container">
-                {getConstituencyFeatures(selectedConstituency1)
-                  .filter(feature => !hiddenFeatures.has(feature.name))
-                  .map((feature1) => {
-                    const features2 = getConstituencyFeatures(selectedConstituency2);
-                    const feature2 = features2.find(f => f.name === feature1.name);
-                    
-                    return (
-                      <div key={feature1.name} className="compare-feature-comparison-row">
-                        {/* Close button - appears on hover */}
-                        <div 
-                          className="compare-close"
-                          onClick={() => hideFeature(feature1.name)}
+                {/* Feature comparison rows */}
+                <div className="compare-features-container">
+                  {getConstituencyFeatures(selectedConstituency1)
+                    .filter((feature) => !hiddenFeatures.has(feature.name))
+                    .map((feature1) => {
+                      const features2 = getConstituencyFeatures(
+                        selectedConstituency2,
+                      );
+                      const feature2 = features2.find(
+                        (f) => f.name === feature1.name,
+                      );
+
+                      return (
+                        <div
+                          key={feature1.name}
+                          className="compare-feature-comparison-row"
                         >
-                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path fillRule="evenodd" clipRule="evenodd" d="M6.01655 6.01643C6.26063 5.77235 6.65636 5.77235 6.90044 6.01643L10.0002 9.11616L13.0999 6.01643C13.344 5.77235 13.7397 5.77235 13.9838 6.01643C14.2278 6.26051 14.2278 6.65624 13.9838 6.90032L10.884 10L13.9838 13.0998C14.2278 13.3438 14.2278 13.7396 13.9838 13.9836C13.7397 14.2277 13.344 14.2277 13.0999 13.9836L10.0002 10.8839L6.90044 13.9836C6.65636 14.2277 6.26063 14.2277 6.01655 13.9836C5.77248 13.7396 5.77248 13.3438 6.01655 13.0998L9.11628 10L6.01655 6.90032C5.77248 6.65624 5.77248 6.26051 6.01655 6.01643Z" fill="#5D5D5D"/>
-                          </svg>
-                        </div>
-                        {/* Left side: icon-pill + value */}
-                        <div className="compare-feature-left">
-                          <div className="compare-feature-icon-pill">
-                            <div className="feature-icon">
-                              {getFeatureIcon(feature1.name)}
-                            </div>
-                            <div className="feature-name label-small">
-                              {feature1.displayName}
-                            </div>
-                          </div>
+                          {/* Close button - appears on hover */}
                           <div
-                            className={`compare-feature-value ${getBucketClass(
-                              feature1.bucket,
-                              feature1.displayValue
-                            )}`}
+                            className="compare-close"
+                            onClick={() => hideFeature(feature1.name)}
                           >
-                            <div className="feature-score label-small">
-                              {feature1.displayValue}
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 20 20"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                clipRule="evenodd"
+                                d="M6.01655 6.01643C6.26063 5.77235 6.65636 5.77235 6.90044 6.01643L10.0002 9.11616L13.0999 6.01643C13.344 5.77235 13.7397 5.77235 13.9838 6.01643C14.2278 6.26051 14.2278 6.65624 13.9838 6.90032L10.884 10L13.9838 13.0998C14.2278 13.3438 14.2278 13.7396 13.9838 13.9836C13.7397 14.2277 13.344 14.2277 13.0999 13.9836L10.0002 10.8839L6.90044 13.9836C6.65636 14.2277 6.26063 14.2277 6.01655 13.9836C5.77248 13.7396 5.77248 13.3438 6.01655 13.0998L9.11628 10L6.01655 6.90032C5.77248 6.65624 5.77248 6.26051 6.01655 6.01643Z"
+                                fill="#5D5D5D"
+                              />
+                            </svg>
+                          </div>
+                          {/* Left side: icon-pill + value */}
+                          <div className="compare-feature-left">
+                            <div className="compare-feature-icon-pill">
+                              <div className="feature-icon">
+                                {getFeatureIcon(feature1.name)}
+                              </div>
+                              <div className="feature-name label-small">
+                                {feature1.displayName}
+                              </div>
+                            </div>
+                            <div
+                              className={`compare-feature-value ${getBucketClass(
+                                feature1.bucket,
+                                feature1.displayValue,
+                              )}`}
+                            >
+                              <div className="feature-score label-small">
+                                {feature1.displayValue}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Divider line - fills available space */}
+                          <div className="compare-feature-divider" />
+
+                          {/* Right side: value + icon-pill (reversed order) */}
+                          <div className="compare-feature-right">
+                            <div
+                              className={`compare-feature-value ${getBucketClass(
+                                feature2?.bucket || null,
+                                feature2?.displayValue || 'N/A',
+                              )}`}
+                            >
+                              <div className="feature-score label-small">
+                                {feature2?.displayValue || 'N/A'}
+                              </div>
+                            </div>
+                            <div className="compare-feature-icon-pill">
+                              <div className="feature-icon">
+                                {getFeatureIcon(feature1.name)}
+                              </div>
+                              <div className="feature-name label-small">
+                                {feature1.displayName}
+                              </div>
                             </div>
                           </div>
                         </div>
-
-                        {/* Divider line - fills available space */}
-                        <div className="compare-feature-divider" />
-
-                        {/* Right side: value + icon-pill (reversed order) */}
-                        <div className="compare-feature-right">
-                          <div
-                            className={`compare-feature-value ${getBucketClass(
-                              feature2?.bucket || null,
-                              feature2?.displayValue || "N/A"
-                            )}`}
-                          >
-                            <div className="feature-score label-small">
-                              {feature2?.displayValue || "N/A"}
-                            </div>
-                          </div>
-                          <div className="compare-feature-icon-pill">
-                            <div className="feature-icon">
-                              {getFeatureIcon(feature1.name)}
-                            </div>
-                            <div className="feature-name label-small">
-                              {feature1.displayName}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                </div>
               </div>
-            </div>
             )}
 
             {/* Features Pick Wrapper - shows hidden features that can be restored */}
-            {hiddenFeatures.size > 0 && selectedConstituency1 && selectedConstituency2 && (
-              <div className="features-pick-wrapper">
-                <div className="label-small neutral-800 features-pick-label">
-                  Click to add back a comparison feature
-                </div>
-                <div className="features-pick-divider" />
-                <div className="features-pick-pills">
-                  {getConstituencyFeatures(selectedConstituency1)
-                    .filter(feature => hiddenFeatures.has(feature.name))
-                    .map((feature) => (
-                      <div
-                        key={feature.name}
-                        className="compare-feature-icon-pill is-clickable"
-                        onClick={() => showFeature(feature.name)}
-                      >
-                        <div className="feature-icon">
-                          {getFeatureIcon(feature.name)}
+            {hiddenFeatures.size > 0 &&
+              selectedConstituency1 &&
+              selectedConstituency2 && (
+                <div className="features-pick-wrapper">
+                  <div className="label-small neutral-800 features-pick-label">
+                    Click to add back a comparison feature
+                  </div>
+                  <div className="features-pick-divider" />
+                  <div className="features-pick-pills">
+                    {getConstituencyFeatures(selectedConstituency1)
+                      .filter((feature) => hiddenFeatures.has(feature.name))
+                      .map((feature) => (
+                        <div
+                          key={feature.name}
+                          className="compare-feature-icon-pill is-clickable"
+                          onClick={() => showFeature(feature.name)}
+                        >
+                          <div className="feature-icon">
+                            {getFeatureIcon(feature.name)}
+                          </div>
+                          <div className="feature-name label-small">
+                            {feature.displayName}
+                          </div>
                         </div>
-                        <div className="feature-name label-small">
-                          {feature.displayName}
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
         </div>
       </section>

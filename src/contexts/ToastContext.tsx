@@ -1,11 +1,17 @@
-"use client";
+'use client';
 
-import { createContext, useContext, useState, useCallback, useRef } from "react";
-import { SavedResult } from "./SavedItemsContext";
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useRef,
+} from 'react';
+import { SavedResult } from './SavedItemsContext';
 
 interface ToastState {
   id: string;
-  type: "save" | "unsave" | "error";
+  type: 'save' | 'unsave' | 'error';
   result?: SavedResult;
   onUndo?: () => void;
   message?: string;
@@ -13,7 +19,11 @@ interface ToastState {
 }
 
 interface ToastContextType {
-  showToast: (type: "save" | "unsave", result: SavedResult, onUndo?: () => void) => void;
+  showToast: (
+    type: 'save' | 'unsave',
+    result: SavedResult,
+    onUndo?: () => void,
+  ) => void;
   showErrorToast: (message: string) => void;
   toasts: ToastState[];
   removeToast: (id: string) => void;
@@ -24,7 +34,11 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastState[]>([]);
-  const pendingToastRef = useRef<{ type: "save" | "unsave"; result: SavedResult; onUndo?: () => void } | null>(null);
+  const pendingToastRef = useRef<{
+    type: 'save' | 'unsave';
+    result: SavedResult;
+    onUndo?: () => void;
+  } | null>(null);
   const pendingErrorRef = useRef<string | null>(null);
 
   const removeToast = useCallback((id: string) => {
@@ -35,13 +49,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           const message = pendingErrorRef.current;
           pendingErrorRef.current = null;
           const newId = `error-${Date.now()}-${Math.random()}`;
-          return [{ id: newId, type: "error" as const, message }];
+          return [{ id: newId, type: 'error' as const, message }];
         }
         if (pendingToastRef.current) {
           const pending = pendingToastRef.current;
           pendingToastRef.current = null;
           const newId = `${pending.type}-${Date.now()}-${Math.random()}`;
-          return [{ id: newId, type: pending.type, result: pending.result, onUndo: pending.onUndo }];
+          return [
+            {
+              id: newId,
+              type: pending.type,
+              result: pending.result,
+              onUndo: pending.onUndo,
+            },
+          ];
         }
       }
       return filtered;
@@ -49,11 +70,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const forceExitToast = useCallback((id: string) => {
-    setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, shouldExit: true } : t)));
+    setToasts((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, shouldExit: true } : t)),
+    );
   }, []);
 
   const showToast = useCallback(
-    (type: "save" | "unsave", result: SavedResult, onUndo?: () => void) => {
+    (type: 'save' | 'unsave', result: SavedResult, onUndo?: () => void) => {
       setToasts((prev) => {
         if (prev.length > 0) {
           const updated = prev.map((t) => ({ ...t, shouldExit: true }));
@@ -64,7 +87,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         return [{ id, type, result, onUndo }];
       });
     },
-    []
+    [],
   );
 
   const showErrorToast = useCallback((message: string) => {
@@ -75,12 +98,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         return updated;
       }
       const id = `error-${Date.now()}-${Math.random()}`;
-      return [{ id, type: "error", message }];
+      return [{ id, type: 'error', message }];
     });
   }, []);
 
   return (
-    <ToastContext.Provider value={{ showToast, showErrorToast, toasts, removeToast, forceExitToast }}>
+    <ToastContext.Provider
+      value={{ showToast, showErrorToast, toasts, removeToast, forceExitToast }}
+    >
       {children}
     </ToastContext.Provider>
   );
@@ -89,8 +114,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 export function useToast() {
   const context = useContext(ToastContext);
   if (context === undefined) {
-    throw new Error("useToast must be used within a ToastProvider");
+    throw new Error('useToast must be used within a ToastProvider');
   }
   return context;
 }
-

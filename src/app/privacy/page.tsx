@@ -4,27 +4,17 @@ export default function Privacy() {
       <section>
         <div className="container is-gap-60 padding-bottom-120">
           <div className="flex-v-12">
-            <div
-              className="display-medium neutral-950"
-            >
-              Privacy Policy
-            </div>
-            <div
-              className="body-medium neutral-400"
-            >
+            <div className="display-medium neutral-950">Privacy Policy</div>
+            <div className="body-medium neutral-400">
               Last updated: 2nd September, 2025
             </div>
           </div>
           <div className="flex-v-24 lhs is-740">
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Data Collection and Usage
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 HomeDive collects limited personal information in order to
                 provide and improve our services. This includes account details
                 such as your name, email address, and subscription preferences,
@@ -40,14 +30,10 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Cookies and Analytics
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 HomeDive uses cookies and similar technologies to provide core
                 site functionality and to understand how the platform is used.
                 These technologies enable features such as session management
@@ -58,14 +44,8 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Payment Processing
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Payment Processing</div>
+              <div className="body-small neutral-800">
                 Payments for HomeDive subscriptions are processed by trusted
                 third-party providers such as Stripe. We do not store your full
                 payment details on our servers. Your payment information is
@@ -74,14 +54,8 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Data Sharing
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Data Sharing</div>
+              <div className="body-small neutral-800">
                 We do not sell or rent your personal information to third
                 parties. We may share data with carefully selected service
                 providers who assist us in operating the platform, including
@@ -93,19 +67,13 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                User Rights
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">User Rights</div>
+              <div className="body-small neutral-800">
                 You have the right to access, update, and request deletion of
                 your personal information. You may also object to certain types
                 of processing, or request that we provide your data in a
                 portable format where technically feasible. Requests can be made
-                by contacting us at{" "}
+                by contacting us at{' '}
                 <a href="mailto:privacy@homedive.co" className="mail-link">
                   privacy@homedive.co
                 </a>
@@ -114,14 +82,8 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Security
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Security</div>
+              <div className="body-small neutral-800">
                 We take the security of your data seriously and implement
                 reasonable technical and organisational measures to protect it.
                 While we work to safeguard your information, no system is
@@ -130,14 +92,10 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Changes to this Policy
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 We may update this Privacy Policy from time to time to reflect
                 changes in our practices, technology, or legal requirements. If
                 material updates are made, we will notify you by email or
@@ -147,16 +105,10 @@ export default function Privacy() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Contact Us
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Contact Us</div>
+              <div className="body-small neutral-800">
                 If you have any questions or concerns about this Privacy Policy
-                or our data practices, please contact us at{" "}
+                or our data practices, please contact us at{' '}
                 <a href="mailto:privacy@homedive.co" className="mail-link">
                   privacy@homedive.co
                 </a>

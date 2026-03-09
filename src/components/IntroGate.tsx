@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useEffect } from "react";
-import { setIntroAnimationSeen } from "@/lib/cache";
+import { useState, useCallback, useEffect } from 'react';
+import { setIntroAnimationSeen } from '@/lib/cache';
 
 export default function IntroGate({
   hasSeen,
@@ -15,7 +15,8 @@ export default function IntroGate({
   const markSeen = useCallback(() => {
     setSeen(true);
     try {
-      document.cookie = "hd_seen_intro=1; Max-Age=31536000; Path=/; SameSite=Lax";
+      document.cookie =
+        'hd_seen_intro=1; Max-Age=31536000; Path=/; SameSite=Lax';
       setIntroAnimationSeen();
     } catch {}
   }, []);
@@ -23,9 +24,7 @@ export default function IntroGate({
   return (
     <>
       {!seen && <IntroAnimation onDone={markSeen} />}
-      <div className={hasSeen ? "page-content-fade-in" : ""}>
-        {children}
-      </div>
+      <div className={hasSeen ? 'page-content-fade-in' : ''}>{children}</div>
     </>
   );
 }
@@ -37,7 +36,7 @@ function IntroAnimation({ onDone }: { onDone: () => void }) {
     const timer = setTimeout(() => {
       onDone();
     }, 3600);
-    
+
     return () => clearTimeout(timer);
   }, [onDone]);
 

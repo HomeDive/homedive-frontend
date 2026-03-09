@@ -4,27 +4,17 @@ export default function Terms() {
       <section>
         <div className="container is-gap-60 padding-bottom-120">
           <div className="flex-v-12">
-            <div
-              className="display-medium neutral-950"
-            >
-              Terms & Conditions
-            </div>
-            <div
-              className="body-medium neutral-400"
-            >
+            <div className="display-medium neutral-950">Terms & Conditions</div>
+            <div className="body-medium neutral-400">
               Last updated: 2nd September, 2025
             </div>
           </div>
           <div className="flex-v-24 lhs is-740">
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Acceptance of Terms
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 By accessing or using HomeDive, you agree to be bound by these
                 Terms and Conditions. If you do not agree to these Terms, you
                 must not use the platform. We may update these Terms from time
@@ -33,28 +23,18 @@ export default function Terms() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Eligibility
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Eligibility</div>
+              <div className="body-small neutral-800">
                 You must be at least 18 years old to use HomeDive. If you are
                 under 18, you may only use the platform with the consent and
                 supervision of a parent or legal guardian.
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Service Description
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 HomeDive provides data-driven insights into locations and
                 constituencies, using a combination of public and open data
                 sources. The information and outputs provided by HomeDive are
@@ -65,14 +45,10 @@ export default function Terms() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Subscriptions and Billing
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 Certain features of HomeDive are made available through paid
                 subscription plans. By purchasing a subscription, you agree to
                 provide accurate billing information and authorise us or our
@@ -84,14 +60,10 @@ export default function Terms() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Limitations of Liability
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 HomeDive is provided on an “as is” and “as available” basis.
                 While we strive to provide accurate and timely information, we
                 make no guarantees that the data displayed will be complete, up
@@ -103,14 +75,10 @@ export default function Terms() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
+              <div className="label-medium neutral-950">
                 Intellectual Property
               </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="body-small neutral-800">
                 All content, branding, software, and design elements of HomeDive
                 are the property of HomeDive and its licensors. You may use the
                 platform only for personal, non-commercial purposes. You may not
@@ -119,28 +87,16 @@ export default function Terms() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Termination
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Termination</div>
+              <div className="body-small neutral-800">
                 We reserve the right to suspend or terminate your account if you
                 breach these Terms or misuse the service. Upon termination, your
                 right to access HomeDive will cease immediately.
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Governing Law
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Governing Law</div>
+              <div className="body-small neutral-800">
                 These Terms and Conditions are governed by and construed in
                 accordance with the laws of England and Wales. Any disputes
                 arising under or in connection with these Terms will be subject
@@ -149,16 +105,10 @@ export default function Terms() {
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div
-                className="label-medium neutral-950"
-              >
-                Contact Us
-              </div>
-              <div
-                className="body-small neutral-800"
-              >
+              <div className="label-medium neutral-950">Contact Us</div>
+              <div className="body-small neutral-800">
                 For questions about these Terms and Conditions, please contact
-                us at {""}
+                us at {''}
                 <a href="mailto:support@homedive.co" className="mail-link">
                   support@homedive.co
                 </a>

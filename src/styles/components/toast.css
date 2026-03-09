@@ -8,7 +8,8 @@
   z-index: 9999;
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 450ms cubic-bezier(0.6, 0.6, 0, 1),
+  transition:
+    opacity 450ms cubic-bezier(0.6, 0.6, 0, 1),
     transform 450ms cubic-bezier(0.6, 0.6, 0, 1);
 }
 
@@ -35,14 +36,17 @@
   align-items: center;
   gap: 8px;
   border-radius: 6px;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       0deg,
       rgba(64, 196, 170, 0.05) 0%,
       rgba(64, 196, 170, 0.05) 100%
     ),
     rgba(255, 255, 255, 0.93);
-  box-shadow: 0 12px 24px -12px rgba(24, 78, 68, 0.24),
-    0 1px 2px 0 rgba(64, 196, 170, 0.16), 0 0 0 1px rgba(64, 196, 170, 0.28);
+  box-shadow:
+    0 12px 24px -12px rgba(24, 78, 68, 0.24),
+    0 1px 2px 0 rgba(64, 196, 170, 0.16),
+    0 0 0 1px rgba(64, 196, 170, 0.28);
 }
 
 /* Unsave Toast */
@@ -54,14 +58,17 @@
   align-items: center;
   gap: 10px;
   border-radius: 6px;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       0deg,
       rgba(223, 28, 65, 0.02) 0%,
       rgba(223, 28, 65, 0.02) 100%
     ),
     rgba(255, 255, 255, 0.93);
-  box-shadow: 0 12px 24px -12px rgba(150, 19, 44, 0.24),
-    0 1px 2px 0 rgba(150, 19, 44, 0.12), 0 0 0 1px rgba(223, 28, 65, 0.16);
+  box-shadow:
+    0 12px 24px -12px rgba(150, 19, 44, 0.24),
+    0 1px 2px 0 rgba(150, 19, 44, 0.12),
+    0 0 0 1px rgba(223, 28, 65, 0.16);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -75,14 +82,17 @@
   align-items: center;
   gap: 10px;
   border-radius: 6px;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       0deg,
       rgba(223, 28, 65, 0.02) 0%,
       rgba(223, 28, 65, 0.02) 100%
     ),
     rgba(255, 255, 255, 0.93);
-  box-shadow: 0 12px 24px -12px rgba(150, 19, 44, 0.24),
-    0 1px 2px 0 rgba(150, 19, 44, 0.12), 0 0 0 1px rgba(223, 28, 65, 0.16);
+  box-shadow:
+    0 12px 24px -12px rgba(150, 19, 44, 0.24),
+    0 1px 2px 0 rgba(150, 19, 44, 0.12),
+    0 0 0 1px rgba(223, 28, 65, 0.16);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -95,27 +105,33 @@
   align-items: center;
   gap: 6px;
   border-radius: 6px;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       180deg,
       rgba(255, 255, 255, 0) 0%,
       rgba(193, 199, 208, 0.02) 100%
     ),
     #fff;
-  box-shadow: 0 1px 2px 0 rgba(164, 172, 185, 0.24),
+  box-shadow:
+    0 1px 2px 0 rgba(164, 172, 185, 0.24),
     0 0 0 1px rgba(18, 55, 105, 0.08);
   border: none;
   cursor: pointer;
-  transition: background 250ms ease, box-shadow 250ms ease;
+  transition:
+    background 250ms ease,
+    box-shadow 250ms ease;
 }
 
 .toast-undo-button:hover {
-  background: linear-gradient(
+  background:
+    linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.00) 0%,
+      rgba(255, 255, 255, 0) 0%,
       rgba(193, 199, 208, 0.16) 100%
     ),
-    #FFF;
-  box-shadow: 0 1px 2px 0 rgba(164, 172, 185, 0.24),
+    #fff;
+  box-shadow:
+    0 1px 2px 0 rgba(164, 172, 185, 0.24),
     0 0 0 1px rgba(18, 55, 105, 0.08);
 }
 

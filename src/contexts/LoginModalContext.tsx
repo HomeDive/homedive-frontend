@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   createContext,
@@ -6,7 +6,7 @@ import {
   useState,
   useCallback,
   useMemo,
-} from "react";
+} from 'react';
 
 interface LoginModalContextType {
   isLoginOpen: boolean;
@@ -17,10 +17,14 @@ interface LoginModalContextType {
 }
 
 const LoginModalContext = createContext<LoginModalContextType | undefined>(
-  undefined
+  undefined,
 );
 
-export function LoginModalProvider({ children }: { children: React.ReactNode }) {
+export function LoginModalProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [canClose, setCanClose] = useState(true);
 
@@ -39,7 +43,7 @@ export function LoginModalProvider({ children }: { children: React.ReactNode }) 
 
   const value = useMemo(
     () => ({ isLoginOpen, canClose, openLogin, closeLogin, forceClose }),
-    [isLoginOpen, canClose, openLogin, closeLogin, forceClose]
+    [isLoginOpen, canClose, openLogin, closeLogin, forceClose],
   );
 
   return (
@@ -52,7 +56,7 @@ export function LoginModalProvider({ children }: { children: React.ReactNode }) 
 export function useLoginModal() {
   const context = useContext(LoginModalContext);
   if (context === undefined) {
-    throw new Error("useLoginModal must be used within a LoginModalProvider");
+    throw new Error('useLoginModal must be used within a LoginModalProvider');
   }
   return context;
 }

@@ -48,7 +48,7 @@
 body {
   background-color: var(--neutral-0);
   color: var(--neutral-900);
-  font-family: "SF Pro", sans-serif;
+  font-family: 'SF Pro', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

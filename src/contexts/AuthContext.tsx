@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   createContext,
@@ -7,16 +7,23 @@ import {
   useState,
   useCallback,
   useMemo,
-} from "react";
-import type { User, Session, AuthError } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
+} from 'react';
+import type { User, Session, AuthError } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/client';
 
 type AuthContextType = {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-  signUp: (email: string, password: string, nickname?: string) => Promise<{ error: AuthError | null }>;
+  signIn: (
+    email: string,
+    password: string,
+  ) => Promise<{ error: AuthError | null }>;
+  signUp: (
+    email: string,
+    password: string,
+    nickname?: string,
+  ) => Promise<{ error: AuthError | null }>;
   signOut: () => Promise<void>;
 };
 
@@ -47,10 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
       return { error };
     },
-    [supabase]
+    [supabase],
   );
 
   const signUp = useCallback(
@@ -59,12 +69,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         password,
         options: {
-          data: { full_name: nickname?.trim() ?? '' }
-        }
+          data: { full_name: nickname?.trim() ?? '' },
+        },
       });
       return { error };
     },
-    [supabase]
+    [supabase],
   );
 
   const signOut = useCallback(async () => {
@@ -73,20 +83,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({ user, session, loading, signIn, signUp, signOut }),
-    [user, session, loading, signIn, signUp, signOut]
+    [user, session, loading, signIn, signUp, signOut],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
 }

@@ -1,6 +1,6 @@
-const SEARCH_RESULT_PREFIX = "search-";
-const PENDING_SEARCH_QUERY_KEY = "pending-search-query";
-const INTRO_ANIMATION_SEEN_KEY = "homedive-has-seen-animation";
+const SEARCH_RESULT_PREFIX = 'search-';
+const PENDING_SEARCH_QUERY_KEY = 'pending-search-query';
+const INTRO_ANIMATION_SEEN_KEY = 'homedive-has-seen-animation';
 
 export function getSearchResult(searchId: string): string | null {
   return sessionStorage.getItem(SEARCH_RESULT_PREFIX + searchId);
@@ -22,7 +22,10 @@ export function clearPendingSearchQuery(): void {
   sessionStorage.removeItem(PENDING_SEARCH_QUERY_KEY);
 }
 
-type ExtractCacheEntry = { query: string; extractedFeatures: Record<string, unknown> };
+type ExtractCacheEntry = {
+  query: string;
+  extractedFeatures: Record<string, unknown>;
+};
 type ExtractInFlightEntry = {
   query: string;
   promise: Promise<{ extractedFeatures: Record<string, unknown> }>;
@@ -35,7 +38,10 @@ export function getExtractCache(): ExtractCacheEntry | null {
   return extractCache;
 }
 
-export function setExtractCache(query: string, extractedFeatures: Record<string, unknown>): void {
+export function setExtractCache(
+  query: string,
+  extractedFeatures: Record<string, unknown>,
+): void {
   extractCache = { query, extractedFeatures };
 }
 
@@ -45,7 +51,7 @@ export function getExtractInFlight(): ExtractInFlightEntry | null {
 
 export function setExtractInFlight(
   query: string,
-  promise: Promise<{ extractedFeatures: Record<string, unknown> }>
+  promise: Promise<{ extractedFeatures: Record<string, unknown> }>,
 ): void {
   extractInFlight = { query, promise };
 }
@@ -55,15 +61,15 @@ export function clearExtractInFlight(): void {
 }
 
 export function getIntroAnimationSeen(): boolean {
-  if (typeof window === "undefined") return false;
-  if (typeof localStorage === "undefined") return false;
-  if (typeof localStorage.getItem !== "function") return false;
-  return localStorage.getItem(INTRO_ANIMATION_SEEN_KEY) === "true";
+  if (typeof window === 'undefined') return false;
+  if (typeof localStorage === 'undefined') return false;
+  if (typeof localStorage.getItem !== 'function') return false;
+  return localStorage.getItem(INTRO_ANIMATION_SEEN_KEY) === 'true';
 }
 
 export function setIntroAnimationSeen(): void {
-  if (typeof window === "undefined") return;
-  if (typeof localStorage === "undefined") return;
-  if (typeof localStorage.setItem !== "function") return;
-  localStorage.setItem(INTRO_ANIMATION_SEEN_KEY, "true");
+  if (typeof window === 'undefined') return;
+  if (typeof localStorage === 'undefined') return;
+  if (typeof localStorage.setItem !== 'function') return;
+  localStorage.setItem(INTRO_ANIMATION_SEEN_KEY, 'true');
 }

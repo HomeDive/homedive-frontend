@@ -5,14 +5,14 @@ import {
   setExtractInFlight,
   clearExtractInFlight,
   setSearchResult,
-} from "@/lib/cache";
+} from '@/lib/cache';
 
 export function fetchExtractFeatures(
-  query: string
+  query: string,
 ): Promise<{ extractedFeatures: Record<string, unknown> }> {
-  return fetch("/api/extract-features", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+  return fetch('/api/extract-features', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userQuery: query }),
   })
     .then((res) => res.json())
@@ -22,7 +22,7 @@ export function fetchExtractFeatures(
 }
 
 export async function getExtractedFeaturesForQuery(
-  query: string
+  query: string,
 ): Promise<Record<string, unknown>> {
   const trimmed = query.trim();
   if (!trimmed) return {};
@@ -49,20 +49,24 @@ export type SearchRequestResult = {
   resultsSummary: string;
   results: Array<{
     constituencyCode: string;
-    sampleFeatures: Array<{ featureKey: string; raw: number | null; bucket: string }>;
+    sampleFeatures: Array<{
+      featureKey: string;
+      raw: number | null;
+      bucket: string;
+    }>;
   }>;
 };
 
 export async function executeSearchRequest(
   query: string,
-  extractedFeatures: Record<string, unknown>
+  extractedFeatures: Record<string, unknown>,
 ): Promise<SearchRequestResult> {
   const trimmed = query.trim();
-  if (!trimmed) throw new Error("Query is empty");
+  if (!trimmed) throw new Error('Query is empty');
 
-  const response = await fetch("/api/search", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+  const response = await fetch('/api/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userQuery: trimmed, extractedFeatures }),
   });
 
@@ -77,7 +81,7 @@ export async function executeSearchRequest(
     data.results.length === 0 ||
     !data.resultsSummary
   ) {
-    throw new Error("Invalid search response");
+    throw new Error('Invalid search response');
   }
 
   const hasInvalidResults = data.results.some(
@@ -85,13 +89,16 @@ export async function executeSearchRequest(
       !result.constituencyCode ||
       !result.sampleFeatures ||
       !Array.isArray(result.sampleFeatures) ||
-      result.sampleFeatures.length === 0
+      result.sampleFeatures.length === 0,
   );
-  if (hasInvalidResults) throw new Error("Invalid result format");
+  if (hasInvalidResults) throw new Error('Invalid result format');
 
   return data as SearchRequestResult;
 }
 
-export function cacheSearchResult(data: SearchRequestResult, userQuery: string): void {
+export function cacheSearchResult(
+  data: SearchRequestResult,
+  userQuery: string,
+): void {
   setSearchResult(data.searchId, { ...data, userQuery });
 }

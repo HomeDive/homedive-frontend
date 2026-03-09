@@ -1,6 +1,6 @@
 /* Body Styles - SF Pro */
 .body-large {
-  font-family: "SF Pro", sans-serif;
+  font-family: 'SF Pro', sans-serif;
   font-size: 18px;
   line-height: 28px;
   font-weight: 400;
@@ -8,7 +8,7 @@
 }
 
 .body-medium {
-  font-family: "SF Pro", sans-serif;
+  font-family: 'SF Pro', sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -16,7 +16,7 @@
 }
 
 .body-small {
-  font-family: "SF Pro", sans-serif;
+  font-family: 'SF Pro', sans-serif;
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
@@ -24,7 +24,7 @@
 }
 
 .body-x-small {
-  font-family: "SF Pro", sans-serif;
+  font-family: 'SF Pro', sans-serif;
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;

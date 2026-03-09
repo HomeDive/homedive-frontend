@@ -1,28 +1,34 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from '@playwright/test';
 
-test("search flow works with mocked backend APIs", async ({ page }) => {
-  await page.route("**/api/extract-features", async (route) => {
+test('search flow works with mocked backend APIs', async ({ page }) => {
+  await page.route('**/api/extract-features', async (route) => {
     await route.fulfill({
       status: 200,
-      contentType: "application/json",
+      contentType: 'application/json',
       body: JSON.stringify({
-        extractedFeatures: { extracted_scaled_features: { med_house_price_24: 0.8 } },
+        extractedFeatures: {
+          extracted_scaled_features: { med_house_price_24: 0.8 },
+        },
       }),
     });
   });
 
-  await page.route("**/api/search", async (route) => {
+  await page.route('**/api/search', async (route) => {
     await route.fulfill({
       status: 200,
-      contentType: "application/json",
+      contentType: 'application/json',
       body: JSON.stringify({
-        searchId: "search-e2e-1",
-        resultsSummary: "Mock summary",
+        searchId: 'search-e2e-1',
+        resultsSummary: 'Mock summary',
         results: [
           {
-            constituencyCode: "E14001334",
+            constituencyCode: 'E14001334',
             sampleFeatures: [
-              { featureKey: "distance_from_airport_km", raw: 4.1, bucket: "Great" },
+              {
+                featureKey: 'distance_from_airport_km',
+                raw: 4.1,
+                bucket: 'Great',
+              },
             ],
           },
         ],
@@ -30,10 +36,12 @@ test("search flow works with mocked backend APIs", async ({ page }) => {
     });
   });
 
-  await page.goto("/");
-  await page.locator("textarea.search-input").fill("Find affordable constituencies near airports");
-  await page.locator(".submit-search-button").click();
+  await page.goto('/');
+  await page
+    .locator('textarea.search-input')
+    .fill('Find affordable constituencies near airports');
+  await page.locator('.submit-search-button').click();
 
   await expect(page).toHaveURL(/\/search\/search-e2e-1$/);
-  await expect(page.getByText("Mock summary")).toBeVisible();
+  await expect(page.getByText('Mock summary')).toBeVisible();
 });

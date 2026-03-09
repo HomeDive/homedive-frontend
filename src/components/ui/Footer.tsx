@@ -1,17 +1,15 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-container">
-        <div className="footer-copyright body-small">© {new Date().getFullYear()}, HomeDive Inc.</div>
+        <div className="footer-copyright body-small">
+          © {new Date().getFullYear()}, HomeDive Inc.
+        </div>
         <div className="footer-centre-wrap">
           <Link href="/our-story" className="our-story-link">
-            <span
-              className="label-small neutral-950"
-            >
-              Our Story
-            </span>
+            <span className="label-small neutral-950">Our Story</span>
             <svg
               width="7"
               height="8"
@@ -28,11 +26,7 @@ export default function Footer() {
             </svg>
           </Link>
           <Link href="/homedive-plus" className="homedive-plus-link">
-            <span
-              className="label-small neutral-950"
-            >
-              HomeDive
-            </span>
+            <span className="label-small neutral-950">HomeDive</span>
             <svg
               width="8"
               height="8"

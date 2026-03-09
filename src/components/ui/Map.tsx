@@ -1,10 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState, useMemo } from "react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import { logger } from "@/lib/logger";
-
+import { useEffect, useRef, useState, useMemo } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { logger } from '@/lib/logger';
 
 interface MapProps {
   selectedConstituencyCode?: string;
@@ -17,7 +16,7 @@ interface MapProps {
 export default function Map({
   resultConstituencyCodes = [],
   height,
-  className = "",
+  className = '',
   onConstituencyClick,
 }: MapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -25,7 +24,7 @@ export default function Map({
   const tooltipPositionRef = useRef<{ x: number; y: number } | null>(null);
   const rafRef = useRef<number | null>(null);
   const hasFittedBoundsRef = useRef<boolean>(false);
-  const previousCodesRef = useRef<string>("");
+  const previousCodesRef = useRef<string>('');
   const shouldFitBoundsRef = useRef<boolean>(false);
   const intersectionObserverRef = useRef<IntersectionObserver | null>(null);
   const [tooltip, setTooltip] = useState<{
@@ -37,7 +36,7 @@ export default function Map({
     lat?: number;
     long?: number;
   } | null>(null);
-  
+
   // Memoize resultConstituencyCodes to prevent unnecessary re-renders
   const memoizedResultCodes = useMemo(() => {
     return resultConstituencyCodes;
@@ -52,19 +51,21 @@ export default function Map({
       if (height) {
         mapContainerRef.current.style.height = height;
       } else {
-        const headerEl = document.querySelector(".nav") as HTMLElement | null;
-        const footerEl = document.querySelector(".footer") as HTMLElement | null;
+        const headerEl = document.querySelector('.nav') as HTMLElement | null;
+        const footerEl = document.querySelector(
+          '.footer',
+        ) as HTMLElement | null;
         const headerH = headerEl?.offsetHeight ?? 100;
         const footerH = footerEl?.offsetHeight ?? 0;
         mapContainerRef.current.style.height = `calc(100vh - ${headerH}px - ${footerH}px)`;
       }
     };
     sizeToViewport();
-    window.addEventListener("resize", sizeToViewport);
+    window.addEventListener('resize', sizeToViewport);
 
-    mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
+    mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
     if (!mapboxgl.accessToken) {
-      window.removeEventListener("resize", sizeToViewport);
+      window.removeEventListener('resize', sizeToViewport);
       return;
     }
 
@@ -73,86 +74,89 @@ export default function Map({
 
     mapRef.current = new mapboxgl.Map({
       container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/light-v11",
+      style: 'mapbox://styles/mapbox/light-v11',
       center: [-3, 55.5],
       zoom: 5.1,
     });
 
     const map = mapRef.current;
 
-    map.on("load", () => {
+    map.on('load', () => {
       const defaultFill = getComputedStyle(document.documentElement)
-        .getPropertyValue("--brand-200")
+        .getPropertyValue('--brand-200')
         .trim();
       const resultFill = getComputedStyle(document.documentElement)
-        .getPropertyValue("--brand-500")
+        .getPropertyValue('--brand-500')
         .trim();
       const outlineColour = getComputedStyle(document.documentElement)
-        .getPropertyValue("--brand-100")
+        .getPropertyValue('--brand-100')
         .trim();
 
       const defaultFilter =
         memoizedResultCodes.length > 0
-          ? ["!", ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]]
+          ? ['!', ['in', ['get', 'PCON24CD'], ['literal', memoizedResultCodes]]]
           : undefined;
       const resultFilter: mapboxgl.ExpressionSpecification =
         memoizedResultCodes.length > 0
-          ? ["in", ["get", "PCON24CD"], ["literal", memoizedResultCodes]]
-          : ["literal", false];
+          ? ['in', ['get', 'PCON24CD'], ['literal', memoizedResultCodes]]
+          : ['literal', false];
 
-      map.addSource("mytiles", {
-        type: "vector",
+      map.addSource('mytiles', {
+        type: 'vector',
         tiles: [tileUrl],
         minzoom: 0,
         maxzoom: 14,
       });
 
       map.addLayer({
-        id: "default-fill",
-        type: "fill",
-        source: "mytiles",
-        "source-layer": "constituencies",
+        id: 'default-fill',
+        type: 'fill',
+        source: 'mytiles',
+        'source-layer': 'constituencies',
         filter: defaultFilter,
         paint: {
-          "fill-opacity": 0.35,
-          "fill-color": defaultFill,
+          'fill-opacity': 0.35,
+          'fill-color': defaultFill,
         },
       });
 
       map.addLayer({
-        id: "result-fill",
-        type: "fill",
-        source: "mytiles",
-        "source-layer": "constituencies",
+        id: 'result-fill',
+        type: 'fill',
+        source: 'mytiles',
+        'source-layer': 'constituencies',
         filter: resultFilter,
         paint: {
-          "fill-opacity": 0.35,
-          "fill-color": resultFill,
+          'fill-opacity': 0.35,
+          'fill-color': resultFill,
         },
       });
 
       map.addLayer({
-        id: "default-outline",
-        type: "line",
-        source: "mytiles",
-        "source-layer": "constituencies",
+        id: 'default-outline',
+        type: 'line',
+        source: 'mytiles',
+        'source-layer': 'constituencies',
         layout: {
-          "line-join": "round",
-          "line-cap": "round",
+          'line-join': 'round',
+          'line-cap': 'round',
         },
         paint: {
-          "line-color": outlineColour,
-          "line-width": 1.25,
-          "line-opacity": 1.0,
+          'line-color': outlineColour,
+          'line-width': 1.25,
+          'line-opacity': 1.0,
         },
       });
     });
 
-    mapRef.current.addControl(new mapboxgl.NavigationControl({ 
-      visualizePitch: true,
-      showCompass: false,
-      showZoom: true 
-    }), "top-right");
+    mapRef.current.addControl(
+      new mapboxgl.NavigationControl({
+        visualizePitch: true,
+        showCompass: false,
+        showZoom: true,
+      }),
+      'top-right',
+    );
 
     // Add hover tooltip
     let hoveredConstituencyId: string | null = null;
@@ -163,11 +167,15 @@ export default function Map({
         // Capture values before clearing the ref
         const { x, y } = position;
         tooltipPositionRef.current = null;
-        setTooltip((prev) => prev ? {
-          ...prev,
-          x,
-          y,
-        } : null);
+        setTooltip((prev) =>
+          prev
+            ? {
+                ...prev,
+                x,
+                y,
+              }
+            : null,
+        );
       }
       rafRef.current = null;
     };
@@ -176,17 +184,22 @@ export default function Map({
       if (!map) return;
 
       const features = map.queryRenderedFeatures(e.point, {
-        layers: ["default-fill", "result-fill"],
+        layers: ['default-fill', 'result-fill'],
       });
 
       if (features.length > 0) {
         const feature = features[0];
         const constituencyCode = feature.properties?.PCON24CD;
-        const constituencyName = feature.properties?.PCON24NM || 
-                                feature.properties?.PCON24CD ||
-                                "Unknown";
-        const lat = feature.properties?.LAT ? parseFloat(feature.properties.LAT) : undefined;
-        const long = feature.properties?.LONG ? parseFloat(feature.properties.LONG) : undefined;
+        const constituencyName =
+          feature.properties?.PCON24NM ||
+          feature.properties?.PCON24CD ||
+          'Unknown';
+        const lat = feature.properties?.LAT
+          ? parseFloat(feature.properties.LAT)
+          : undefined;
+        const long = feature.properties?.LONG
+          ? parseFloat(feature.properties.LONG)
+          : undefined;
 
         if (constituencyCode && constituencyCode !== hoveredConstituencyId) {
           hoveredConstituencyId = constituencyCode;
@@ -238,7 +251,7 @@ export default function Map({
       if (!map || !onConstituencyClick) return;
 
       const features = map.queryRenderedFeatures(e.point, {
-        layers: ["default-fill", "result-fill"],
+        layers: ['default-fill', 'result-fill'],
       });
 
       if (features.length > 0) {
@@ -250,9 +263,9 @@ export default function Map({
       }
     };
 
-    map.on("mousemove", handleMouseMove);
-    map.on("mouseleave", handleMouseLeave);
-    map.on("click", handleClick);
+    map.on('mousemove', handleMouseMove);
+    map.on('mouseleave', handleMouseLeave);
+    map.on('click', handleClick);
 
     const containerEl = mapContainerRef.current;
     const onContainerMouseLeave = () => {
@@ -263,7 +276,7 @@ export default function Map({
       tooltipPositionRef.current = null;
       setTooltip(null);
     };
-    containerEl?.addEventListener("mouseleave", onContainerMouseLeave);
+    containerEl?.addEventListener('mouseleave', onContainerMouseLeave);
 
     // Hide tooltip during map movement to prevent flickering
     const handleMapMoveStart = () => {
@@ -274,26 +287,26 @@ export default function Map({
       tooltipPositionRef.current = null;
       setTooltip(null);
     };
-    
-    map.on("movestart", handleMapMoveStart);
-    map.on("zoomstart", handleMapMoveStart);
+
+    map.on('movestart', handleMapMoveStart);
+    map.on('zoomstart', handleMapMoveStart);
 
     return () => {
-      containerEl?.removeEventListener("mouseleave", onContainerMouseLeave);
+      containerEl?.removeEventListener('mouseleave', onContainerMouseLeave);
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
       if (mapRef.current) {
-        mapRef.current.off("mousemove", handleMouseMove);
-        mapRef.current.off("mouseleave", handleMouseLeave);
-        mapRef.current.off("click", handleClick);
-        mapRef.current.off("movestart", handleMapMoveStart);
-        mapRef.current.off("zoomstart", handleMapMoveStart);
+        mapRef.current.off('mousemove', handleMouseMove);
+        mapRef.current.off('mouseleave', handleMouseLeave);
+        mapRef.current.off('click', handleClick);
+        mapRef.current.off('movestart', handleMapMoveStart);
+        mapRef.current.off('zoomstart', handleMapMoveStart);
         mapRef.current.remove();
         mapRef.current = null;
       }
-      window.removeEventListener("resize", sizeToViewport);
+      window.removeEventListener('resize', sizeToViewport);
     };
   }, [height]); // Only re-initialize if height changes, filters are handled separately
 
@@ -305,7 +318,7 @@ export default function Map({
 
     // Wait for map to be loaded
     if (!map.isStyleLoaded()) {
-      map.once("styledata", () => {
+      map.once('styledata', () => {
         updateMapFilters();
       });
       return;
@@ -321,32 +334,31 @@ export default function Map({
     updateMapFilters();
 
     function updateMapFilters() {
-      if (map.getLayer("result-fill") && map.getLayer("default-fill")) {
+      if (map.getLayer('result-fill') && map.getLayer('default-fill')) {
         if (memoizedResultCodes.length > 0) {
           const resultFilter = [
-            "in",
-            ["get", "PCON24CD"],
-            ["literal", memoizedResultCodes],
+            'in',
+            ['get', 'PCON24CD'],
+            ['literal', memoizedResultCodes],
           ];
           // Set result layer filter
-          map.setFilter("result-fill", resultFilter);
+          map.setFilter('result-fill', resultFilter);
           // Exclude result constituencies from default layer
-          map.setFilter("default-fill", ["!", resultFilter]);
-          
+          map.setFilter('default-fill', ['!', resultFilter]);
+
           // Mark that we should fit bounds when map becomes visible
           if (!hasFittedBoundsRef.current) {
             shouldFitBoundsRef.current = true;
           }
         } else {
           // Hide result layers
-          map.setFilter("result-fill", ["literal", false]);
+          map.setFilter('result-fill', ['literal', false]);
           // Show all in default layer
-          map.setFilter("default-fill", undefined);
+          map.setFilter('default-fill', undefined);
           hasFittedBoundsRef.current = false;
         }
       }
     }
-
   }, [memoizedResultCodes]);
 
   // Set up Intersection Observer to detect when map scrolls into view
@@ -354,25 +366,30 @@ export default function Map({
     if (!mapContainerRef.current) return;
 
     const performFitBoundsWhenVisible = () => {
-      if (!mapRef.current || !shouldFitBoundsRef.current || hasFittedBoundsRef.current) return;
+      if (
+        !mapRef.current ||
+        !shouldFitBoundsRef.current ||
+        hasFittedBoundsRef.current
+      )
+        return;
       if (memoizedResultCodes.length === 0) return;
 
       const map = mapRef.current;
-      
+
       const tryFitBounds = () => {
         if (!map.loaded()) {
-          map.once("load", tryFitBounds);
+          map.once('load', tryFitBounds);
           return;
         }
 
         setTimeout(() => {
           try {
-            const features = map.querySourceFeatures("mytiles", {
-              sourceLayer: "constituencies",
+            const features = map.querySourceFeatures('mytiles', {
+              sourceLayer: 'constituencies',
               filter: [
-                "in",
-                ["get", "PCON24CD"],
-                ["literal", memoizedResultCodes],
+                'in',
+                ['get', 'PCON24CD'],
+                ['literal', memoizedResultCodes],
               ],
             });
 
@@ -384,10 +401,19 @@ export default function Map({
               let maxLat = -Infinity;
 
               features.forEach((feature: any) => {
-                const lat = feature.properties?.LAT ? parseFloat(feature.properties.LAT) : null;
-                const lng = feature.properties?.LONG ? parseFloat(feature.properties.LONG) : null;
+                const lat = feature.properties?.LAT
+                  ? parseFloat(feature.properties.LAT)
+                  : null;
+                const lng = feature.properties?.LONG
+                  ? parseFloat(feature.properties.LONG)
+                  : null;
 
-                if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+                if (
+                  lat !== null &&
+                  lng !== null &&
+                  !isNaN(lat) &&
+                  !isNaN(lng)
+                ) {
                   minLng = Math.min(minLng, lng);
                   maxLng = Math.max(maxLng, lng);
                   minLat = Math.min(minLat, lat);
@@ -403,7 +429,7 @@ export default function Map({
               ) {
                 const lngRange = maxLng - minLng;
                 const latRange = maxLat - minLat;
-                
+
                 const minPadding = 0.01;
                 if (lngRange < minPadding) {
                   const centerLng = (minLng + maxLng) / 2;
@@ -425,15 +451,15 @@ export default function Map({
                     padding: { top: 50, bottom: 50, left: 50, right: 50 },
                     duration: 1000,
                     maxZoom: 12,
-                  }
+                  },
                 );
-                
+
                 hasFittedBoundsRef.current = true;
                 shouldFitBoundsRef.current = false;
               }
             }
           } catch (error) {
-            logger.warn("Error fitting map bounds", error);
+            logger.warn('Error fitting map bounds', error);
           }
         }, 100);
       };
@@ -445,14 +471,18 @@ export default function Map({
       (entries) => {
         entries.forEach((entry) => {
           // When map becomes visible and we should fit bounds
-          if (entry.isIntersecting && shouldFitBoundsRef.current && !hasFittedBoundsRef.current) {
+          if (
+            entry.isIntersecting &&
+            shouldFitBoundsRef.current &&
+            !hasFittedBoundsRef.current
+          ) {
             performFitBoundsWhenVisible();
           }
         });
       },
       {
         threshold: 0.7, // Trigger when at least 70% of the map is visible
-      }
+      },
     );
 
     observer.observe(mapContainerRef.current);
@@ -461,13 +491,17 @@ export default function Map({
     // Also check immediately in case map is already visible (large screens)
     if (mapContainerRef.current) {
       const rect = mapContainerRef.current.getBoundingClientRect();
-      const isVisible = 
+      const isVisible =
         rect.top < window.innerHeight &&
         rect.bottom > 0 &&
         rect.left < window.innerWidth &&
         rect.right > 0;
 
-      if (isVisible && shouldFitBoundsRef.current && !hasFittedBoundsRef.current) {
+      if (
+        isVisible &&
+        shouldFitBoundsRef.current &&
+        !hasFittedBoundsRef.current
+      ) {
         performFitBoundsWhenVisible();
       }
     }
@@ -481,8 +515,12 @@ export default function Map({
   }, [memoizedResultCodes]);
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      <div ref={mapContainerRef} className={className} style={{ width: "100%", height: "100%" }} />
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <div
+        ref={mapContainerRef}
+        className={className}
+        style={{ width: '100%', height: '100%' }}
+      />
       {tooltip && (
         <div
           className="map-tooltip"
@@ -491,13 +529,9 @@ export default function Map({
             top: `${tooltip.y - 5}px`,
           }}
         >
-          <div className="label-medium neutral-950">
-            {tooltip.name}
-          </div>
+          <div className="label-medium neutral-950">{tooltip.name}</div>
           <div className="flex-v-2 lhs">
-            <div className="body-medium neutral-600">
-              Code: {tooltip.code}
-            </div>
+            <div className="body-medium neutral-600">Code: {tooltip.code}</div>
             {tooltip.lat !== undefined && tooltip.long !== undefined && (
               <div className="flex-h-6">
                 <div className="body-medium neutral-600">

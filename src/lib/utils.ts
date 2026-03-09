@@ -1,58 +1,66 @@
-import { FEATURE_LABELS, allLQImageNames, allImages, CONSTITUENCY_CODE_TO_NAME } from "./constants";
+import {
+  FEATURE_LABELS,
+  allLQImageNames,
+  allImages,
+  CONSTITUENCY_CODE_TO_NAME,
+} from './constants';
 
 // Helper function to format constituency name
 const formatConstituencyName = (name: string): string => {
-  return name.replace(/\s+and\s+/g, " & ");
+  return name.replace(/\s+and\s+/g, ' & ');
 };
 
 // Helper function to format feature values
 const formatFeatureValue = (featureName: string, value: any): string => {
   // Special case: house price should display with £ and thousands separators
-  if (featureName === "med_house_price_24£") {
-    const maybeRaw = typeof value === "object" ? (value as any).raw ?? (value as any).score ?? (value as any).value : value;
-    const numeric = typeof maybeRaw === "number" ? maybeRaw : Number(maybeRaw);
+  if (featureName === 'med_house_price_24£') {
+    const maybeRaw =
+      typeof value === 'object'
+        ? ((value as any).raw ?? (value as any).score ?? (value as any).value)
+        : value;
+    const numeric = typeof maybeRaw === 'number' ? maybeRaw : Number(maybeRaw);
     if (Number.isFinite(numeric)) {
       return `£${Math.round(numeric).toLocaleString()}`;
     }
-    return "N/A";
+    return 'N/A';
   }
   // Special case: distances should include a space and 'km'
   else if (
-    featureName === "distance_from_airport_km" ||
-    featureName === "distance_from_hospital_km"
+    featureName === 'distance_from_airport_km' ||
+    featureName === 'distance_from_hospital_km'
   ) {
     const maybeRaw =
-      typeof value === "object"
-        ? (value as any).raw ?? (value as any).score ?? (value as any).value
+      typeof value === 'object'
+        ? ((value as any).raw ?? (value as any).score ?? (value as any).value)
         : value;
-    const numeric = typeof maybeRaw === "number" ? maybeRaw : Number(maybeRaw);
+    const numeric = typeof maybeRaw === 'number' ? maybeRaw : Number(maybeRaw);
     if (Number.isFinite(numeric)) {
       return `${numeric.toFixed(1)} km`;
     }
-    return "N/A";
+    return 'N/A';
   }
   // Object case: accept numeric strings too, prefer 'raw' from API, fallback to 'score'
-  else if (typeof value === "object") {
-    const rawScore = (value as any).raw ?? (value as any).score ?? (value as any).value;
+  else if (typeof value === 'object') {
+    const rawScore =
+      (value as any).raw ?? (value as any).score ?? (value as any).value;
     const numericScore =
-      typeof rawScore === "number" ? rawScore : Number(rawScore);
+      typeof rawScore === 'number' ? rawScore : Number(rawScore);
     if (Number.isFinite(numericScore)) {
       return numericScore.toFixed(1);
     }
     // If object doesn't have valid numeric properties, return N/A
-    return "N/A";
+    return 'N/A';
   }
   // Number or numeric string
-  else if (typeof value === "number" && Number.isFinite(value)) {
+  else if (typeof value === 'number' && Number.isFinite(value)) {
     return value.toFixed(1);
-  }
-  else {
+  } else {
     const asNumber = Number(value);
     if (Number.isFinite(asNumber)) {
       return asNumber.toFixed(1);
     }
     // Last resort: return N/A if raw value is not available
-    return "N/A";
+    return 'N/A';
   }
 };
 
@@ -69,15 +77,16 @@ const processSearchResults = (data: {
   resultsSummary?: string;
 }) => {
   const topResults = data.results || [];
-  const resultsSummary = data.resultsSummary || "";
+  const resultsSummary = data.resultsSummary || '';
 
   const validResults = topResults.filter(
-    (r) => r.constituencyCode && Array.isArray(r.sampleFeatures)
+    (r) => r.constituencyCode && Array.isArray(r.sampleFeatures),
   );
 
   const processedResults = validResults.map((result) => {
     const constituencyCode = result.constituencyCode!;
-    const constituencyName = CONSTITUENCY_CODE_TO_NAME[constituencyCode] || constituencyCode;
+    const constituencyName =
+      CONSTITUENCY_CODE_TO_NAME[constituencyCode] || constituencyCode;
     const sampleFeatures = result.sampleFeatures!;
 
     const features = sampleFeatures.slice(0, 4).map((sampleFeature) => {
@@ -88,9 +97,13 @@ const processSearchResults = (data: {
       return {
         name: sampleFeature.featureKey,
         displayName:
-          FEATURE_LABELS[sampleFeature.featureKey as keyof typeof FEATURE_LABELS] ||
+          FEATURE_LABELS[
+            sampleFeature.featureKey as keyof typeof FEATURE_LABELS
+          ] || sampleFeature.featureKey,
+        displayValue: formatFeatureValue(
           sampleFeature.featureKey,
-        displayValue: formatFeatureValue(sampleFeature.featureKey, featureValue),
+          featureValue,
+        ),
         bucket: sampleFeature.bucket || null,
       };
     });
@@ -112,14 +125,14 @@ const processSearchResults = (data: {
 // GSS Code mapping for constituency images
 const getImagePath = (
   constituencyName: string,
-  quality: "hq" | "lq" = "hq"
+  quality: 'hq' | 'lq' = 'hq',
 ) => {
   // If constituency doesn't have an image, use the default fallback image
   const hasImage = allImages.includes(constituencyName);
-  const imageCode = hasImage ? constituencyName : "E14001534";
-  
+  const imageCode = hasImage ? constituencyName : 'E14001534';
+
   return `/${
-    quality === "hq" ? "HQ-images" : "LQ-images"
+    quality === 'hq' ? 'HQ-images' : 'LQ-images'
   }/${imageCode}_${quality.toUpperCase()}.webp`;
 };
 
@@ -148,25 +161,28 @@ const getRandomShuffleImages = (seed?: string) => {
 };
 
 // Helper function to get bucket class name
-const getBucketClass = (bucket: string | null, displayValue?: string): string => {
-  if (displayValue === "N/A") {
-    return "bucket-na";
+const getBucketClass = (
+  bucket: string | null,
+  displayValue?: string,
+): string => {
+  if (displayValue === 'N/A') {
+    return 'bucket-na';
   } else if (!bucket) {
-    return "bucket-default";
+    return 'bucket-default';
   } else {
     const normalized = bucket.toLowerCase().trim();
-    if (normalized === "outstanding") {
-      return "bucket-outstanding";
-    } else if (normalized === "great") {
-      return "bucket-great";
-    } else if (normalized === "good") {
-      return "bucket-good";
-    } else if (normalized === "average") {
-      return "bucket-average";
-    } else if (normalized === "poor") {
-      return "bucket-poor";
+    if (normalized === 'outstanding') {
+      return 'bucket-outstanding';
+    } else if (normalized === 'great') {
+      return 'bucket-great';
+    } else if (normalized === 'good') {
+      return 'bucket-good';
+    } else if (normalized === 'average') {
+      return 'bucket-average';
+    } else if (normalized === 'poor') {
+      return 'bucket-poor';
     } else {
-      return "bucket-default";
+      return 'bucket-default';
     }
   }
 };

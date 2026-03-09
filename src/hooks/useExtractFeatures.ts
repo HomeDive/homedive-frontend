@@ -1,11 +1,15 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from 'react';
 import {
   fetchExtractFeatures,
   getExtractedFeaturesForQuery,
-} from "@/lib/searchFlow";
-import { setExtractCache, setExtractInFlight, clearExtractInFlight } from "@/lib/cache";
+} from '@/lib/searchFlow';
+import {
+  setExtractCache,
+  setExtractInFlight,
+  clearExtractInFlight,
+} from '@/lib/cache';
 
 const DEFAULT_DEBOUNCE_MS = 3000;
 
@@ -13,13 +17,15 @@ type QueryRef = { current: string };
 
 export function useExtractFeatures(
   debounceMs: number = DEFAULT_DEBOUNCE_MS,
-  queryRef?: QueryRef
+  queryRef?: QueryRef,
 ): {
-  getExtractedFeaturesForQuery: (query: string) => Promise<Record<string, unknown>>;
+  getExtractedFeaturesForQuery: (
+    query: string,
+  ) => Promise<Record<string, unknown>>;
   scheduleDebouncedExtract: () => void;
   queryRef: QueryRef;
 } {
-  const internalQueryRef = useRef("");
+  const internalQueryRef = useRef('');
   const currentQueryRef = queryRef ?? internalQueryRef;
   const extractDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -33,7 +39,7 @@ export function useExtractFeatures(
     if (extractDebounceRef.current) clearTimeout(extractDebounceRef.current);
     extractDebounceRef.current = setTimeout(() => {
       extractDebounceRef.current = null;
-      const query = currentQueryRef.current?.trim() ?? "";
+      const query = currentQueryRef.current?.trim() ?? '';
       if (!query) return;
 
       const promise = fetchExtractFeatures(query);

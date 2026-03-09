@@ -1,4 +1,4 @@
-import "../../styles/components/our-story.css";
+import '../../styles/components/our-story.css';
 
 export default function OurStory() {
   return (
@@ -31,21 +31,15 @@ export default function OurStory() {
                 </div>
               </div>
               <div className="flex-v-8">
-                <div
-                  className="display-large neutral-950"
-                >
+                <div className="display-large neutral-950">
                   Making Sense of Place
                 </div>
-                <div
-                  className="body-large neutral-600"
-                >
+                <div className="body-large neutral-600">
                   An Open Letter by the HomeDive Founders
                 </div>
               </div>
             </div>
-            <div
-              className="body-small text-center neutral-800"
-            >
+            <div className="body-small text-center neutral-800">
               We've all been there: late at night, scrolling through endless
               listings, juggling tabs, trying to make sense of more than square
               footage and glossy photos. The question is never just what house

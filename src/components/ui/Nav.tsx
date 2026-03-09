@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { pillWidths } from "../../lib/constants";
-import { useAuth } from "@/contexts/AuthContext";
-import { useLoginModal } from "@/contexts/LoginModalContext";
-import { useSavedItems } from "@/contexts/SavedItemsContext";
-import { useToast } from "@/contexts/ToastContext";
-import { logger } from "@/lib/logger";
-import LoginModal from "./LoginModal";
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { pillWidths } from '../../lib/constants';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLoginModal } from '@/contexts/LoginModalContext';
+import { useSavedItems } from '@/contexts/SavedItemsContext';
+import { useToast } from '@/contexts/ToastContext';
+import { logger } from '@/lib/logger';
+import LoginModal from './LoginModal';
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
@@ -23,14 +23,17 @@ export default function Nav() {
   const { savedItems } = useSavedItems();
   const { showErrorToast } = useToast();
   const isSignedIn = !!user;
-  const [initialModalTab, setInitialModalTab] = useState<"signin" | "signup">("signin");
+  const [initialModalTab, setInitialModalTab] = useState<'signin' | 'signup'>(
+    'signin',
+  );
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
   const handleCopyInvitationLink = async () => {
     try {
-      const name = user?.user_metadata?.full_name || user?.user_metadata?.nickname;
+      const name =
+        user?.user_metadata?.full_name || user?.user_metadata?.nickname;
       const message = name
         ? `${name} is inviting you to HomeDive! Visit homedive.co to sign up, for free.`
         : `You've been invited to HomeDive! Visit homedive.co to sign up, for free.`;
@@ -38,8 +41,8 @@ export default function Nav() {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err) {
-      logger.warn("Failed to copy invitation link", err);
-      showErrorToast("Could not copy invitation link");
+      logger.warn('Failed to copy invitation link', err);
+      showErrorToast('Could not copy invitation link');
     }
   };
 
@@ -52,7 +55,7 @@ export default function Nav() {
   };
 
   // Define the main navigation routes
-  const mainRoutes = ["/", "/saved", "/history", "/compare"];
+  const mainRoutes = ['/', '/saved', '/history', '/compare'];
 
   // Get the current active route or default to search for external pages
   const getActiveRoute = () => {
@@ -60,7 +63,7 @@ export default function Nav() {
       return pathname;
     }
     // For external pages (like /search/{id}, /privacy-policy, etc.), default to search
-    return "/";
+    return '/';
   };
 
   const activeRoute = getActiveRoute();
@@ -71,23 +74,23 @@ export default function Nav() {
     if (!wrapper || !backgroundPill) return;
 
     // Set the active pill based on current route
-    const allPills = wrapper.querySelectorAll(".nav-pill");
+    const allPills = wrapper.querySelectorAll('.nav-pill');
     allPills.forEach((pill) => {
-      pill.classList.remove("active");
-      if (pill.getAttribute("href") === activeRoute) {
-        pill.classList.add("active");
+      pill.classList.remove('active');
+      if (pill.getAttribute('href') === activeRoute) {
+        pill.classList.add('active');
       }
     });
 
     const setActivePosition = () => {
       const activePill = wrapper.querySelector(
-        ".nav-pill.active"
+        '.nav-pill.active',
       ) as HTMLElement;
       if (activePill) {
         const { left } = activePill.getBoundingClientRect();
         const wrapperLeft = wrapper.getBoundingClientRect().left;
         const pillText =
-          activePill.querySelector(".label-medium")?.textContent || "";
+          activePill.querySelector('.label-medium')?.textContent || '';
         const designWidth =
           pillWidths[pillText as keyof typeof pillWidths] ||
           activePill.getBoundingClientRect().width;
@@ -95,7 +98,7 @@ export default function Nav() {
 
         backgroundPill.style.width = `${designWidth}px`;
         backgroundPill.style.transform = `translateX(${pillPosition}px)`;
-        backgroundPill.style.opacity = "1";
+        backgroundPill.style.opacity = '1';
       }
     };
 
@@ -106,33 +109,33 @@ export default function Nav() {
       const pill = e.currentTarget as HTMLElement;
       const { left } = pill.getBoundingClientRect();
       const wrapperLeft = wrapper.getBoundingClientRect().left;
-      const pillText = pill.querySelector(".label-medium")?.textContent || "";
+      const pillText = pill.querySelector('.label-medium')?.textContent || '';
       const designWidth =
         pillWidths[pillText as keyof typeof pillWidths] ||
         pill.getBoundingClientRect().width;
       const pillPosition = left - wrapperLeft;
       backgroundPill.style.width = `${designWidth}px`;
       backgroundPill.style.transform = `translateX(${pillPosition}px)`;
-      backgroundPill.style.opacity = "1";
+      backgroundPill.style.opacity = '1';
     };
 
     const handlePillLeave = (e: Event) => {
       const relatedTarget = (e as MouseEvent).relatedTarget as Element;
-      if (!relatedTarget?.closest(".nav-pill")) {
+      if (!relatedTarget?.closest('.nav-pill')) {
         setActivePosition();
       }
     };
 
-    const pills = wrapper.querySelectorAll(".nav-pill");
+    const pills = wrapper.querySelectorAll('.nav-pill');
     pills.forEach((pill) => {
-      pill.addEventListener("mouseenter", handlePillHover);
-      pill.addEventListener("mouseleave", handlePillLeave);
+      pill.addEventListener('mouseenter', handlePillHover);
+      pill.addEventListener('mouseleave', handlePillLeave);
     });
 
     return () => {
       pills.forEach((pill) => {
-        pill.removeEventListener("mouseenter", handlePillHover);
-        pill.removeEventListener("mouseleave", handlePillLeave);
+        pill.removeEventListener('mouseenter', handlePillHover);
+        pill.removeEventListener('mouseleave', handlePillLeave);
       });
     };
   }, [activeRoute]);
@@ -152,20 +155,24 @@ export default function Nav() {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isProfileModalOpen, isProfileModalClosing]);
 
   // Close profile modal on Escape key
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isProfileModalOpen && !isProfileModalClosing) {
+      if (
+        event.key === 'Escape' &&
+        isProfileModalOpen &&
+        !isProfileModalClosing
+      ) {
         closeProfileModal();
       }
     };
 
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
   }, [isProfileModalOpen, isProfileModalClosing]);
 
   return (
@@ -277,7 +284,7 @@ export default function Nav() {
                   type="button"
                   className="auth-button signin-button label-medium"
                   onClick={() => {
-                    setInitialModalTab("signin");
+                    setInitialModalTab('signin');
                     openLogin();
                   }}
                 >
@@ -287,7 +294,7 @@ export default function Nav() {
                   type="button"
                   className="auth-button signup-button label-medium"
                   onClick={() => {
-                    setInitialModalTab("signup");
+                    setInitialModalTab('signup');
                     openLogin();
                   }}
                 >
@@ -308,39 +315,95 @@ export default function Nav() {
                     }
                   }}
                 >
-                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fillRule="evenodd" clipRule="evenodd" d="M18 0C8.05888 0 0 8.05888 0 18C0 23.2146 2.21745 27.9114 5.76085 31.1987C8.97253 34.1783 13.2735 36 18 36C22.7265 36 27.0275 34.1783 30.2391 31.1987C33.7825 27.9114 36 23.2146 36 18C36 8.05888 27.9411 0 18 0ZM7.15689 28.7943C9.53854 25.5131 13.3401 23.4 18 23.4C22.6599 23.4 26.4615 25.5131 28.8431 28.7943C26.0724 31.5774 22.2374 33.3 18 33.3C13.7626 33.3 9.92755 31.5774 7.15689 28.7943ZM23.4 14.4C23.4 17.3823 20.9823 19.8 18 19.8C15.0177 19.8 12.6 17.3823 12.6 14.4C12.6 11.4177 15.0177 9 18 9C20.9823 9 23.4 11.4177 23.4 14.4Z" fill="url(#paint0_linear_388_1026)"/>
+                  <svg
+                    width="36"
+                    height="36"
+                    viewBox="0 0 36 36"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                      d="M18 0C8.05888 0 0 8.05888 0 18C0 23.2146 2.21745 27.9114 5.76085 31.1987C8.97253 34.1783 13.2735 36 18 36C22.7265 36 27.0275 34.1783 30.2391 31.1987C33.7825 27.9114 36 23.2146 36 18C36 8.05888 27.9411 0 18 0ZM7.15689 28.7943C9.53854 25.5131 13.3401 23.4 18 23.4C22.6599 23.4 26.4615 25.5131 28.8431 28.7943C26.0724 31.5774 22.2374 33.3 18 33.3C13.7626 33.3 9.92755 31.5774 7.15689 28.7943ZM23.4 14.4C23.4 17.3823 20.9823 19.8 18 19.8C15.0177 19.8 12.6 17.3823 12.6 14.4C12.6 11.4177 15.0177 9 18 9C20.9823 9 23.4 11.4177 23.4 14.4Z"
+                      fill="url(#paint0_linear_388_1026)"
+                    />
                     <defs>
-                      <linearGradient id="paint0_linear_388_1026" x1="18" y1="0" x2="18" y2="36" gradientUnits="userSpaceOnUse">
-                        <stop stopColor="#40C4AA"/>
-                        <stop offset="1" stopColor="#24A890"/>
+                      <linearGradient
+                        id="paint0_linear_388_1026"
+                        x1="18"
+                        y1="0"
+                        x2="18"
+                        y2="36"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop stopColor="#40C4AA" />
+                        <stop offset="1" stopColor="#24A890" />
                       </linearGradient>
                     </defs>
                   </svg>
                 </div>
                 {isProfileModalOpen && (
-                  <div ref={profileModalRef} className={`profile-modal ${isProfileModalClosing ? 'is-closing' : ''}`}>
+                  <div
+                    ref={profileModalRef}
+                    className={`profile-modal ${isProfileModalClosing ? 'is-closing' : ''}`}
+                  >
                     <div className="flex-v-10 lhs full-width">
                       <div className="profile-modal-header">
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z" fill="#24A890"/>
+                        <svg
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z"
+                            fill="#24A890"
+                          />
                         </svg>
                         <Link href="/saved" className="saved-counter">
-                          <span className="label-small brand-50">{savedItems.size} saved</span>
+                          <span className="label-small brand-50">
+                            {savedItems.size} saved
+                          </span>
                         </Link>
                       </div>
                       <div className="flex-v-2 lhs">
-                        <span className="label-medium neutral-800">{user?.user_metadata?.full_name || user?.user_metadata?.nickname || ""}</span>
-                        <span className="body-small neutral-600">{user?.email ?? ""}</span>
+                        <span className="label-medium neutral-800">
+                          {user?.user_metadata?.full_name ||
+                            user?.user_metadata?.nickname ||
+                            ''}
+                        </span>
+                        <span className="body-small neutral-600">
+                          {user?.email ?? ''}
+                        </span>
                       </div>
                     </div>
                     <div className="flex-v-12 full-width">
-                      <button type="button" className="invitation-link" onClick={handleCopyInvitationLink}>
-                        <span className={`invitation-link-text label-small neutral-0 ${linkCopied ? "hidden" : ""}`}>Invitation Link</span>
-                        <span className={`invitation-link-text invitation-link-copied label-small neutral-0 ${linkCopied ? "visible" : ""}`}>Copied!</span>
+                      <button
+                        type="button"
+                        className="invitation-link"
+                        onClick={handleCopyInvitationLink}
+                      >
+                        <span
+                          className={`invitation-link-text label-small neutral-0 ${linkCopied ? 'hidden' : ''}`}
+                        >
+                          Invitation Link
+                        </span>
+                        <span
+                          className={`invitation-link-text invitation-link-copied label-small neutral-0 ${linkCopied ? 'visible' : ''}`}
+                        >
+                          Copied!
+                        </span>
                       </button>
-                      <button type="button" className="signout-button" onClick={() => signOut()}>
-                        <span className="label-small neutral-950">Sign out</span>
+                      <button
+                        type="button"
+                        className="signout-button"
+                        onClick={() => signOut()}
+                      >
+                        <span className="label-small neutral-950">
+                          Sign out
+                        </span>
                       </button>
                     </div>
                   </div>
