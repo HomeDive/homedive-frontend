@@ -56,10 +56,14 @@ export function clearExtractInFlight(): void {
 
 export function getIntroAnimationSeen(): boolean {
   if (typeof window === "undefined") return false;
+  if (typeof localStorage === "undefined") return false;
+  if (typeof localStorage.getItem !== "function") return false;
   return localStorage.getItem(INTRO_ANIMATION_SEEN_KEY) === "true";
 }
 
 export function setIntroAnimationSeen(): void {
   if (typeof window === "undefined") return;
+  if (typeof localStorage === "undefined") return;
+  if (typeof localStorage.setItem !== "function") return;
   localStorage.setItem(INTRO_ANIMATION_SEEN_KEY, "true");
 }

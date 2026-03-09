@@ -47,3 +47,25 @@ docker run -p 3000:3000 --rm homedive
 ## Run TileServer
 
 In `homedive-data`, build the required `.mbtiles` file, then refer to `homedive-data/README.md` for how to run the tile server.
+
+## Tests
+
+Install deps:
+```bash
+npm install
+```
+
+Run unit tests:
+```bash
+npm run test:unit
+```
+
+Run integration tests:
+```bash
+npm run test:integration
+```
+
+Run e2e tests:
+```bash
+npm run test:e2e
+```
