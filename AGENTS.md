@@ -36,3 +36,10 @@ Frontend does not read data artifacts directly. It consumes backend APIs and til
 - Prefer minimal-disruption changes and component reuse.
 - Keep styling and interaction patterns consistent with current pages/components.
 - Avoid introducing new parallel patterns when a shared component already exists.
+
+## Git Policy
+
+- Do not commit directly to `main`.
+- Do all work on feature branches.
+- Pushes to `main` must contain only merge commits (commits created by merging a branch into `main`).
+- Agents must never merge into `main` automatically; the user must review and approve first.
