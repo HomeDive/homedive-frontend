@@ -131,25 +131,9 @@ const getImagePath = (
   }/${constituencyName}_${quality.toUpperCase()}.webp`;
 };
 
-const getRandomShuffleImages = (seed?: string) => {
-  if (!seed) {
-    // Fallback to truly random if no seed provided
-    const shuffled = [...allLQImageNames].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, 3);
-  }
-
-  // Use seed to generate deterministic "random" order
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    const char = seed.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash; // Convert to 32-bit integer
-  }
-
-  // Use hash to shuffle deterministically
+const getRandomShuffleImages = () => {
   const shuffled = [...allLQImageNames].sort(() => {
-    hash = (hash * 9301 + 49297) % 233280;
-    return hash / 233280 - 0.5;
+    return Math.random() - 0.5;
   });
 
   return shuffled.slice(0, 3);

@@ -11,7 +11,13 @@ import {
   executeSearchRequest,
   cacheSearchResult,
 } from '../../../lib/searchFlow';
-import { getSearchResult, setSearchResult } from '../../../lib/cache';
+import {
+  getSearchResult,
+  setSearchResult,
+  getSearchLoadingImages,
+  setSearchLoadingImages,
+  clearSearchLoadingImages,
+} from '../../../lib/cache';
 import { SearchLoadingOverlay } from '../../../components/ui/SearchLoadingOverlay';
 import ConstituencyModal from '../../../components/ui/ConstituencyModal';
 import Map from '../../../components/ui/Map';
@@ -30,14 +36,6 @@ export default function SearchResults() {
   const [loadingShuffleImages, setLoadingShuffleImages] = useState<string[]>(
     [],
   );
-  const [loadingExtractedFeatures, setLoadingExtractedFeatures] =
-    useState<Record<string, unknown> | null>(null);
-  const shuffleImages = useMemo(
-    () => getRandomShuffleImages(searchId || ''),
-    [searchId],
-  );
-  const overlayShuffleImages =
-    loadingShuffleImages.length > 0 ? loadingShuffleImages : shuffleImages;
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState('');
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
@@ -103,7 +101,7 @@ export default function SearchResults() {
     if (typeof data.userQuery === 'string') setSearchInputValue(data.userQuery);
     setIsLoading(false);
     setLoadingShuffleImages([]);
-    setLoadingExtractedFeatures(null);
+    clearSearchLoadingImages(searchId);
     return true;
   };
 
@@ -118,12 +116,13 @@ export default function SearchResults() {
       const trimmed = query.trim();
       if (!trimmed) return;
 
-      setLoadingShuffleImages(getRandomShuffleImages(trimmed));
-      setLoadingExtractedFeatures(extractedFeatures);
+      const loadingImages = getRandomShuffleImages();
+      setLoadingShuffleImages(loadingImages);
       setIsLoading(true);
 
       try {
         const data = await executeSearchRequest(trimmed, extractedFeatures);
+        setSearchLoadingImages(data.searchId, loadingImages);
         cacheSearchResult(data, trimmed);
         window.location.href = `/search/${data.searchId}`;
       } catch (error) {
@@ -131,7 +130,6 @@ export default function SearchResults() {
         showErrorToast('Search failed. Please try again.');
         setIsLoading(false);
         setLoadingShuffleImages([]);
-        setLoadingExtractedFeatures(null);
         redirectToError();
       }
     },
@@ -146,6 +144,12 @@ export default function SearchResults() {
     }
 
     setIsLoading(true);
+    const persistedShuffleImages = getSearchLoadingImages(searchId);
+    if (persistedShuffleImages && persistedShuffleImages.length > 0) {
+      setLoadingShuffleImages(persistedShuffleImages);
+    } else {
+      setLoadingShuffleImages(getRandomShuffleImages());
+    }
 
     const loadSearchResults = async () => {
       const cachedData = getSearchResult(searchId);
@@ -250,8 +254,6 @@ export default function SearchResults() {
     try {
       const extractedFeatures = await getExtractedFeaturesForQuery(query);
       setIsPreparingSearch(false);
-      setLoadingShuffleImages(getRandomShuffleImages(query));
-      setLoadingExtractedFeatures(extractedFeatures);
       setIsLoading(true);
       await performSearch(query, extractedFeatures);
     } catch {
@@ -292,14 +294,11 @@ export default function SearchResults() {
 
   return (
     <>
-      {isLoading && (
-        <SearchLoadingOverlay
-          isActive={isLoading}
-          shuffleImages={overlayShuffleImages}
-          extractedFeatures={loadingExtractedFeatures}
-          className="loading-state"
-        />
-      )}
+      <SearchLoadingOverlay
+        isActive={isLoading}
+        shuffleImages={loadingShuffleImages}
+        className="loading-state"
+      />
 
       {/* Results */}
       {!isLoading && (
@@ -350,28 +349,6 @@ export default function SearchResults() {
                               strokeWidth="1.33333"
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                            />
-                          </svg>
-                        </span>
-                        <span
-                          className="submit-search-button-spinner"
-                          aria-hidden
-                        >
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <circle
-                              cx="8"
-                              cy="8"
-                              r="6"
-                              stroke="white"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeDasharray="24 12"
                             />
                           </svg>
                         </span>

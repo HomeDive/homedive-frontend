@@ -7,18 +7,19 @@ import { getImagePath } from '@/lib/utils';
 type SearchLoadingOverlayProps = {
   isActive: boolean;
   shuffleImages: string[];
-  extractedFeatures: Record<string, unknown> | null;
   className?: string;
   style?: React.CSSProperties;
+  minVisibleMs?: number;
 };
 
 export function SearchLoadingOverlay({
   isActive,
   shuffleImages,
-  extractedFeatures,
   className,
   style,
+  minVisibleMs = 2000,
 }: SearchLoadingOverlayProps) {
+  const [isOverlayActive, setIsOverlayActive] = useState(isActive);
   const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const [loadingTextOpacity, setLoadingTextOpacity] = useState(0);
   const [loadingTextTransform, setLoadingTextTransform] =
@@ -26,9 +27,49 @@ export function SearchLoadingOverlay({
   const [isCardShuffling, setIsCardShuffling] = useState(false);
   const animationRef = useRef<NodeJS.Timeout | null>(null);
   const shuffleRef = useRef<NodeJS.Timeout | null>(null);
+  const hideDelayRef = useRef<NodeJS.Timeout | null>(null);
+  const activeSinceRef = useRef<number | null>(isActive ? Date.now() : null);
 
   useEffect(() => {
-    if (!isActive) {
+    if (isActive) {
+      if (hideDelayRef.current) {
+        clearTimeout(hideDelayRef.current);
+        hideDelayRef.current = null;
+      }
+      if (!isOverlayActive) {
+        setIsOverlayActive(true);
+      }
+      if (activeSinceRef.current === null) {
+        activeSinceRef.current = Date.now();
+      }
+      return;
+    }
+
+    if (!isOverlayActive) {
+      activeSinceRef.current = null;
+      return;
+    }
+
+    const activeSince = activeSinceRef.current ?? Date.now();
+    const elapsedMs = Date.now() - activeSince;
+    const remainingMs = Math.max(0, minVisibleMs - elapsedMs);
+
+    hideDelayRef.current = setTimeout(() => {
+      setIsOverlayActive(false);
+      activeSinceRef.current = null;
+      hideDelayRef.current = null;
+    }, remainingMs);
+
+    return () => {
+      if (hideDelayRef.current) {
+        clearTimeout(hideDelayRef.current);
+        hideDelayRef.current = null;
+      }
+    };
+  }, [isActive, isOverlayActive, minVisibleMs]);
+
+  useEffect(() => {
+    if (!isOverlayActive) {
       if (animationRef.current) {
         clearTimeout(animationRef.current);
         animationRef.current = null;
@@ -54,10 +95,10 @@ export function SearchLoadingOverlay({
     return () => {
       if (animationRef.current) clearTimeout(animationRef.current);
     };
-  }, [isActive]);
+  }, [isOverlayActive]);
 
   useEffect(() => {
-    if (!isActive) {
+    if (!isOverlayActive) {
       if (shuffleRef.current) {
         clearTimeout(shuffleRef.current);
         shuffleRef.current = null;
@@ -75,18 +116,9 @@ export function SearchLoadingOverlay({
     return () => {
       if (shuffleRef.current) clearTimeout(shuffleRef.current);
     };
-  }, [isActive]);
+  }, [isOverlayActive]);
 
-  if (!isActive) return null;
-
-  const scaled = extractedFeatures?.extracted_scaled_features;
-  const hasScaled =
-    scaled && typeof scaled === 'object' && !Array.isArray(scaled);
-  const entries = hasScaled
-    ? Object.entries(scaled).filter(
-        (entry): entry is [string, number] => typeof entry[1] === 'number',
-      )
-    : [];
+  if (!isOverlayActive) return null;
 
   return (
     <div className={className} style={style}>
@@ -115,36 +147,6 @@ export function SearchLoadingOverlay({
             ))}
           </ul>
         </div>
-        {entries.length > 0 && (
-          <div className="extracted-features-viz">
-            <div
-              className="label-x-small neutral-500"
-              style={{ marginBottom: 6 }}
-            >
-              Matching on
-            </div>
-            <ul className="extracted-features-list">
-              {entries.map(([key, value]) => (
-                <li key={key} className="extracted-feature-item">
-                  <span className="label-small neutral-800">
-                    {key
-                      .replace(/_/g, ' ')
-                      .replace(/%$/, ' %')
-                      .replace(/\b\w/g, (c) => c.toUpperCase())}
-                  </span>
-                  <div className="extracted-feature-bar-wrap">
-                    <div
-                      className="extracted-feature-bar"
-                      style={{
-                        width: `${Math.min(100, Math.max(0, value * 100))}%`,
-                      }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
         <div className="loading-text-wrap">
           <div
             className="loading-text body-medium"

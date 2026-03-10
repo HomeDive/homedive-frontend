@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { placeholderExamples } from '../lib/constants';
+import { allLQImageNames, placeholderExamples } from '../lib/constants';
 import { getImagePath, getRandomShuffleImages } from '../lib/utils';
 import { SearchLoadingOverlay } from '../components/ui/SearchLoadingOverlay';
 import { useExtractFeatures } from '../hooks/useExtractFeatures';
@@ -12,87 +12,15 @@ import {
   cacheSearchResult,
   getExtractedFeaturesForQuery,
 } from '../lib/searchFlow';
-import { getPendingSearchQuery, clearPendingSearchQuery } from '../lib/cache';
+import {
+  getPendingSearchQuery,
+  clearPendingSearchQuery,
+  setSearchLoadingImages,
+} from '../lib/cache';
 import { logger } from '../lib/logger';
 
 export default function Home() {
-  const availableLQImages = [
-    'E14001430',
-    'E14001208',
-    'E14001259',
-    'E14001448',
-    'E14001207',
-    'E14001279',
-    'E14001527',
-    'E14001264',
-    'E14001238',
-    'E14001312',
-    'E14001435',
-    'E14001445',
-    'E14001525',
-    'E14001260',
-    'E14001265',
-    'E14001576',
-    'E14001213',
-    'E14001122',
-    'E14001085',
-    'E14001187',
-    'E14001086',
-    'E14001073',
-    'E14001586',
-    'E14001290',
-    'E14001223',
-    'E14001276',
-    'E14001236',
-    'E14001221',
-    'E14001124',
-    'E14001186',
-    'E14001503',
-    'E14001305',
-    'E14001153',
-    'E14001167',
-    'E14001563',
-    'E14001189',
-    'E14001550',
-    'E14001229',
-    'E14001081',
-    'E14001169',
-    'E14001205',
-    'E14001553',
-    'E14001331',
-    'E14001083',
-    'E14001421',
-    'E14001414',
-    'E14001188',
-    'E14001137',
-    'E14001271',
-    'E14001417',
-    'E14001434',
-    'E14001089',
-    'E14001300',
-    'E14001209',
-    'E14001556',
-    'E14001257',
-    'E14001310',
-    'E14001293',
-    'E14001332',
-    'E14001333',
-    'E14001160',
-    'E14001454',
-    'E14001371',
-    'E14001534',
-    'E14001292',
-    'E14001306',
-    'E14001334',
-    'E14001559',
-    'E14001558',
-    'E14001123',
-    'E14001270',
-    'E14001175',
-    'E14001172',
-    'E14001301',
-    'E14001225',
-  ];
+  const availableLQImages = allLQImageNames;
 
   const searchInputRef = useRef<HTMLTextAreaElement>(null);
   const [prefetchedImages, setPrefetchedImages] = useState<string[]>([]);
@@ -109,10 +37,6 @@ export default function Home() {
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
   const [isSearchLoading, setIsSearchLoading] = useState(false);
   const [shuffleImages, setShuffleImages] = useState<string[]>([]);
-  const [searchExtractedFeatures, setSearchExtractedFeatures] = useState<Record<
-    string,
-    unknown
-  > | null>(null);
   const { showErrorToast } = useToast();
 
   const { scheduleDebouncedExtract, queryRef: extractQueryRef } =
@@ -228,22 +152,21 @@ export default function Home() {
   const performSearch = async (
     query: string,
     extractedFeatures: Record<string, unknown>,
+    loadingImages: string[],
   ) => {
     const trimmed = query.trim();
     if (!trimmed) return;
 
     setIsSearchLoading(true);
-    setSearchExtractedFeatures(extractedFeatures);
-    setShuffleImages(getRandomShuffleImages(trimmed));
 
     try {
       const data = await executeSearchRequest(trimmed, extractedFeatures);
+      setSearchLoadingImages(data.searchId, loadingImages);
       cacheSearchResult(data, trimmed);
       window.location.href = `/search/${data.searchId}`;
     } catch (error) {
       logger.error('Search failed', error);
       setIsSearchLoading(false);
-      setSearchExtractedFeatures(null);
       setShowError(true);
       showErrorToast('Search failed. Please try again.');
     }
@@ -254,23 +177,27 @@ export default function Home() {
     const pending = getPendingSearchQuery();
     if (pending != null) {
       clearPendingSearchQuery();
-      getExtractedFeaturesForQuery(pending).then((features) =>
-        performSearch(pending, features),
-      );
+      const loadingImages = getRandomShuffleImages();
+      setShuffleImages(loadingImages);
+      setIsPreparingSearch(true);
+      getExtractedFeaturesForQuery(pending).then((features) => {
+        setIsPreparingSearch(false);
+        performSearch(pending, features, loadingImages);
+      });
     }
   }, []);
 
   const handleSubmitSearch = async () => {
     const query = searchInputRef.current?.value?.trim() ?? '';
     if (!query || isPreparingSearch || isSearchLoading) return;
+    const loadingImages = getRandomShuffleImages();
+    setShuffleImages(loadingImages);
     setIsPreparingSearch(true);
     try {
       const extractedFeatures = await getExtractedFeaturesForQuery(query);
       setIsPreparingSearch(false);
-      setShuffleImages(getRandomShuffleImages(query));
-      setSearchExtractedFeatures(extractedFeatures);
       setIsSearchLoading(true);
-      await performSearch(query, extractedFeatures);
+      await performSearch(query, extractedFeatures, loadingImages);
     } catch {
       setIsPreparingSearch(false);
       setShowError(true);
@@ -345,14 +272,11 @@ export default function Home() {
   return (
     <div className="page-wrapper is-fade-in">
       {/* Search loading overlay */}
-      {isSearchLoading && (
-        <SearchLoadingOverlay
-          isActive={isSearchLoading}
-          shuffleImages={shuffleImages}
-          extractedFeatures={searchExtractedFeatures}
-          className="loading-state"
-        />
-      )}
+      <SearchLoadingOverlay
+        isActive={isPreparingSearch || isSearchLoading}
+        shuffleImages={shuffleImages}
+        className="loading-state"
+      />
 
       {/* Home Content */}
       <section className="section is-hero">
@@ -519,25 +443,6 @@ export default function Home() {
                           strokeWidth="1.33333"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    <span className="submit-search-button-spinner" aria-hidden>
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <circle
-                          cx="8"
-                          cy="8"
-                          r="6"
-                          stroke="white"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeDasharray="24 12"
                         />
                       </svg>
                     </span>

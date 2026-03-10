@@ -177,36 +177,9 @@
   transition: opacity 200ms ease;
 }
 
-.submit-search-button-spinner {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.submit-search-button-spinner svg {
-  transform-origin: center;
-  animation: submit-spinner-rotate 0.8s linear infinite;
-}
-
-.submit-search-button.loading .submit-search-button-icon {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.submit-search-button.loading .submit-search-button-spinner {
-  opacity: 1;
-}
-
 .submit-search-button.loading {
   cursor: wait;
   pointer-events: none;
-}
-
-@keyframes submit-spinner-rotate {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .search-disclaimer {
