@@ -47,6 +47,7 @@ html {
 @import url('../styles/components/nav.css');
 @import url('../styles/components/footer.css');
 @import url('../styles/components/toast.css');
+@import url('../styles/components/mobile.css');
 
 /* Layout Components */
 .page-wrapper {
