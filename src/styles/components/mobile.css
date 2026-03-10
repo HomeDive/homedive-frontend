@@ -1,0 +1,81 @@
+.is-415 {
+  max-width: 415px;
+  text-align: center;
+}
+
+.mobile-message-wrapper {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .app-content-wrapper {
+    display: none;
+  }
+
+  .mobile-message-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 90px;
+    padding: 24px;
+    width: 100%;
+    height: 100vh;
+    background: #ffffff;
+  }
+
+  .mobile-message-wrapper .mini-wrapper:hover,
+  .mobile-message-wrapper .mini-wrapper.left:hover,
+  .mobile-message-wrapper .mini-wrapper.right:hover {
+    transform: none;
+  }
+
+  .mobile-message-wrapper .mini-wrapper,
+  .mobile-message-wrapper .mini-wrapper img {
+    pointer-events: none;
+  }
+
+  /* Scale both mobile minis sets to 50% size */
+  .mobile-message-wrapper .mini-wrapper {
+    width: 64px;
+    height: 42.67px;
+    padding: 1.52px;
+    border-radius: 3.81px;
+  }
+
+  .mobile-message-wrapper .mini-wrapper img {
+    width: 60.95px;
+    height: 39.62px;
+    border-radius: 2.29px;
+  }
+
+  .mobile-message-wrapper .mini-wrapper.left {
+    left: -44.19px;
+    top: -7.62px;
+  }
+
+  .mobile-message-wrapper .mini-wrapper.right {
+    right: -44.19px;
+    top: -7.62px;
+  }
+
+  /* Mirror the row curvature: top minis left/right should dip down */
+  .mobile-message-wrapper .mobile-minis-top .mini-wrapper.left,
+  .mobile-message-wrapper .mobile-minis-top .mini-wrapper.right {
+    top: 7.62px;
+  }
+}
+
+@media (max-width: 440px) {
+  .mobile-message-wrapper {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 69px;
+    padding: 56px 24px;
+  }
+
+  .is-415 {
+    max-width: 211px;
+  }
+}
