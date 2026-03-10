@@ -1,7 +1,6 @@
 import {
   FEATURE_LABELS,
   allLQImageNames,
-  allImages,
   CONSTITUENCY_CODE_TO_NAME,
 } from './constants';
 
@@ -127,13 +126,9 @@ const getImagePath = (
   constituencyName: string,
   quality: 'hq' | 'lq' = 'hq',
 ) => {
-  // If constituency doesn't have an image, use the default fallback image
-  const hasImage = allImages.includes(constituencyName);
-  const imageCode = hasImage ? constituencyName : 'E14001534';
-
   return `/${
     quality === 'hq' ? 'HQ-images' : 'LQ-images'
-  }/${imageCode}_${quality.toUpperCase()}.webp`;
+  }/${constituencyName}_${quality.toUpperCase()}.webp`;
 };
 
 const getRandomShuffleImages = (seed?: string) => {

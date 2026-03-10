@@ -37,10 +37,8 @@ export const FEATURE_LABELS = {
   sports_facility_per_10k: 'Sports Facilities',
 };
 
-// All English constituencies (E140* codes) - extracted from constituency_code_to_name.json
-export const allImages = Object.keys(CONSTITUENCY_CODE_TO_NAME).filter((code) =>
-  code.startsWith('E140'),
-);
+// All constituency codes that have images in public folders
+export const allImages = Object.keys(CONSTITUENCY_CODE_TO_NAME);
 
 // Figma-exact widths for each nav pill
 export const pillWidths = {
@@ -69,7 +67,7 @@ export const ALL_CONSTITUENCY_NAMES = Object.values(
   CONSTITUENCY_CODE_TO_NAME,
 ).sort();
 
-// Random LQ images for card shuffle - same as allImages (English constituencies)
+// Random LQ images for card shuffle - same as allImages
 export const allLQImageNames = allImages;
 
 // API paths
