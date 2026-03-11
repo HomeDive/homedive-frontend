@@ -69,8 +69,7 @@ export default function Map({
       return;
     }
 
-    const tileServerUrl = process.env.NEXT_PUBLIC_TILESERVER_URL;
-    const tileUrl = `${tileServerUrl}/data/constituencies/{z}/{x}/{y}.pbf`;
+    const tileUrl = '/api/tiles/data/constituencies/{z}/{x}/{y}.pbf';
     const ukBounds: mapboxgl.LngLatBoundsLike = [
       [-11.5, 49.5], // Southwest UK
       [2.5, 60.9], // Northeast UK

@@ -18,7 +18,7 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 ## Runtime Integration
 
 - Backend API base URL is configured via env (`API_BASE_URL`).
-- Tileserver URL is configured via env (`NEXT_PUBLIC_TILESERVER_URL`).
+- Tileserver base URL is configured via server env (`TILESERVER_INTERNAL_BASE_URL`).
 
 ## UI/Behavior Conventions
 
