@@ -2,23 +2,13 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
-import {
-  processSearchResults,
-  getRandomShuffleImages,
-} from '../../../lib/utils';
+import { processSearchResults } from '../../../lib/utils';
 import { useExtractFeatures } from '../../../hooks/useExtractFeatures';
 import {
   executeSearchRequest,
   cacheSearchResult,
 } from '../../../lib/searchFlow';
-import {
-  getSearchResult,
-  setSearchResult,
-  getSearchLoadingImages,
-  setSearchLoadingImages,
-  clearSearchLoadingImages,
-} from '../../../lib/cache';
-import { SearchLoadingOverlay } from '../../../components/ui/SearchLoadingOverlay';
+import { getSearchResult, setSearchResult } from '../../../lib/cache';
 import ConstituencyModal from '../../../components/ui/ConstituencyModal';
 import Map from '../../../components/ui/Map';
 import ConstituencyListItem from '../../../components/ui/ConstituencyListItem';
@@ -33,9 +23,6 @@ export default function SearchResults() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
-  const [loadingShuffleImages, setLoadingShuffleImages] = useState<string[]>(
-    [],
-  );
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState('');
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
@@ -100,8 +87,6 @@ export default function SearchResults() {
     setResultsSummary(processedData.resultsSummary);
     if (typeof data.userQuery === 'string') setSearchInputValue(data.userQuery);
     setIsLoading(false);
-    setLoadingShuffleImages([]);
-    clearSearchLoadingImages(searchId);
     return true;
   };
 
@@ -116,20 +101,16 @@ export default function SearchResults() {
       const trimmed = query.trim();
       if (!trimmed) return;
 
-      const loadingImages = getRandomShuffleImages();
-      setLoadingShuffleImages(loadingImages);
       setIsLoading(true);
 
       try {
         const data = await executeSearchRequest(trimmed, extractedFeatures);
-        setSearchLoadingImages(data.searchId, loadingImages);
         cacheSearchResult(data, trimmed);
         window.location.href = `/search/${data.searchId}`;
       } catch (error) {
         logger.error('Search failed', error);
         showErrorToast('Search failed. Please try again.');
         setIsLoading(false);
-        setLoadingShuffleImages([]);
         redirectToError();
       }
     },
@@ -144,12 +125,6 @@ export default function SearchResults() {
     }
 
     setIsLoading(true);
-    const persistedShuffleImages = getSearchLoadingImages(searchId);
-    if (persistedShuffleImages && persistedShuffleImages.length > 0) {
-      setLoadingShuffleImages(persistedShuffleImages);
-    } else {
-      setLoadingShuffleImages(getRandomShuffleImages());
-    }
 
     const loadSearchResults = async () => {
       const cachedData = getSearchResult(searchId);
@@ -294,12 +269,6 @@ export default function SearchResults() {
 
   return (
     <>
-      <SearchLoadingOverlay
-        isActive={isLoading}
-        shuffleImages={loadingShuffleImages}
-        className="loading-state"
-      />
-
       {/* Results */}
       {!isLoading && (
         <div className="search-results-content">
