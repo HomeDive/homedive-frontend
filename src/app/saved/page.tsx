@@ -1,13 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState, useEffect, useCallback } from 'react';
-import { useSavedItems, SavedResult } from '../../contexts/SavedItemsContext';
-import { useToast } from '../../contexts/ToastContext';
+import { useRef, useState, useEffect } from 'react';
+import {
+  useSavedItems,
+  type SavedResult,
+} from '../../contexts/SavedItemsContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { getImagePath } from '../../lib/utils';
 import ConstituencyModal from '../../components/ui/ConstituencyModal';
+import ConstituencySaveButton from '../../components/ui/ConstituencySaveButton';
 
 interface SavedModalConstituency extends SavedResult {
   features: Array<{
@@ -19,16 +22,13 @@ interface SavedModalConstituency extends SavedResult {
 }
 
 export default function Saved() {
-  const { getSavedResults, saveItem, unsaveItem, isSaved, refreshSavedItems } =
-    useSavedItems();
-  const { showToast, showErrorToast } = useToast();
+  const { getSavedResults } = useSavedItems();
   const { openLogin } = useLoginModal();
   const { user, loading } = useAuth();
   const savedResults = getSavedResults();
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [exitingItems, setExitingItems] = useState<Set<string>>(new Set());
   const [enteringItems, setEnteringItems] = useState<Set<string>>(new Set());
-  const [inFlightCodes, setInFlightCodes] = useState<Set<string>>(new Set());
   const [selectedConstituency, setSelectedConstituency] =
     useState<SavedModalConstituency | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,87 +42,6 @@ export default function Saved() {
       openLogin(false); // Cannot close if not logged in
     }
   }, [loading, user, openLogin]);
-
-  const handleHeartClick = useCallback(
-    async (result: SavedResult) => {
-      const code = result.constituency_code;
-      if (!code) return;
-
-      const wasSaved = isSaved(result.constituencyName);
-      if (wasSaved) {
-        unsaveItem(result.constituencyName);
-      } else {
-        saveItem(result);
-      }
-
-      setInFlightCodes((prev) => new Set(prev).add(code));
-      try {
-        const method = wasSaved ? 'DELETE' : 'PUT';
-        const res = await fetch(`/api/user/likes/${encodeURIComponent(code)}`, {
-          method,
-          credentials: 'include',
-        });
-
-        if (res.status === 204) {
-          await refreshSavedItems();
-          if (wasSaved) {
-            showToast('unsave', result, async () => {
-              const r = await fetch(
-                `/api/user/likes/${encodeURIComponent(code)}`,
-                { method: 'PUT', credentials: 'include' },
-              );
-              if (r.ok) {
-                await refreshSavedItems();
-                requestAnimationFrame(() => {
-                  const button = buttonRefs.current.get(
-                    result.constituencyName,
-                  );
-                  if (button) {
-                    button.classList.add('animate-click');
-                    setTimeout(
-                      () => button.classList.remove('animate-click'),
-                      400,
-                    );
-                  }
-                });
-              } else if (r.status === 401) {
-                openLogin();
-              }
-            });
-          } else {
-            showToast('save', result);
-          }
-        } else if (res.status === 401) {
-          if (wasSaved) saveItem(result);
-          else unsaveItem(result.constituencyName);
-          openLogin();
-        } else {
-          if (wasSaved) saveItem(result);
-          else unsaveItem(result.constituencyName);
-          showErrorToast('Something went wrong');
-        }
-      } catch {
-        if (wasSaved) saveItem(result);
-        else unsaveItem(result.constituencyName);
-        showErrorToast('Something went wrong');
-      } finally {
-        setInFlightCodes((prev) => {
-          const next = new Set(prev);
-          next.delete(code);
-          return next;
-        });
-      }
-    },
-    [
-      isSaved,
-      saveItem,
-      unsaveItem,
-      showToast,
-      showErrorToast,
-      openLogin,
-      refreshSavedItems,
-    ],
-  );
 
   // Track items that are being added or removed
   useEffect(() => {
@@ -278,56 +197,11 @@ export default function Saved() {
                       className="saved-card-image"
                       style={{ backgroundImage: `url(${imagePath})` }}
                     ></div>
-                    <button
-                      ref={(el) => {
-                        if (el) {
-                          buttonRefs.current.set(result.constituencyName, el);
-                        } else {
-                          buttonRefs.current.delete(result.constituencyName);
-                        }
-                      }}
-                      className={`saved-button ${
-                        isSaved(result.constituencyName) ? 'saved' : ''
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleHeartClick(result);
-                      }}
-                      disabled={inFlightCodes.has(result.constituency_code)}
-                    >
-                      {isSaved(result.constituencyName) ? (
-                        <svg
-                          width="32"
-                          height="32"
-                          viewBox="0 0 32 32"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M16.0001 7.42924C24.4442 -1.15687 38.9198 14.7888 16.0001 27.6667C-6.91968 14.7888 7.5559 -1.15687 16.0001 7.42924Z"
-                            fill="#FF4D70"
-                            stroke="white"
-                            strokeWidth="2"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      ) : (
-                        <svg
-                          width="32"
-                          height="32"
-                          viewBox="0 0 32 32"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M16 7.42924C24.4441 -1.15687 38.9197 14.7888 16 27.6667C-6.9198 14.7888 7.55578 -1.15687 16 7.42924Z"
-                            stroke="white"
-                            strokeWidth="2"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </button>
+                    <ConstituencySaveButton
+                      result={result}
+                      iconSize={32}
+                      buttonRegistry={buttonRefs}
+                    />
                   </div>
                 </div>
               );

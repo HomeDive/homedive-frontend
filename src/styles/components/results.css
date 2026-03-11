@@ -384,6 +384,13 @@
   height: 28px;
 }
 
+.constituency-modal-image-wrapper .saved-button {
+  top: 18px;
+  right: 18px;
+  width: 28px;
+  height: 28px;
+}
+
 .constituency-list-item-features {
   display: grid;
   grid-template-columns: 1fr 1fr;

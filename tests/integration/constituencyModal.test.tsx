@@ -5,6 +5,12 @@ import ConstituencyModal from '@/components/ui/ConstituencyModal';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ToastManager } from '@/components/ui/ToastManager';
 
+vi.mock('@/components/ui/ConstituencySaveButton', () => ({
+  default: ({ result }: { result: { displayName: string } }) => (
+    <button type="button">Save {result.displayName}</button>
+  ),
+}));
+
 const constituency = {
   constituencyName: 'Test and Place',
   constituency_code: 'E14001334',
@@ -51,6 +57,9 @@ describe('ConstituencyModal integration', () => {
       </ToastProvider>,
     );
 
+    expect(
+      screen.getByRole('button', { name: 'Save Test & Place' }),
+    ).toBeInTheDocument();
     expect(await screen.findByText('£550,000')).toBeInTheDocument();
   });
 

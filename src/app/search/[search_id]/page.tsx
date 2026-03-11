@@ -39,8 +39,6 @@ export default function SearchResults() {
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
   const listContainerRef = useRef<HTMLDivElement>(null);
 
-  const buttonRefs = useRef(new globalThis.Map<string, HTMLButtonElement>());
-
   const searchInputValueRef = useRef('');
 
   useEffect(() => {
@@ -449,7 +447,6 @@ export default function SearchResults() {
                               result.constituency_code
                           }
                           onCardClick={handleCardClick}
-                          buttonRefs={buttonRefs}
                         />
                       </div>
                     );

@@ -10,6 +10,7 @@ import {
 } from '../../lib/utils';
 import { logger } from '../../lib/logger';
 import { useToast } from '../../contexts/ToastContext';
+import ConstituencySaveButton from './ConstituencySaveButton';
 
 interface Feature {
   name: string;
@@ -268,6 +269,13 @@ export default function ConstituencyModal({
 
         <div className="constituency-modal-top-section flex-v-24 is-520">
           <div className="constituency-modal-image-wrapper">
+            <ConstituencySaveButton
+              result={{
+                constituencyName: constituency.constituencyName,
+                constituency_code: constituency.constituency_code,
+                displayName: constituency.displayName,
+              }}
+            />
             <img
               className="constituency-modal-image"
               src={imagePath}
