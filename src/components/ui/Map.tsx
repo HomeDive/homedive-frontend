@@ -106,6 +106,11 @@ export default function Map({
         memoizedResultCodes.length > 0
           ? ['in', ['get', 'PCON24CD'], ['literal', memoizedResultCodes]]
           : ['literal', false];
+      const customLayerIds = new Set([
+        'default-fill',
+        'result-fill',
+        'default-outline',
+      ]);
 
       // Keep place-name labels above custom constituency layers.
       const firstLabelLayerId = map.getStyle().layers?.find((layer) => {
@@ -129,7 +134,7 @@ export default function Map({
           'source-layer': 'constituencies',
           filter: defaultFilter,
           paint: {
-            'fill-opacity': 1,
+            'fill-opacity': 1.0,
             'fill-color': defaultFill,
           },
         },
@@ -144,7 +149,7 @@ export default function Map({
           'source-layer': 'constituencies',
           filter: resultFilter,
           paint: {
-            'fill-opacity': 1,
+            'fill-opacity': 1.0,
             'fill-color': resultFill,
           },
         },
@@ -163,12 +168,29 @@ export default function Map({
           },
           paint: {
             'line-color': outlineColour,
-            'line-width': 0.5,
+            'line-width': 0.3,
             'line-opacity': 1.0,
           },
         },
         firstLabelLayerId,
       );
+
+      // Keep basemap detail lines above constituency fills/outlines.
+      const basemapDetailLineLayerIds =
+        map
+          .getStyle()
+          .layers?.filter((layer) => {
+            if (customLayerIds.has(layer.id)) return false;
+            const layerSource = (layer as { source?: string }).source;
+            if (layerSource === 'mytiles') return false;
+            return layer.type === 'line';
+          })
+          .map((layer) => layer.id) ?? [];
+
+      basemapDetailLineLayerIds.forEach((layerId) => {
+        if (!map.getLayer(layerId)) return;
+        map.moveLayer(layerId, firstLabelLayerId);
+      });
 
       // Global label styling for readability on highlighted areas.
       const textLabelLayerIds =
@@ -192,11 +214,20 @@ export default function Map({
       // Normalize basemap tone (sea/background) to a light neutral.
       const baseTone = '#F9F9F9';
       map.getStyle().layers?.forEach((layer) => {
+        if (customLayerIds.has(layer.id)) return;
+
+        const layerSource = (layer as { source?: string }).source;
+        if (layerSource === 'mytiles') return;
+
         if (layer.type === 'background') {
           map.setPaintProperty(layer.id, 'background-color', baseTone);
         }
-        if (layer.type === 'fill' && layer.id.toLowerCase().includes('water')) {
+        if (layer.type === 'fill') {
           map.setPaintProperty(layer.id, 'fill-color', baseTone);
+        }
+        if (layer.type === 'line') {
+          map.setPaintProperty(layer.id, 'line-color', baseTone);
+          map.setPaintProperty(layer.id, 'line-opacity', 0.2);
         }
       });
     });

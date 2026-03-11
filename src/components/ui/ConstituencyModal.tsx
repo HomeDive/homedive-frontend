@@ -254,6 +254,31 @@ export default function ConstituencyModal({
 
         <div className="constituency-modal-divider"></div>
 
+        <div className="constituency-modal-colour-key-wrap">
+          <div className="colour-key colour-key-modal">
+            <div className="colour-code-flex">
+              <div className="colour-code-dot outstanding"></div>
+              <div className="colour-code-label label-medium">Outstanding</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot great"></div>
+              <div className="colour-code-label label-medium">Great</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot good"></div>
+              <div className="colour-code-label label-medium">Good</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot average"></div>
+              <div className="colour-code-label label-medium">Average</div>
+            </div>
+            <div className="colour-code-flex">
+              <div className="colour-code-dot poor"></div>
+              <div className="colour-code-label label-medium">Poor</div>
+            </div>
+          </div>
+        </div>
+
         <div className="constituency-modal-features">
           {metadataError && !metadataLoading && (
             <div className="constituency-modal-error body-small neutral-600">
