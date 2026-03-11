@@ -71,19 +71,25 @@ export default function Map({
 
     const tileServerUrl = process.env.NEXT_PUBLIC_TILESERVER_URL;
     const tileUrl = `${tileServerUrl}/data/constituencies/{z}/{x}/{y}.pbf`;
+    const ukBounds: mapboxgl.LngLatBoundsLike = [
+      [-11.5, 49.5], // Southwest UK
+      [2.5, 60.9], // Northeast UK
+    ];
 
     mapRef.current = new mapboxgl.Map({
       container: mapContainerRef.current,
       style: 'mapbox://styles/mapbox/light-v11',
       center: [-3, 55.5],
       zoom: 5.1,
+      minZoom: 4.8,
+      maxBounds: ukBounds,
     });
 
     const map = mapRef.current;
 
     map.on('load', () => {
       const defaultFill = getComputedStyle(document.documentElement)
-        .getPropertyValue('--brand-200')
+        .getPropertyValue('--brand-300')
         .trim();
       const resultFill = getComputedStyle(document.documentElement)
         .getPropertyValue('--brand-500')
@@ -101,6 +107,13 @@ export default function Map({
           ? ['in', ['get', 'PCON24CD'], ['literal', memoizedResultCodes]]
           : ['literal', false];
 
+      // Keep place-name labels above custom constituency layers.
+      const firstLabelLayerId = map.getStyle().layers?.find((layer) => {
+        if (layer.type !== 'symbol') return false;
+        const layout = (layer as { layout?: Record<string, unknown> }).layout;
+        return typeof layout?.['text-field'] !== 'undefined';
+      })?.id;
+
       map.addSource('mytiles', {
         type: 'vector',
         tiles: [tileUrl],
@@ -108,44 +121,83 @@ export default function Map({
         maxzoom: 14,
       });
 
-      map.addLayer({
-        id: 'default-fill',
-        type: 'fill',
-        source: 'mytiles',
-        'source-layer': 'constituencies',
-        filter: defaultFilter,
-        paint: {
-          'fill-opacity': 0.35,
-          'fill-color': defaultFill,
+      map.addLayer(
+        {
+          id: 'default-fill',
+          type: 'fill',
+          source: 'mytiles',
+          'source-layer': 'constituencies',
+          filter: defaultFilter,
+          paint: {
+            'fill-opacity': 1,
+            'fill-color': defaultFill,
+          },
         },
+        firstLabelLayerId,
+      );
+
+      map.addLayer(
+        {
+          id: 'result-fill',
+          type: 'fill',
+          source: 'mytiles',
+          'source-layer': 'constituencies',
+          filter: resultFilter,
+          paint: {
+            'fill-opacity': 1,
+            'fill-color': resultFill,
+          },
+        },
+        firstLabelLayerId,
+      );
+
+      map.addLayer(
+        {
+          id: 'default-outline',
+          type: 'line',
+          source: 'mytiles',
+          'source-layer': 'constituencies',
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': outlineColour,
+            'line-width': 0.5,
+            'line-opacity': 1.0,
+          },
+        },
+        firstLabelLayerId,
+      );
+
+      // Global label styling for readability on highlighted areas.
+      const textLabelLayerIds =
+        map
+          .getStyle()
+          .layers?.filter((layer) => {
+            if (layer.type !== 'symbol') return false;
+            const layout = (layer as { layout?: Record<string, unknown> })
+              .layout;
+            return typeof layout?.['text-field'] !== 'undefined';
+          })
+          .map((layer) => layer.id) ?? [];
+
+      textLabelLayerIds.forEach((layerId) => {
+        map.setPaintProperty(layerId, 'text-color', '#FFFFFF');
+        map.setPaintProperty(layerId, 'text-halo-color', '#000000');
+        map.setPaintProperty(layerId, 'text-halo-width', 0);
+        map.setPaintProperty(layerId, 'text-halo-blur', 0);
       });
 
-      map.addLayer({
-        id: 'result-fill',
-        type: 'fill',
-        source: 'mytiles',
-        'source-layer': 'constituencies',
-        filter: resultFilter,
-        paint: {
-          'fill-opacity': 0.35,
-          'fill-color': resultFill,
-        },
-      });
-
-      map.addLayer({
-        id: 'default-outline',
-        type: 'line',
-        source: 'mytiles',
-        'source-layer': 'constituencies',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
-        paint: {
-          'line-color': outlineColour,
-          'line-width': 1.25,
-          'line-opacity': 1.0,
-        },
+      // Normalize basemap tone (sea/background) to a light neutral.
+      const baseTone = '#F9F9F9';
+      map.getStyle().layers?.forEach((layer) => {
+        if (layer.type === 'background') {
+          map.setPaintProperty(layer.id, 'background-color', baseTone);
+        }
+        if (layer.type === 'fill' && layer.id.toLowerCase().includes('water')) {
+          map.setPaintProperty(layer.id, 'fill-color', baseTone);
+        }
       });
     });
 
@@ -531,14 +583,14 @@ export default function Map({
         >
           <div className="label-medium neutral-950">{tooltip.name}</div>
           <div className="flex-v-2 lhs">
-            <div className="body-medium neutral-600">Code: {tooltip.code}</div>
+            <div className="body-small neutral-500">Code: {tooltip.code}</div>
             {tooltip.lat !== undefined && tooltip.long !== undefined && (
               <div className="flex-h-6">
-                <div className="body-medium neutral-600">
+                <div className="body-small neutral-500">
                   Lat: {tooltip.lat.toFixed(4)}
                 </div>
                 <div className="map-tooltip-dot"></div>
-                <div className="body-medium neutral-600">
+                <div className="body-small neutral-500">
                   Lon: {tooltip.long.toFixed(4)}
                 </div>
               </div>
