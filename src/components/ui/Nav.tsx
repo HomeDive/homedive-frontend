@@ -363,7 +363,7 @@ export default function Nav() {
                           />
                         </svg>
                         <Link href="/saved" className="saved-counter">
-                          <span className="label-small brand-50">
+                          <span className="label-small brand-0">
                             {savedItems.size} saved
                           </span>
                         </Link>

@@ -5,7 +5,7 @@ import '../../styles/components/compare.css';
 import '../../styles/components/mini-cards.css';
 import '../../styles/components/results.css';
 import {
-  allImages,
+  allLQImageNames,
   ALL_CONSTITUENCY_NAMES,
   CONSTITUENCY_NAME_TO_CODE,
   FEATURE_LABELS,
@@ -124,7 +124,7 @@ export default function Compare() {
   // Initialize shuffled images and prefetch queue
   useEffect(() => {
     // Create shuffled array for better randomness
-    const shuffled = [...allImages].sort(() => Math.random() - 0.5);
+    const shuffled = [...allLQImageNames].sort(() => Math.random() - 0.5);
     setShuffledImages(shuffled);
 
     // Also preload the current display images so first hover is instant
