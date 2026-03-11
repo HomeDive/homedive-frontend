@@ -71,6 +71,11 @@ export default function History() {
   const getSearchId = (item: SearchHistoryItem): string => item.searchId ?? '';
   const getUserQuery = (item: SearchHistoryItem): string =>
     item.userQuery ?? '';
+  const getCreatedAt = (item: SearchHistoryItem): string =>
+    new Date(item.createdAt).toLocaleString('en-GB', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
 
   return (
     <div className="page-wrapper is-fade-in">
@@ -96,12 +101,14 @@ export default function History() {
                     <tr>
                       <th className="label-medium neutral-700">Search ID</th>
                       <th className="label-medium neutral-700">Query</th>
+                      <th className="label-medium neutral-700">Created at</th>
                     </tr>
                   </thead>
                   <tbody>
                     {searches.map((item, index) => {
                       const searchId = getSearchId(item);
                       const userQuery = getUserQuery(item);
+                      const createdAt = getCreatedAt(item);
 
                       return (
                         <tr key={searchId || index}>
@@ -119,6 +126,9 @@ export default function History() {
                           </td>
                           <td className="body-small neutral-800">
                             {userQuery || '-'}
+                          </td>
+                          <td className="body-small neutral-800">
+                            {createdAt}
                           </td>
                         </tr>
                       );

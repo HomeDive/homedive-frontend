@@ -22,6 +22,11 @@
   border-bottom: 1px solid var(--neutral-100);
 }
 
+.history-table th:last-child,
+.history-table td:last-child {
+  white-space: nowrap;
+}
+
 .history-table tbody tr:hover {
   background-color: var(--neutral-50);
 }

@@ -153,4 +153,5 @@ export const SEARCHES_API_PATH = '/searches';
 export type SearchHistoryItem = {
   searchId?: string;
   userQuery?: string;
+  createdAt: string;
 };
