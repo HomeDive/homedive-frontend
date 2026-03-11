@@ -84,7 +84,15 @@ export default function Compare() {
     if (!code) return null;
     try {
       const response = await fetch(`/api/metadata/${code}`);
-      if (!response.ok) return null;
+      if (!response.ok) {
+        logger.warn('Compare metadata request failed', {
+          constituencyName,
+          code,
+          status: response.status,
+        });
+        showErrorToast('Compare metadata request failed');
+        return null;
+      }
       const data = await response.json();
       const metadata = data.metadata ?? data;
       return {
@@ -94,7 +102,7 @@ export default function Compare() {
       } as ConstituencyData;
     } catch (error) {
       logger.warn('Failed to fetch constituency data', error);
-      showErrorToast('Unable to fetch constituency data');
+      showErrorToast('Compare metadata request failed');
       return null;
     }
   };
