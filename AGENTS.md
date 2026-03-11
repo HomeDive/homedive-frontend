@@ -32,6 +32,10 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 
 Frontend does not read data artifacts directly. It consumes backend APIs and tileserver endpoints.
 
+## Commits and pre-commit hook
+
+Commits trigger a pre-commit hook that runs the test suite. The hook must be allowed to complete; do not circumvent it (e.g. with `--no-verify` or any other means).
+
 ## Change Policy
 
 - Prefer minimal-disruption changes and component reuse.
