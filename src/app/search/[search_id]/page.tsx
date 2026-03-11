@@ -33,6 +33,9 @@ export default function SearchResults() {
   const [showTopFade, setShowTopFade] = useState(false);
   const [showBottomFade, setShowBottomFade] = useState(true);
   const [searchInputValue, setSearchInputValue] = useState('');
+  const [constituencyBlurbs, setConstituencyBlurbs] = useState<
+    Record<string, string>
+  >({});
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
   const listContainerRef = useRef<HTMLDivElement>(null);
 
@@ -43,6 +46,26 @@ export default function SearchResults() {
   useEffect(() => {
     searchInputValueRef.current = searchInputValue;
   }, [searchInputValue]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadConstituencyBlurbs = async () => {
+      try {
+        const response = await fetch('/utils/constituency_blurbs.json');
+        if (!response.ok) return;
+        const data = (await response.json()) as Record<string, string>;
+        if (!cancelled) setConstituencyBlurbs(data);
+      } catch {
+        if (!cancelled) setConstituencyBlurbs({});
+      }
+    };
+
+    loadConstituencyBlurbs();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const { getExtractedFeaturesForQuery, scheduleDebouncedExtract } =
     useExtractFeatures(3000, searchInputValueRef);
@@ -419,6 +442,7 @@ export default function SearchResults() {
                       >
                         <ConstituencyListItem
                           result={result}
+                          blurb={constituencyBlurbs[result.constituency_code]}
                           isSelected={
                             isModalOpen &&
                             selectedConstituencyCode ===

@@ -8,7 +8,7 @@ with open('constituency_code_to_name.json') as f:
     all_constituencies = json.load(f)
 
 try:
-    with open('constituency_blurbs_test.json') as f:
+    with open('constituency_blurbs.json') as f:
         results = json.load(f)
     print(f"Loaded {len(results)} existing blurbs.")
 except FileNotFoundError:
@@ -72,11 +72,11 @@ for i, (code, name) in enumerate(remaining.items()):
     if not (150 <= char_count <= 190):
         out_of_range.append({"code": code, "name": name, "chars": char_count})
 
-    with open('constituency_blurbs_test.json', 'w') as f:
+    with open('constituency_blurbs.json', 'w') as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
     time.sleep(0.3)
 
-print(f"\nDone. {len(results)} total blurbs saved to constituency_blurbs_test.json")
+print(f"\nDone. {len(results)} total blurbs saved to constituency_blurbs.json")
 if out_of_range:
     print(f"Out of range after retries: {[x['name'] for x in out_of_range]}")

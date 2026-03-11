@@ -598,6 +598,16 @@
   color: var(--neutral-600);
 }
 
+.constituency-card-description {
+  height: 80px;
+  max-height: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
 .feature-name {
   color: var(--neutral-900);
   white-space: nowrap; /* prevent line breaks in feature names */
@@ -1117,6 +1127,7 @@
 
 .constituency-modal-description {
   margin: 0;
+  text-wrap: balance;
 }
 
 .constituency-modal-features {

@@ -43,6 +43,9 @@ export default function ConstituencyModal({
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
+  const [constituencyBlurb, setConstituencyBlurb] = useState<string | null>(
+    null,
+  );
   const { showErrorToast } = useToast();
 
   // Handle close with animation
@@ -146,6 +149,37 @@ export default function ConstituencyModal({
     };
   }, [isOpen, constituency?.constituency_code, showErrorToast]);
 
+  // Fetch constituency blurb keyed by constituency code
+  useEffect(() => {
+    if (!isOpen || !constituency?.constituency_code) {
+      setConstituencyBlurb(null);
+      return;
+    }
+
+    let cancelled = false;
+    const code = constituency.constituency_code;
+
+    const fetchBlurb = async () => {
+      try {
+        const response = await fetch('/utils/constituency_blurbs.json');
+        if (!response.ok)
+          throw new Error(`Failed to fetch blurbs: ${response.status}`);
+
+        const blurbs = (await response.json()) as Record<string, string>;
+        if (cancelled) return;
+        setConstituencyBlurb(blurbs[code] ?? null);
+      } catch (error) {
+        logger.warn('ConstituencyModal blurb fetch failed', error);
+        if (!cancelled) setConstituencyBlurb(null);
+      }
+    };
+
+    fetchBlurb();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, constituency?.constituency_code]);
+
   if (!isOpen || !constituency) return null;
 
   // All feature names from constants – shown instantly; values load from metadata (spinner until then)
@@ -245,9 +279,8 @@ export default function ConstituencyModal({
               {constituency.displayName}
             </h2>
             <p className="constituency-modal-description body-medium neutral-600">
-              This constituency is a vibrant and well-connected constituency,
-              known for its riverside charm, thriving local communities, and
-              proximity to central London and many other parts of the city.
+              {constituencyBlurb ??
+                'This constituency offers a strong sense of place, with a mix of local services, community life, and everyday practicality that supports a broad range of lifestyles.'}
             </p>
           </div>
         </div>

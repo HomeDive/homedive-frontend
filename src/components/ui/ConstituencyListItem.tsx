@@ -9,6 +9,7 @@ import { useLoginModal } from '@/contexts/LoginModalContext';
 
 interface ConstituencyListItemProps {
   result: any;
+  blurb?: string;
   isSelected?: boolean;
   onCardClick: () => void;
   buttonRefs: React.MutableRefObject<Map<string, HTMLButtonElement>>;
@@ -16,6 +17,7 @@ interface ConstituencyListItemProps {
 
 export default function ConstituencyListItem({
   result,
+  blurb,
   isSelected = false,
   onCardClick,
   buttonRefs,
@@ -184,10 +186,9 @@ export default function ConstituencyListItem({
       </div>
       <div className="flex-v-2 lhs side-padding-12">
         <div className="heading-medium neutral-950">{result.displayName}</div>
-        <div className="body-small neutral-600">
-          This constituency is a vibrant and well-connected constituency, known
-          for its riverside charm, thriving local communities, and proximity to
-          central London and many other parts of the city.
+        <div className="body-small neutral-600 constituency-card-description">
+          {blurb ??
+            'This constituency offers a strong sense of place, with a mix of local services, community life, and everyday practicality that supports a broad range of lifestyles.'}
         </div>
       </div>
       <div className="flex-v-10 lhs side-padding-12">
