@@ -25,8 +25,114 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 
 - Reuse existing UI components and flows where possible.
   - Example: constituency modal behavior should match search results page behavior.
-- Surface user-facing failures through existing toast context where appropriate.
+- All user-facing notifications must use the existing toast notification system; do not introduce parallel notification patterns.
 - Keep browser-console logging minimal/off for users; prefer controlled logging utilities.
+
+## API usage, constants & comments
+
+### Prefer constants lists
+
+- Create constants for repeated values (API paths, request body keys, shared config); avoid inlining them in multiple places.
+- Centralise API URLs and request/response shapes so there is a single source of truth and call sites stay consistent.
+
+### Request modifications at the route level
+
+- Keep request modifications (auth headers, body forwarding, upstream proxying) in **route handlers** under `src/app/api/`. Callers (pages, components) should call `/api/...` with a simple request; the route adds session, forwards to upstream, etc.
+
+### Don't misuse endpoints
+
+- Before adding or changing a call to an API route (e.g. `fetch("/api/...")`), **search the repo** for other uses of that endpoint. This will avoid misuse of backend endpoints.
+- Use the **same** method, body shape, and key names as existing call sites. Inconsistent usage (e.g. one place sending `{ query }`, another `{ userQuery }` to the same route) is a bug.
+- Prefer shared constants or helpers for the request body (and optionally response handling) so the contract is defined once and reused.
+
+### Comments
+
+- Keep generated code light on comments. Add comments only where they explain non-obvious behaviour or constraints, not to restate what the code does.
+
+## Typography & Color Rule
+
+When I say "brand 200", "label large", "neutral 500", etc. - I'm referring to the exact CSS classes `brand-200`, `label-large`, `neutral-500` from our design system. Always use the hyphenated class names, never create new ones.
+
+## Typography Rules
+
+### STRICT RULE: Only use predefined typography classes from `/src/styles/typography/`
+
+### Available Classes
+
+- **Display:** `display-x-large`, `display-large`, `display-medium`, `display-small`, `display-x-small`
+- **Headings:** `heading-large`, `heading-medium`, `heading-small`
+- **Body:** `body-large`, `body-medium`, `body-small`, `body-x-small`
+- **Labels:** `label-large`, `label-medium`, `label-small`, `label-x-small`
+
+### When I say
+
+- `label/small` or `label-small` -> use CSS class `label-small`
+- `display/large` or `display-large` -> use CSS class `display-large`
+- `body/medium` or `body-medium` -> use CSS class `body-medium`
+- etc. (same pattern for all typography)
+
+### NEVER
+
+- Create custom font styles, sizes, or typography CSS
+- Guess at text styling
+- Use inline styles for typography
+- Override font-family, font-size, line-height, font-weight, or letter-spacing
+
+### IF CONFUSED
+
+Ask me to clarify which typography class to use instead of guessing or creating custom styles.
+
+Example:
+
+```tsx
+// Correct
+<h1 className="heading-large">Title</h1>
+<p className="label-small">Caption</p>
+
+// Wrong - never do this
+<h1 style={{ fontSize: '20px' }}>Title</h1>
+<p className="text-sm">Caption</p>
+```
+
+## Import Safety Rule
+
+### CRITICAL: Always update imports when renaming or moving files
+
+### When renaming files or folders
+
+1. **Search for all imports** of the old filename/path before making changes
+2. **Update ALL import statements** that reference the renamed file
+3. **Verify no broken imports** remain after the change
+4. **Check both relative imports** (`./filename`) and absolute imports (`src/components/filename`)
+
+### When moving files to different folders
+
+1. **Find all files** that import from the old location
+2. **Update the import paths** to match the new folder structure
+3. **Test that imports still work** after the move
+
+### NEVER
+
+- Rename or move files without updating their imports
+- Assume VS Code will automatically fix all imports
+- Leave broken import statements
+
+### IF UNSURE
+
+Search the entire codebase for the old filename before making changes, then ask me to confirm which files need import updates.
+
+### Tasks this applies to
+
+File refactoring, folder reorganization, component renaming, moving files between directories
+
+Example of what to check:
+
+```tsx
+// Before renaming FeatureIcons.tsx to feature-icons.tsx
+// Search for: "FeatureIcons" or "./FeatureIcons" or "components/icons/FeatureIcons"
+// Update all found imports to use the new name
+import FeatureIcons from './feature-icons';
+```
 
 ## Data Expectations
 

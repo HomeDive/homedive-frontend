@@ -7,6 +7,11 @@ import { useLoginModal } from '@/contexts/LoginModalContext';
 
 type Tab = 'signin' | 'signup';
 
+const SIGNUP_PASSWORD_PATTERN = '(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}';
+const SIGNUP_PASSWORD_REGEX = new RegExp(`^${SIGNUP_PASSWORD_PATTERN}$`);
+const SIGNUP_PASSWORD_REQUIREMENTS =
+  'Password must be at least 8 characters and include 1 capital letter, 1 number and 1 symbol.';
+
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -32,6 +37,18 @@ export default function LoginModal({
   const { canClose, forceClose } = useLoginModal();
   const pathname = usePathname();
   const prevPathnameRef = useRef(pathname);
+
+  const showError = (message: string) => {
+    if (errorVisible) {
+      setErrorPulse(true);
+      setTimeout(() => setErrorPulse(false), 200);
+    } else {
+      setErrorVisible(true);
+      setErrorEntering(true);
+      setTimeout(() => setErrorEntering(false), 200);
+    }
+    setError(message);
+  };
 
   useEffect(() => {
     setTab(initialTab);
@@ -92,31 +109,22 @@ export default function LoginModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const email = (form.elements.namedItem('email') as HTMLInputElement).value;
-    const password = (form.elements.namedItem('password') as HTMLInputElement)
-      .value;
+    const emailInput = form.elements.namedItem('email') as HTMLInputElement;
+    const passwordInput = form.elements.namedItem(
+      'password',
+    ) as HTMLInputElement;
+    const email = emailInput.value;
+    const password = passwordInput.value;
     if (!email || !password) {
-      if (errorVisible) {
-        setErrorPulse(true);
-        setTimeout(() => setErrorPulse(false), 200);
-      } else {
-        setErrorVisible(true);
-        setErrorEntering(true);
-        setTimeout(() => setErrorEntering(false), 200);
-      }
-      setError('Please enter email and password.');
+      showError('Please enter email and password.');
       return;
     }
     if (tab === 'signup' && !nickname.trim()) {
-      if (errorVisible) {
-        setErrorPulse(true);
-        setTimeout(() => setErrorPulse(false), 200);
-      } else {
-        setErrorVisible(true);
-        setErrorEntering(true);
-        setTimeout(() => setErrorEntering(false), 200);
-      }
-      setError('Please enter a name!');
+      showError('Please enter a name!');
+      return;
+    }
+    if (tab === 'signup' && !SIGNUP_PASSWORD_REGEX.test(password)) {
+      showError(SIGNUP_PASSWORD_REQUIREMENTS);
       return;
     }
     setSubmitting(true);
@@ -126,15 +134,7 @@ export default function LoginModal({
         : await signUp(email, password, nickname);
     setSubmitting(false);
     if (err) {
-      if (errorVisible) {
-        setErrorPulse(true);
-        setTimeout(() => setErrorPulse(false), 200);
-      } else {
-        setErrorVisible(true);
-        setErrorEntering(true);
-        setTimeout(() => setErrorEntering(false), 200);
-      }
-      setError(err.message);
+      showError(err.message);
       return;
     }
     // After successful login, handleClose will allow closing (checks user state)
@@ -177,6 +177,7 @@ export default function LoginModal({
 
           <form
             className="login-modal-form flex-v-32 lhs"
+            noValidate
             onSubmit={handleSubmit}
           >
             <div className="flex-v-16">
@@ -234,10 +235,29 @@ export default function LoginModal({
                     tab === 'signin' ? 'current-password' : 'new-password'
                   }
                   required
+                  minLength={tab === 'signup' ? 8 : undefined}
+                  pattern={
+                    tab === 'signup' ? SIGNUP_PASSWORD_PATTERN : undefined
+                  }
+                  title={
+                    tab === 'signup' ? SIGNUP_PASSWORD_REQUIREMENTS : undefined
+                  }
+                  aria-describedby={
+                    tab === 'signup' ? 'signup-password-hint' : undefined
+                  }
                   className="login-modal-input"
                   placeholder="••••••••••••"
                   disabled={submitting}
                 />
+                {tab === 'signup' && (
+                  <span
+                    id="signup-password-hint"
+                    className="label-x-small neutral-400"
+                  >
+                    At least 8 characters, with 1 capital letter, 1 number and 1
+                    symbol.
+                  </span>
+                )}
               </div>
               {tab === 'signin' && (
                 <button

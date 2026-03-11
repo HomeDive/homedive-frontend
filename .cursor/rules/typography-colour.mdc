@@ -1,4 +1,0 @@
----
-description: Typography & Color Rule: When I say "brand 200", "label large", "neutral 500", etc. - I'm referring to the exact CSS classes brand-200, label-large, neutral-500 from our design system. Always use the hyphenated class names, never create new ones.
-alwaysApply: false
----
