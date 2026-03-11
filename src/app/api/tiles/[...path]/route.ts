@@ -9,6 +9,8 @@ const PROXY_HEADERS = [
   'vary',
 ];
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ path: string[] }> },
@@ -35,11 +37,13 @@ export async function GET(
   }
 
   const requestUrl = new URL(req.url);
-  const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/${path.join('/')}${requestUrl.search}`;
+  const joinedPath = path.join('/');
+  const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/${joinedPath}${requestUrl.search}`;
 
   try {
     const res = await fetch(upstreamUrl, {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         ...(req.headers.get('if-none-match') && {
           'if-none-match': req.headers.get('if-none-match') as string,
