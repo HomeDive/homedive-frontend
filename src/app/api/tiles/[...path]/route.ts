@@ -1,5 +1,4 @@
 import { logger } from '@/lib/logger';
-
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ path: string[] }> },
@@ -27,10 +26,6 @@ export async function GET(
 
   const requestUrl = new URL(req.url);
   const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/${path.join('/')}${requestUrl.search}`;
-  logger.info('Tiles API request start', {
-    path: path.join('/'),
-    upstreamUrl,
-  });
 
   try {
     const res = await fetch(upstreamUrl, {
@@ -40,14 +35,6 @@ export async function GET(
         'accept-encoding': 'identity',
       },
       cache: 'no-store',
-    });
-
-    logger.info('Tiles API upstream response', {
-      upstreamUrl,
-      status: res.status,
-      contentType: res.headers.get('content-type'),
-      contentEncoding: res.headers.get('content-encoding'),
-      contentLength: res.headers.get('content-length'),
     });
 
     if (!res.ok) {
@@ -62,11 +49,6 @@ export async function GET(
     }
 
     const body = await res.arrayBuffer();
-    logger.info('Tiles API body buffered', {
-      upstreamUrl,
-      byteLength: body.byteLength,
-    });
-
     const headers = new Headers();
     const contentType =
       res.headers.get('content-type') ?? 'application/x-protobuf';
