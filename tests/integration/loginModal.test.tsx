@@ -61,7 +61,29 @@ describe('LoginModal integration', () => {
 
     expect(
       await screen.findByText(
-        'Password must be at least 8 characters and include 1 capital letter, 1 number and 1 symbol.',
+        'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.',
+      ),
+    ).toBeInTheDocument();
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
+  it('blocks signup when the password is missing lowercase letters', async () => {
+    render(<LoginModal isOpen onClose={() => undefined} initialTab="signup" />);
+
+    fireEvent.change(screen.getByLabelText('Nickname'), {
+      target: { value: 'Jack' },
+    });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'jack@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'PASSWORD1!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+
+    expect(
+      await screen.findByText(
+        'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.',
       ),
     ).toBeInTheDocument();
     expect(mockSignUp).not.toHaveBeenCalled();
@@ -106,7 +128,7 @@ describe('LoginModal integration', () => {
     });
     expect(
       screen.queryByText(
-        'Password must be at least 8 characters and include 1 capital letter, 1 number and 1 symbol.',
+        'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.',
       ),
     ).not.toBeInTheDocument();
   });

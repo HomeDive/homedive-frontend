@@ -7,10 +7,11 @@ import { useLoginModal } from '@/contexts/LoginModalContext';
 
 type Tab = 'signin' | 'signup';
 
-const SIGNUP_PASSWORD_PATTERN = '(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}';
+const SIGNUP_PASSWORD_PATTERN =
+  '(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}';
 const SIGNUP_PASSWORD_REGEX = new RegExp(`^${SIGNUP_PASSWORD_PATTERN}$`);
 const SIGNUP_PASSWORD_REQUIREMENTS =
-  'Password must be at least 8 characters and include 1 capital letter, 1 number and 1 symbol.';
+  'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -254,8 +255,8 @@ export default function LoginModal({
                     id="signup-password-hint"
                     className="label-x-small neutral-400"
                   >
-                    At least 8 characters, with 1 capital letter, 1 number and 1
-                    symbol.
+                    At least 8 characters, with lowercase and uppercase letters,
+                    a digit and a symbol.
                   </span>
                 )}
               </div>
