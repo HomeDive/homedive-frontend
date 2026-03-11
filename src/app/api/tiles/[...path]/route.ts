@@ -1,4 +1,14 @@
 import { logger } from '@/lib/logger';
+
+const PROXY_HEADERS = [
+  'cache-control',
+  'content-type',
+  'etag',
+  'expires',
+  'last-modified',
+  'vary',
+];
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ path: string[] }> },
@@ -31,35 +41,25 @@ export async function GET(
     const res = await fetch(upstreamUrl, {
       method: 'GET',
       headers: {
-        // Request identity encoding so response bytes are deterministic.
-        'accept-encoding': 'identity',
+        ...(req.headers.get('if-none-match') && {
+          'if-none-match': req.headers.get('if-none-match') as string,
+        }),
+        ...(req.headers.get('if-modified-since') && {
+          'if-modified-since': req.headers.get('if-modified-since') as string,
+        }),
       },
-      cache: 'no-store',
     });
 
-    if (!res.ok) {
-      logger.warn('Tiles API upstream non-OK response', {
-        upstreamUrl,
-        status: res.status,
-      });
-      return new Response(JSON.stringify({ error: 'Tiles upstream failed' }), {
-        status: res.status,
-        headers: { 'content-type': 'application/json' },
-      });
+    const headers = new Headers();
+    for (const header of PROXY_HEADERS) {
+      const value = res.headers.get(header);
+      if (value) {
+        headers.set(header, value);
+      }
     }
 
-    const body = await res.arrayBuffer();
-    const headers = new Headers();
-    const contentType =
-      res.headers.get('content-type') ?? 'application/x-protobuf';
-    headers.set('content-type', contentType);
-
-    const cacheControl = res.headers.get('cache-control');
-    if (cacheControl) headers.set('cache-control', cacheControl);
-    else headers.set('cache-control', 'no-cache');
-
-    return new Response(body, {
-      status: 200,
+    return new Response(res.body, {
+      status: res.status,
       headers,
     });
   } catch (error) {
