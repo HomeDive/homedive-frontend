@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import { pillWidths } from '../../lib/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
@@ -29,6 +30,10 @@ export default function Nav() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [profileModalPosition, setProfileModalPosition] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
 
   const handleCopyInvitationLink = async () => {
     try {
@@ -175,6 +180,111 @@ export default function Nav() {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isProfileModalOpen, isProfileModalClosing]);
 
+  useEffect(() => {
+    if (!isProfileModalOpen) {
+      setProfileModalPosition(null);
+      return;
+    }
+
+    const updateProfileModalPosition = () => {
+      const profileBlock = profileBlockRef.current;
+      if (!profileBlock) {
+        return;
+      }
+
+      const { bottom, right } = profileBlock.getBoundingClientRect();
+      setProfileModalPosition({
+        top: bottom + 6,
+        left: right,
+      });
+    };
+
+    updateProfileModalPosition();
+    window.addEventListener('resize', updateProfileModalPosition);
+    window.addEventListener('scroll', updateProfileModalPosition, true);
+
+    return () => {
+      window.removeEventListener('resize', updateProfileModalPosition);
+      window.removeEventListener('scroll', updateProfileModalPosition, true);
+    };
+  }, [isProfileModalOpen]);
+
+  const profileModal =
+    isProfileModalOpen && profileModalPosition
+      ? createPortal(
+          <div
+            className="profile-modal-anchor"
+            style={{
+              top: `${profileModalPosition.top}px`,
+              left: `${profileModalPosition.left}px`,
+            }}
+          >
+            <div
+              ref={profileModalRef}
+              className={`profile-modal ${isProfileModalClosing ? 'is-closing' : ''}`}
+            >
+              <div className="flex-v-10 lhs full-width">
+                <div className="profile-modal-header">
+                  <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z"
+                      fill="#24A890"
+                    />
+                  </svg>
+                  <Link href="/saved" className="saved-counter">
+                    <span className="label-small brand-0">
+                      {savedItems.size} saved
+                    </span>
+                  </Link>
+                </div>
+                <div className="flex-v-2 lhs">
+                  <span className="label-medium neutral-800">
+                    {user?.user_metadata?.full_name ||
+                      user?.user_metadata?.nickname ||
+                      ''}
+                  </span>
+                  <span className="body-small neutral-600">
+                    {user?.email ?? ''}
+                  </span>
+                </div>
+              </div>
+              <div className="flex-v-12 full-width">
+                <button
+                  type="button"
+                  className="invitation-link"
+                  onClick={handleCopyInvitationLink}
+                >
+                  <span
+                    className={`invitation-link-text label-small neutral-0 ${linkCopied ? 'hidden' : ''}`}
+                  >
+                    Invitation Link
+                  </span>
+                  <span
+                    className={`invitation-link-text invitation-link-copied label-small neutral-0 ${linkCopied ? 'visible' : ''}`}
+                  >
+                    Copied!
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="signout-button"
+                  onClick={() => signOut()}
+                >
+                  <span className="label-small neutral-950">Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <nav className="nav">
       <div className="nav-container">
@@ -311,6 +421,15 @@ export default function Nav() {
                     if (isProfileModalOpen && !isProfileModalClosing) {
                       closeProfileModal();
                     } else if (!isProfileModalOpen) {
+                      const profileBlock = profileBlockRef.current;
+                      if (profileBlock) {
+                        const { bottom, right } =
+                          profileBlock.getBoundingClientRect();
+                        setProfileModalPosition({
+                          top: bottom + 6,
+                          left: right,
+                        });
+                      }
                       setIsProfileModalOpen(true);
                     }
                   }}
@@ -343,76 +462,12 @@ export default function Nav() {
                     </defs>
                   </svg>
                 </div>
-                {isProfileModalOpen && (
-                  <div
-                    ref={profileModalRef}
-                    className={`profile-modal ${isProfileModalClosing ? 'is-closing' : ''}`}
-                  >
-                    <div className="flex-v-10 lhs full-width">
-                      <div className="profile-modal-header">
-                        <svg
-                          width="32"
-                          height="32"
-                          viewBox="0 0 32 32"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M14.4904 29.3639C15.3612 30.1028 16.6388 30.1028 17.5096 29.3639L27.1763 21.1619C27.6988 20.7186 28 20.068 28 19.3827L28 6.33336C28 5.0447 26.9553 4.00003 25.6667 4.00003H21C19.7113 4.00003 18.6667 5.0447 18.6667 6.33336L18.6667 11.6545C18.6667 11.8386 18.5174 11.9878 18.3333 11.9878H13.6667C13.4826 11.9878 13.3333 11.8386 13.3333 11.6545L13.3333 6.33336C13.3333 5.0447 12.2887 4.00003 11 4.00003H6.33333C5.04467 4.00003 4 5.0447 4 6.33336L4 19.3827C4 20.068 4.30121 20.7186 4.82371 21.1619L14.4904 29.3639Z"
-                            fill="#24A890"
-                          />
-                        </svg>
-                        <Link href="/saved" className="saved-counter">
-                          <span className="label-small brand-0">
-                            {savedItems.size} saved
-                          </span>
-                        </Link>
-                      </div>
-                      <div className="flex-v-2 lhs">
-                        <span className="label-medium neutral-800">
-                          {user?.user_metadata?.full_name ||
-                            user?.user_metadata?.nickname ||
-                            ''}
-                        </span>
-                        <span className="body-small neutral-600">
-                          {user?.email ?? ''}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex-v-12 full-width">
-                      <button
-                        type="button"
-                        className="invitation-link"
-                        onClick={handleCopyInvitationLink}
-                      >
-                        <span
-                          className={`invitation-link-text label-small neutral-0 ${linkCopied ? 'hidden' : ''}`}
-                        >
-                          Invitation Link
-                        </span>
-                        <span
-                          className={`invitation-link-text invitation-link-copied label-small neutral-0 ${linkCopied ? 'visible' : ''}`}
-                        >
-                          Copied!
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className="signout-button"
-                        onClick={() => signOut()}
-                      >
-                        <span className="label-small neutral-950">
-                          Sign out
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </div>
         </div>
       </div>
+      {profileModal}
       <LoginModal
         isOpen={isLoginOpen}
         onClose={closeLogin}

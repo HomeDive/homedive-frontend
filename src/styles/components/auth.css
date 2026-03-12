@@ -109,11 +109,16 @@
 }
 
 /* Profile Modal */
+.profile-modal-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10002;
+  transform: translateX(-100%);
+}
+
 .profile-modal {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 900;
+  position: relative;
   display: flex;
   min-width: 240px;
   padding: 20px 24px;
