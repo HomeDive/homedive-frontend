@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Building2, House, MapPinned } from 'lucide-react';
 import { getFeatureIcon } from '../icons/feature-icons';
 import {
   FEATURE_KEYS,
@@ -280,6 +279,93 @@ export default function ConstituencyModal({
           </div>
         </div>
 
+        {(rightmoveUrl || zooplaUrl || onTheMarketUrl) && (
+          <>
+            <div className="constituency-modal-market-links">
+              <div className="constituency-modal-market-links-grid">
+                {rightmoveUrl && (
+                  <a
+                    className="constituency-modal-market-link constituency-modal-market-link-rightmove"
+                    href={rightmoveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View homes for sale on Rightmove for ${constituency.displayName}`}
+                  >
+                    <span className="label-small neutral-0">Rightmove</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden
+                    >
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M5.33333 3.99967C5.33333 3.63149 5.63181 3.33301 6 3.33301H12C12.3682 3.33301 12.6667 3.63149 12.6667 3.99967V9.99967C12.6667 10.3679 12.3682 10.6663 12 10.6663C11.6318 10.6663 11.3333 10.3679 11.3333 9.99967V5.60915L4.63807 12.3044C4.37772 12.5647 3.95561 12.5647 3.69526 12.3044C3.43491 12.0441 3.43491 11.6219 3.69526 11.3616L10.3905 4.66634H6C5.63181 4.66634 5.33333 4.36786 5.33333 3.99967Z"
+                        fill="white"
+                      />
+                    </svg>
+                  </a>
+                )}
+                {zooplaUrl && (
+                  <a
+                    className="constituency-modal-market-link constituency-modal-market-link-zoopla"
+                    href={zooplaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View homes for sale on Zoopla for ${constituency.displayName}`}
+                  >
+                    <span className="label-small neutral-0">Zoopla</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden
+                    >
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M5.33333 3.99967C5.33333 3.63149 5.63181 3.33301 6 3.33301H12C12.3682 3.33301 12.6667 3.63149 12.6667 3.99967V9.99967C12.6667 10.3679 12.3682 10.6663 12 10.6663C11.6318 10.6663 11.3333 10.3679 11.3333 9.99967V5.60915L4.63807 12.3044C4.37772 12.5647 3.95561 12.5647 3.69526 12.3044C3.43491 12.0441 3.43491 11.6219 3.69526 11.3616L10.3905 4.66634H6C5.63181 4.66634 5.33333 4.36786 5.33333 3.99967Z"
+                        fill="white"
+                      />
+                    </svg>
+                  </a>
+                )}
+                {onTheMarketUrl && (
+                  <a
+                    className="constituency-modal-market-link constituency-modal-market-link-onthemarket"
+                    href={onTheMarketUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View homes for sale on OnTheMarket for ${constituency.displayName}`}
+                  >
+                    <span className="label-small neutral-0">OnTheMarket</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden
+                    >
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M5.33333 3.99967C5.33333 3.63149 5.63181 3.33301 6 3.33301H12C12.3682 3.33301 12.6667 3.63149 12.6667 3.99967V9.99967C12.6667 10.3679 12.3682 10.6663 12 10.6663C11.6318 10.6663 11.3333 10.3679 11.3333 9.99967V5.60915L4.63807 12.3044C4.37772 12.5647 3.95561 12.5647 3.69526 12.3044C3.43491 12.0441 3.43491 11.6219 3.69526 11.3616L10.3905 4.66634H6C5.63181 4.66634 5.33333 4.36786 5.33333 3.99967Z"
+                        fill="white"
+                      />
+                    </svg>
+                  </a>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
         <div className="constituency-modal-divider"></div>
 
         <div className="constituency-modal-colour-key-wrap">
@@ -365,63 +451,6 @@ export default function ConstituencyModal({
           </div>
         </div>
 
-        {(rightmoveUrl || zooplaUrl || onTheMarketUrl) && (
-          <>
-            <div className="constituency-modal-divider"></div>
-            <div className="constituency-modal-market-links">
-              <p className="constituency-modal-market-links-title label-medium neutral-600">
-                Explore homes for sale in this constituency
-              </p>
-              <div className="constituency-modal-market-links-grid">
-                {rightmoveUrl && (
-                  <a
-                    className="constituency-modal-market-link"
-                    href={rightmoveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`View homes for sale on Rightmove for ${constituency.displayName}`}
-                  >
-                    <span className="constituency-modal-market-link-brand">
-                      <House size={18} strokeWidth={1.8} aria-hidden />
-                      <span>Rightmove</span>
-                    </span>
-                    <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
-                  </a>
-                )}
-                {zooplaUrl && (
-                  <a
-                    className="constituency-modal-market-link"
-                    href={zooplaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`View homes for sale on Zoopla for ${constituency.displayName}`}
-                  >
-                    <span className="constituency-modal-market-link-brand">
-                      <Building2 size={18} strokeWidth={1.8} aria-hidden />
-                      <span>Zoopla</span>
-                    </span>
-                    <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
-                  </a>
-                )}
-                {onTheMarketUrl && (
-                  <a
-                    className="constituency-modal-market-link"
-                    href={onTheMarketUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`View homes for sale on OnTheMarket for ${constituency.displayName}`}
-                  >
-                    <span className="constituency-modal-market-link-brand">
-                      <MapPinned size={18} strokeWidth={1.8} aria-hidden />
-                      <span>OnTheMarket</span>
-                    </span>
-                    <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
-                  </a>
-                )}
-              </div>
-            </div>
-          </>
-        )}
       </div>
     </div>
   );

@@ -1158,53 +1158,40 @@
 }
 
 .constituency-modal-market-links-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  width: auto;
+  margin: auto auto;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
 }
 
 .constituency-modal-market-link {
-  display: flex;
+  display: inline-flex;
+  padding: 5px 8px 5px 10px;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--neutral-100, #e7e7e7);
-  border-radius: 12px;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(36, 168, 144, 0.06) 0%,
-      rgba(255, 255, 255, 0) 100%
-    ),
-    var(--neutral-0, #fff);
-  color: var(--neutral-950, #3d3d3d);
+  gap: 4px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
   text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    transform 150ms ease;
-}
-
-.constituency-modal-market-link:hover {
-  border-color: var(--brand-300, #74d6c4);
-  box-shadow: 0 12px 24px rgba(36, 168, 144, 0.12);
-  transform: translateY(-1px);
 }
 
 .constituency-modal-market-link:focus-visible {
-  outline: 2px solid var(--brand-500, #24a890);
+  outline: 2px solid var(--neutral-950, #3d3d3d);
   outline-offset: 3px;
 }
 
-.constituency-modal-market-link-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.2;
+.constituency-modal-market-link-rightmove {
+  background: #3fbd98;
+}
+
+.constituency-modal-market-link-zoopla {
+  background: #7749e8;
+}
+
+.constituency-modal-market-link-onthemarket {
+  background: #c34e4c;
 }
 
 .constituency-modal-colour-key-wrap {
