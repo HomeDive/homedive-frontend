@@ -103,6 +103,44 @@ function ensureConstituencyLayers(
   const outlineColour =
     theme.getPropertyValue('--brand-100').trim() || '#ffffff';
   const firstLabelLayerId = getFirstLabelLayerId(map);
+  const waterTone = '#F9F9F9';
+  const nonWaterTone = '#E7E7E7';
+  const customLayerIds = new Set([
+    DEFAULT_FILL_LAYER_ID,
+    RESULT_FILL_LAYER_ID,
+    DEFAULT_OUTLINE_LAYER_ID,
+    SELECTED_OUTLINE_LAYER_ID,
+  ]);
+
+  // Normalize basemap tone with separate water/non-water colours.
+  map.getStyle().layers?.forEach((layer) => {
+    if (customLayerIds.has(layer.id)) return;
+
+    const layerSource = (layer as { source?: string }).source;
+    if (layerSource === CONSTITUENCY_SOURCE_ID) return;
+
+    const layerIdLower = layer.id.toLowerCase();
+    const isWaterLayer = layerIdLower.includes('water');
+
+    if (layer.type === 'background') {
+      map.setPaintProperty(layer.id, 'background-color', nonWaterTone);
+    }
+    if (layer.type === 'fill') {
+      map.setPaintProperty(
+        layer.id,
+        'fill-color',
+        isWaterLayer ? waterTone : nonWaterTone,
+      );
+    }
+    if (layer.type === 'line') {
+      map.setPaintProperty(
+        layer.id,
+        'line-color',
+        isWaterLayer ? waterTone : nonWaterTone,
+      );
+      map.setPaintProperty(layer.id, 'line-opacity', 0.1);
+    }
+  });
 
   if (!map.getSource(CONSTITUENCY_SOURCE_ID)) {
     map.addSource(
@@ -157,7 +195,7 @@ function ensureConstituencyLayers(
         },
         paint: {
           'line-color': outlineColour,
-          'line-width': 0.3,
+          'line-width': 0.8,
           'line-opacity': 1,
         },
       },
@@ -181,6 +219,41 @@ function ensureConstituencyLayers(
       firstLabelLayerId,
     );
   }
+
+  // Keep basemap contour/detail lines above custom constituency fills,
+  // while still below symbol/text label layers.
+  const basemapDetailLineLayerIds =
+    map
+      .getStyle()
+      .layers?.filter((layer) => {
+        if (customLayerIds.has(layer.id)) return false;
+        const layerSource = (layer as { source?: string }).source;
+        if (layerSource === CONSTITUENCY_SOURCE_ID) return false;
+        return layer.type === 'line';
+      })
+      .map((layer) => layer.id) ?? [];
+
+  basemapDetailLineLayerIds.forEach((layerId) => {
+    if (!map.getLayer(layerId)) return;
+    map.moveLayer(layerId, firstLabelLayerId);
+  });
+
+  const textLabelLayerIds =
+    map
+      .getStyle()
+      .layers?.filter((layer) => {
+        if (layer.type !== 'symbol') return false;
+        const layout = (layer as { layout?: Record<string, unknown> }).layout;
+        return typeof layout?.['text-field'] !== 'undefined';
+      })
+      .map((layer) => layer.id) ?? [];
+
+  textLabelLayerIds.forEach((layerId) => {
+    map.setPaintProperty(layerId, 'text-color', '#FFFFFF');
+    map.setPaintProperty(layerId, 'text-halo-color', '#000000');
+    map.setPaintProperty(layerId, 'text-halo-width', 0);
+    map.setPaintProperty(layerId, 'text-halo-blur', 0);
+  });
 }
 
 function applyConstituencyFilters(
