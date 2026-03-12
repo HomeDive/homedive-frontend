@@ -13,7 +13,6 @@ import {
 const DEFAULT_FILL_LAYER_ID = 'default-fill';
 const RESULT_FILL_LAYER_ID = 'result-fill';
 const DEFAULT_OUTLINE_LAYER_ID = 'default-outline';
-const SELECTED_OUTLINE_LAYER_ID = 'selected-outline';
 const INTERACTIVE_LAYER_IDS = [DEFAULT_FILL_LAYER_ID, RESULT_FILL_LAYER_ID];
 const EMPTY_FILTER: mapboxgl.ExpressionSpecification = ['literal', false];
 const FIT_BOUNDS_OPTIONS = {
@@ -83,14 +82,6 @@ function createResultFilter(
     : EMPTY_FILTER;
 }
 
-function createSelectedFilter(
-  selectedConstituencyCode?: string,
-): mapboxgl.ExpressionSpecification {
-  return selectedConstituencyCode
-    ? ['==', ['get', 'PCON24CD'], selectedConstituencyCode]
-    : EMPTY_FILTER;
-}
-
 function ensureConstituencyLayers(
   map: mapboxgl.Map,
   sourceConfig: VectorSourceConfig,
@@ -109,7 +100,6 @@ function ensureConstituencyLayers(
     DEFAULT_FILL_LAYER_ID,
     RESULT_FILL_LAYER_ID,
     DEFAULT_OUTLINE_LAYER_ID,
-    SELECTED_OUTLINE_LAYER_ID,
   ]);
 
   // Normalize basemap tone with separate water/non-water colours.
@@ -203,23 +193,6 @@ function ensureConstituencyLayers(
     );
   }
 
-  if (!map.getLayer(SELECTED_OUTLINE_LAYER_ID)) {
-    map.addLayer(
-      {
-        id: SELECTED_OUTLINE_LAYER_ID,
-        type: 'line',
-        source: CONSTITUENCY_SOURCE_ID,
-        'source-layer': CONSTITUENCY_SOURCE_LAYER,
-        filter: EMPTY_FILTER,
-        paint: {
-          'line-color': '#f97316',
-          'line-width': 3,
-        },
-      },
-      firstLabelLayerId,
-    );
-  }
-
   // Keep basemap contour/detail lines above custom constituency fills,
   // while still below symbol/text label layers.
   const basemapDetailLineLayerIds =
@@ -259,12 +232,10 @@ function ensureConstituencyLayers(
 function applyConstituencyFilters(
   map: mapboxgl.Map,
   resultConstituencyCodes: string[],
-  selectedConstituencyCode?: string,
 ): boolean {
   if (
     !map.getLayer(DEFAULT_FILL_LAYER_ID) ||
-    !map.getLayer(RESULT_FILL_LAYER_ID) ||
-    !map.getLayer(SELECTED_OUTLINE_LAYER_ID)
+    !map.getLayer(RESULT_FILL_LAYER_ID)
   ) {
     return false;
   }
@@ -276,10 +247,6 @@ function applyConstituencyFilters(
     resultConstituencyCodes.length > 0 ? ['!', resultFilter] : undefined,
   );
   map.setFilter(RESULT_FILL_LAYER_ID, resultFilter);
-  map.setFilter(
-    SELECTED_OUTLINE_LAYER_ID,
-    createSelectedFilter(selectedConstituencyCode),
-  );
 
   return true;
 }
@@ -353,7 +320,6 @@ function getResultBounds(
 }
 
 export default function Map({
-  selectedConstituencyCode,
   resultConstituencyCodes = [],
   height,
   className = '',
@@ -535,13 +501,7 @@ export default function Map({
     const map = mapRef.current;
     if (!map || !isMapReady) return;
 
-    if (
-      !applyConstituencyFilters(
-        map,
-        resultConstituencyCodes,
-        selectedConstituencyCode,
-      )
-    ) {
+    if (!applyConstituencyFilters(map, resultConstituencyCodes)) {
       return;
     }
 
@@ -604,12 +564,7 @@ export default function Map({
         window.clearTimeout(retryTimerId);
       }
     };
-  }, [
-    isMapReady,
-    resultCodesKey,
-    resultConstituencyCodes,
-    selectedConstituencyCode,
-  ]);
+  }, [isMapReady, resultCodesKey, resultConstituencyCodes]);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
