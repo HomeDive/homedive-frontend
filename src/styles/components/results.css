@@ -140,12 +140,14 @@
   width: 100%;
   gap: 24px;
   margin-top: 32px;
+  max-height: calc(100vh - 200px);
+  height: calc(100vh - 200px);
 }
 
 .results-map-container {
   flex: 1;
   min-width: 0;
-  min-height: 840px;
+  height: 100%;
   border-radius: 28px;
   overflow: hidden;
   border: 1px solid var(--neutral-100);
@@ -255,14 +257,15 @@
 
 .results-list-wrapper {
   position: relative;
+  height: 100%;
 }
 
 .results-list-container {
   display: flex;
+  height: 100%;
   border-radius: 16px;
   flex-direction: column;
   gap: 16px;
-  max-height: calc(100vh - 200px);
   overflow-y: auto;
   padding-right: 8px;
 }
