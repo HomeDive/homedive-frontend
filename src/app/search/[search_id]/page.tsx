@@ -273,58 +273,6 @@ export default function SearchResults() {
         <div className="search-results-content">
           <div className="container is-1400">
             <div className="results-top-row">
-              <div className="results-search-wrap">
-                <div className="search-wrapper">
-                  <div className="search-container">
-                    <textarea
-                      className="search-input"
-                      rows={4}
-                      value={searchInputValue}
-                      onChange={handleSearchInputChange}
-                      onKeyDown={handleSearchKeyDown}
-                      placeholder="Search again..."
-                    />
-                    <div className="search-bottom">
-                      <div
-                        className="clear-search-button body-x-small"
-                        onClick={handleClearSearch}
-                      >
-                        Clear Search
-                      </div>
-                      <div
-                        className={`submit-search-button ${
-                          searchInputValue.trim() ? 'active' : ''
-                        } ${isPreparingSearch || isLoading ? 'loading' : ''}`}
-                        onClick={
-                          isPreparingSearch || isLoading
-                            ? undefined
-                            : handleSubmitSearch
-                        }
-                        aria-busy={isPreparingSearch || isLoading}
-                      >
-                        <span className="submit-search-button-icon">
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            aria-hidden
-                          >
-                            <path
-                              d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
-                              stroke="white"
-                              strokeWidth="1.33333"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
               {resultsSummary && (
                 <div className="results-summary-div">
                   <div className="results-div-icon">
@@ -433,6 +381,58 @@ export default function SearchResults() {
                 <div
                   className={`results-div-fade ${showBottomFade ? 'visible' : ''}`}
                 ></div>
+              </div>
+            </div>
+            <div className="results-search-wrap">
+              <div className="search-wrapper">
+                <div className="search-container">
+                  <textarea
+                    className="search-input"
+                    rows={4}
+                    value={searchInputValue}
+                    onChange={handleSearchInputChange}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder="Search again..."
+                  />
+                  <div className="search-bottom">
+                    <div
+                      className="clear-search-button body-x-small"
+                      onClick={handleClearSearch}
+                    >
+                      Clear Search
+                    </div>
+                    <div
+                      className={`submit-search-button ${
+                        searchInputValue.trim() ? 'active' : ''
+                      } ${isPreparingSearch || isLoading ? 'loading' : ''}`}
+                      onClick={
+                        isPreparingSearch || isLoading
+                          ? undefined
+                          : handleSubmitSearch
+                      }
+                      aria-busy={isPreparingSearch || isLoading}
+                    >
+                      <span className="submit-search-button-icon">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          aria-hidden
+                        >
+                          <path
+                            d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
+                            stroke="white"
+                            strokeWidth="1.33333"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
