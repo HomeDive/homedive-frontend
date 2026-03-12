@@ -25,6 +25,13 @@ const constituency = {
   ],
 };
 
+const constituencyWithPropertyLinks = {
+  ...constituency,
+  constituencyName: 'Aldershot',
+  constituency_code: 'E14001063',
+  displayName: 'Aldershot',
+};
+
 describe('ConstituencyModal integration', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -91,5 +98,58 @@ describe('ConstituencyModal integration', () => {
         screen.getByText('Unable to load constituency details'),
       ).toBeInTheDocument();
     });
+  });
+
+  it('renders Rightmove, Zoopla and OnTheMarket links when mapped urls exist', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return {
+          ok: true,
+          json: async () => ({
+            metadata: {
+              constituency_code: 'E14001063',
+              'med_house_price_24£': 550000,
+            },
+          }),
+        } as Response;
+      }),
+    );
+
+    render(
+      <ToastProvider>
+        <ToastManager />
+        <ConstituencyModal
+          isOpen
+          onClose={() => undefined}
+          constituency={constituencyWithPropertyLinks}
+        />
+      </ToastProvider>,
+    );
+
+    expect(
+      await screen.findByRole('link', {
+        name: 'View homes for sale on Rightmove for Aldershot',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://www.rightmove.co.uk/property-for-sale/find.html?locationIdentifier=REGION%5E22',
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'View homes for sale on Zoopla for Aldershot',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://www.zoopla.co.uk/for-sale/property/aldershot/?q=Aldershot%2C%20Hampshire&search_source=for-sale',
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'View homes for sale on OnTheMarket for Aldershot',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://www.onthemarket.com/for-sale/property/aldershot/',
+    );
   });
 });

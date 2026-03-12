@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Building2, House, MapPinned } from 'lucide-react';
 import { getFeatureIcon } from '../icons/feature-icons';
 import { FEATURE_LABELS } from '../../lib/constants';
 import {
@@ -11,7 +12,12 @@ import {
 import { logger } from '../../lib/logger';
 import { useToast } from '../../contexts/ToastContext';
 import ConstituencySaveButton from './ConstituencySaveButton';
-import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
+import {
+  CONSTITUENCY_BLURBS,
+  CONSTITUENCY_ONTHEMARKET_URLS,
+  CONSTITUENCY_RIGHTMOVE_URLS,
+  CONSTITUENCY_ZOOPLA_URLS,
+} from '@/data/constituencies';
 
 interface Feature {
   name: string;
@@ -152,6 +158,15 @@ export default function ConstituencyModal({
 
   const constituencyBlurb =
     CONSTITUENCY_BLURBS[constituency.constituency_code] ?? null;
+  const rightmoveUrl =
+    CONSTITUENCY_RIGHTMOVE_URLS[constituency.constituency_code]
+      ?.rightmove_url ?? null;
+  const zooplaUrl =
+    CONSTITUENCY_ZOOPLA_URLS[constituency.constituency_code]?.zoopla_url ??
+    null;
+  const onTheMarketUrl =
+    CONSTITUENCY_ONTHEMARKET_URLS[constituency.constituency_code]
+      ?.onthemarket_url ?? null;
 
   // All feature names from constants – shown instantly; values load from metadata (spinner until then)
   const allFeatureKeys = (
@@ -341,6 +356,64 @@ export default function ConstituencyModal({
             })}
           </div>
         </div>
+
+        {(rightmoveUrl || zooplaUrl || onTheMarketUrl) && (
+          <>
+            <div className="constituency-modal-divider"></div>
+            <div className="constituency-modal-market-links">
+              <p className="constituency-modal-market-links-title label-medium neutral-600">
+                Explore homes for sale in this constituency
+              </p>
+              <div className="constituency-modal-market-links-grid">
+                {rightmoveUrl && (
+                  <a
+                    className="constituency-modal-market-link"
+                    href={rightmoveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View homes for sale on Rightmove for ${constituency.displayName}`}
+                  >
+                    <span className="constituency-modal-market-link-brand">
+                      <House size={18} strokeWidth={1.8} aria-hidden />
+                      <span>Rightmove</span>
+                    </span>
+                    <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+                  </a>
+                )}
+                {zooplaUrl && (
+                  <a
+                    className="constituency-modal-market-link"
+                    href={zooplaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View homes for sale on Zoopla for ${constituency.displayName}`}
+                  >
+                    <span className="constituency-modal-market-link-brand">
+                      <Building2 size={18} strokeWidth={1.8} aria-hidden />
+                      <span>Zoopla</span>
+                    </span>
+                    <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+                  </a>
+                )}
+                {onTheMarketUrl && (
+                  <a
+                    className="constituency-modal-market-link"
+                    href={onTheMarketUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View homes for sale on OnTheMarket for ${constituency.displayName}`}
+                  >
+                    <span className="constituency-modal-market-link-brand">
+                      <MapPinned size={18} strokeWidth={1.8} aria-hidden />
+                      <span>OnTheMarket</span>
+                    </span>
+                    <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+                  </a>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
