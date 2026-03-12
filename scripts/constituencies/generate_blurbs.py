@@ -1,14 +1,21 @@
 import json
 import time
+from pathlib import Path
+
 import anthropic
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+DATA_DIR = SCRIPT_DIR.parents[1] / "src" / "data" / "constituencies"
+CONSTITUENCY_CODE_TO_NAME_PATH = DATA_DIR / "constituency_code_to_name.json"
+CONSTITUENCY_BLURBS_PATH = DATA_DIR / "constituency_blurbs.json"
 
 client = anthropic.Anthropic()
 
-with open('constituency_code_to_name.json') as f:
+with CONSTITUENCY_CODE_TO_NAME_PATH.open() as f:
     all_constituencies = json.load(f)
 
 try:
-    with open('constituency_blurbs.json') as f:
+    with CONSTITUENCY_BLURBS_PATH.open() as f:
         results = json.load(f)
     print(f"Loaded {len(results)} existing blurbs.")
 except FileNotFoundError:
@@ -72,11 +79,11 @@ for i, (code, name) in enumerate(remaining.items()):
     if not (150 <= char_count <= 190):
         out_of_range.append({"code": code, "name": name, "chars": char_count})
 
-    with open('constituency_blurbs.json', 'w') as f:
+    with CONSTITUENCY_BLURBS_PATH.open('w') as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
     time.sleep(0.3)
 
-print(f"\nDone. {len(results)} total blurbs saved to constituency_blurbs.json")
+print(f"\nDone. {len(results)} total blurbs saved to {CONSTITUENCY_BLURBS_PATH}")
 if out_of_range:
     print(f"Out of range after retries: {[x['name'] for x in out_of_range]}")

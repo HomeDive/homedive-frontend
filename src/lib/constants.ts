@@ -1,11 +1,8 @@
-import constituencyCodeToName from '../../public/utils/constituency_code_to_name.json';
-
-const codeToName = constituencyCodeToName as Record<string, string>;
-export const CONSTITUENCY_CODE_TO_NAME: Record<string, string> = codeToName;
-export const CONSTITUENCY_NAME_TO_CODE: Record<string, string> =
-  Object.fromEntries(
-    Object.entries(codeToName).map(([code, name]) => [name, code]),
-  );
+import {
+  CONSTITUENCY_CODE_TO_NAME,
+  CONSTITUENCY_NAME_TO_CODE,
+} from '@/data/constituencies';
+export { CONSTITUENCY_CODE_TO_NAME, CONSTITUENCY_NAME_TO_CODE };
 
 // Feature labels mapping for user-friendly display - matches backend FEATURE_COLUMNS exactly
 export const FEATURE_LABELS = {

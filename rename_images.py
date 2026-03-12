@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 # Load GSS code to constituency name mapping from JSON file
-json_path = Path("public/utils/constituency_code_to_name.json")
+json_path = Path("src/data/constituencies/constituency_code_to_name.json")
 if not json_path.exists():
     print(f"Error: {json_path} does not exist!")
     exit(1)

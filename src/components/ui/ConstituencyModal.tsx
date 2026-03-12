@@ -11,6 +11,7 @@ import {
 import { logger } from '../../lib/logger';
 import { useToast } from '../../contexts/ToastContext';
 import ConstituencySaveButton from './ConstituencySaveButton';
+import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
 
 interface Feature {
   name: string;
@@ -44,9 +45,6 @@ export default function ConstituencyModal({
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
-  const [constituencyBlurb, setConstituencyBlurb] = useState<string | null>(
-    null,
-  );
   const { showErrorToast } = useToast();
 
   // Handle close with animation
@@ -150,38 +148,10 @@ export default function ConstituencyModal({
     };
   }, [isOpen, constituency?.constituency_code, showErrorToast]);
 
-  // Fetch constituency blurb keyed by constituency code
-  useEffect(() => {
-    if (!isOpen || !constituency?.constituency_code) {
-      setConstituencyBlurb(null);
-      return;
-    }
-
-    let cancelled = false;
-    const code = constituency.constituency_code;
-
-    const fetchBlurb = async () => {
-      try {
-        const response = await fetch('/utils/constituency_blurbs.json');
-        if (!response.ok)
-          throw new Error(`Failed to fetch blurbs: ${response.status}`);
-
-        const blurbs = (await response.json()) as Record<string, string>;
-        if (cancelled) return;
-        setConstituencyBlurb(blurbs[code] ?? null);
-      } catch (error) {
-        logger.warn('ConstituencyModal blurb fetch failed', error);
-        if (!cancelled) setConstituencyBlurb(null);
-      }
-    };
-
-    fetchBlurb();
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, constituency?.constituency_code]);
-
   if (!isOpen || !constituency) return null;
+
+  const constituencyBlurb =
+    CONSTITUENCY_BLURBS[constituency.constituency_code] ?? null;
 
   // All feature names from constants – shown instantly; values load from metadata (spinner until then)
   const allFeatureKeys = (
