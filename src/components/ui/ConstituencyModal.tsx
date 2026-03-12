@@ -1,9 +1,13 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Building2, House, MapPinned } from 'lucide-react';
 import { getFeatureIcon } from '../icons/feature-icons';
-import { FEATURE_LABELS } from '../../lib/constants';
+import {
+  FEATURE_KEYS,
+  FEATURE_LABELS,
+  getFeatureAnchorId,
+  type FeatureKey,
+} from '@/lib/features';
 import {
   formatFeatureValue,
   getImagePath,
@@ -52,6 +56,13 @@ export default function ConstituencyModal({
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
   const { showErrorToast } = useToast();
+
+  const allFeatureKeys = [
+    ...FEATURE_KEYS.filter(
+      (featureKey) => featureKey !== 'med_house_price_24£',
+    ),
+    'med_house_price_24£',
+  ] as FeatureKey[];
 
   // Handle close with animation
   const handleClose = () => {
@@ -167,15 +178,6 @@ export default function ConstituencyModal({
   const onTheMarketUrl =
     CONSTITUENCY_ONTHEMARKET_URLS[constituency.constituency_code]
       ?.onthemarket_url ?? null;
-
-  // All feature names from constants – shown instantly; values load from metadata (spinner until then)
-  const allFeatureKeys = (
-    Object.keys(FEATURE_LABELS) as (keyof typeof FEATURE_LABELS)[]
-  ).sort((a, b) => {
-    if (a === 'med_house_price_24£') return 1;
-    if (b === 'med_house_price_24£') return -1;
-    return 0;
-  });
 
   // Data source is normalised metadata (flat object with feature keys) - fall back to the 4 sample features until metadata loads
   const rawConstituencyData =
@@ -322,14 +324,20 @@ export default function ConstituencyModal({
                   key={featureKey}
                   className="constituency-modal-feature-item"
                 >
-                  <div className="constituency-modal-feature-icon-pill">
+                  <a
+                    className="constituency-modal-feature-icon-pill"
+                    href={`/methodology#${getFeatureAnchorId(featureKey)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Open methodology for ${displayName}`}
+                  >
                     <div className="feature-icon">
                       {getFeatureIcon(featureKey)}
                     </div>
                     <div className="feature-name label-small">
                       {displayName}
                     </div>
-                  </div>
+                  </a>
                   <div
                     className={`constituency-modal-feature-value ${
                       isLoading

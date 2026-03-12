@@ -1233,6 +1233,12 @@
   align-items: center;
   gap: 8px;
   width: 100%;
+  border-radius: 10px;
+  transition: transform 150ms ease;
+}
+
+.constituency-modal-feature-item:hover {
+  transform: translateY(-1px);
 }
 
 .constituency-modal-feature-icon-pill {
@@ -1244,6 +1250,14 @@
   border-radius: 6px;
   border: 1px solid var(--neutral-100, #e7e7e7);
   background: var(--neutral-50, #f6f6f6);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.constituency-modal-feature-icon-pill:hover {
+  background: var(--neutral-0, #ffffff);
+  border-color: var(--brand-300, #7dd9c8);
 }
 
 .constituency-modal-feature-icon-pill .feature-name {
@@ -1338,6 +1352,12 @@
 
   .constituency-modal-features-grid {
     grid-template-columns: 1fr;
+  }
+
+  .constituency-modal-context-header,
+  .constituency-modal-context-footer {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .constituency-modal-market-links-grid {

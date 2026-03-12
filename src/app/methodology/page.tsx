@@ -1,0 +1,172 @@
+import type { Metadata } from 'next';
+import {
+  FEATURE_DEFINITIONS,
+  FEATURE_KEYS,
+  type FeatureKey,
+  getFeatureAnchorId,
+} from '@/lib/features';
+
+export const metadata: Metadata = {
+  title: 'Methodology | HomeDive',
+  description:
+    'Learn how HomeDive feature values and comparison bands are calculated.',
+};
+
+const introParagraphs = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vehicula, neque sed hendrerit cursus, lorem risus facilisis sem, vitae malesuada lectus neque nec justo. Donec at urna in augue dictum porta. Curabitur volutpat, nisi nec cursus posuere, lacus nulla vulputate velit, vitae laoreet turpis mauris nec sapien. Donec sit amet lorem et neque pulvinar tristique vitae a metus.',
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed pulvinar, sem id luctus finibus, eros erat facilisis tortor, at placerat lorem nibh quis nisl. Cras sit amet mi ut lectus malesuada aliquet. Quisque et massa in nunc commodo tristique. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; in semper vulputate est, in fermentum neque aliquet vitae.',
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla facilisi. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Suspendisse potenti. Morbi consequat, libero vitae interdum eleifend, leo arcu feugiat lectus, id vestibulum ligula mauris sed risus. Integer a semper turpis, sit amet dignissim nulla.',
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam erat volutpat. Duis sagittis, massa ac malesuada tincidunt, lorem sem imperdiet tortor, vitae volutpat libero arcu quis nisi. Proin feugiat, mi vitae malesuada ullamcorper, neque nunc suscipit mi, non posuere erat mauris vitae nisl. Nam condimentum orci vel magna commodo, in blandit lectus eleifend.',
+];
+
+const FEATURE_EXPLANATIONS: Record<FeatureKey, string> = {
+  distance_from_airport_km:
+    'This is computed from constituency centroids and UK medium/large airports only, using geodesic distance in kilometres. For each constituency, HomeDive calculates the nearest qualifying airport and keeps that minimum distance. Lower values indicate closer airport access by straight-line distance.',
+  naptan:
+    'Transport links are built from active NaPTAN access points with coordinate data, spatially joined to constituency boundaries. Different stop types are weighted (for example rail and airports higher than standard bus stops), summed per constituency, then divided by constituency area in km2. The final value is therefore a weighted transport-point density rather than a simple stop count.',
+  distance_from_hospital_km:
+    'This metric uses constituency centroids and NHS organisation data filtered to hospitals with valid coordinates. HomeDive calculates geodesic distance to every hospital and stores the nearest value in kilometres. Lower values indicate closer hospital access by straight-line distance.',
+  access_to_green_space:
+    'The source is LAD-level median distance to the nearest park, public garden, or playing field. Because constituencies cross LAD boundaries, HomeDive apportions LAD values to constituencies using Output Area population intersections, then computes a population-weighted constituency average. Lower values mean residents are, on average, closer to green space.',
+  violence_and_sexual_offences_p1k_py:
+    'This combines police-recorded sexual offences and violence categories into a constituency-level rate per 1,000 residents. England and Wales are built from geocoded incidents spatially joined to constituencies; Scotland and Northern Ireland are apportioned from local authority/policing district totals into constituencies using population or postcode-share splits. Lower values indicate fewer recorded offences per 1,000 residents.',
+  'broadband%':
+    'Broadband quality is a composite index built from seven fixed-line coverage and under-service indicators at constituency level. HomeDive standardises those inputs, extracts the first principal component (PCA), then rescales to 0-100. Higher values reflect stronger overall broadband availability and fewer premises below key speed thresholds.',
+  'air_quality%':
+    'Air quality combines PM2.5, NO2, and O3 gridded measurements. Each pollutant is spatially joined to constituencies and averaged, then HomeDive applies standardisation plus single-component PCA and rescales to 0-100. The score is inverted so higher values represent cleaner air conditions.',
+  'school_outcomes%':
+    'School performance is derived from KS2, KS4, and KS5 attainment measures for 2023-24 at constituency level. HomeDive merges those indicators where all required values are present, standardises them, and builds a single PCA-based index rescaled to 0-100. Higher values indicate stronger combined outcomes across those stages.',
+  schools_per_10k:
+    'School density is calculated from the schools register after mapping each school postcode to a constituency code. HomeDive counts schools per constituency and normalises by constituency population to produce schools per 10,000 residents. Higher values indicate denser school provision relative to population.',
+  crimes_p1k_py:
+    'Overall crime uses police-recorded totals converted into constituency rates per 1,000 residents. England and Wales use spatially joined geocoded incidents, while Scotland and Northern Ireland are apportioned from area-level totals into constituencies using population or postcode-share intersections. Lower values indicate fewer recorded crimes per 1,000 residents.',
+  'med_house_price_24£':
+    'House prices are built from the latest month in the UK House Price Index extract, then mapped from local authority level into constituencies. England, Wales, and Scotland use Output Area population-weighted LAD-to-constituency apportionment, while Northern Ireland uses postcode-share apportionment. The published value is the resulting constituency-level weighted average price, rounded to pounds.',
+  comm_art_gall_p100k:
+    'Art gallery density is sourced from OpenStreetMap via Overpass, including records tagged as tourism galleries, arts centres, and gallery shops. Features are spatially joined to constituencies, counted, and scaled per 100,000 residents using constituency populations. Query results are cached during data builds to keep the pipeline stable and repeatable.',
+  cinemas_p100k:
+    'Cinema density uses OpenStreetMap records tagged as cinemas, fetched through Overpass. HomeDive maps points to constituency polygons, counts venues, and normalises by population per 100,000 residents. Higher values indicate more cinema venues relative to constituency population.',
+  lgbt_venues_p100k:
+    'LGBT+ venue density comes from the Cultural Infrastructure Map dataset rather than OpenStreetMap. Venue wards are mapped to constituencies via ward-to-constituency lookup, then counts are normalised per 100,000 residents. Higher values indicate more recorded LGBT+ venues relative to population.',
+  museums_p100k:
+    'Museum density is built from the Mapping Museums dataset by matching venue postcodes to constituency codes through ONS postcode geography. Matched venues are counted within each constituency and scaled per 100,000 residents. Higher values indicate greater museum density relative to local population.',
+  music_venues_p100k:
+    'Live music venue density is sourced from the Cultural Infrastructure Map music venues dataset. Venues are mapped from ward codes to constituency codes, counted, and then normalised per 100,000 residents. Higher values indicate more recorded live music venues relative to population.',
+  gp_per_10k:
+    'GP access is estimated from OpenStreetMap records tagged as doctors’ surgeries, fetched via Overpass. Records are spatially assigned to constituencies, counted, and scaled per 10,000 residents using constituency population totals. Higher values indicate more mapped GP surgery locations per resident base.',
+  dental_prac_per_10k:
+    'Dentist access is estimated from OpenStreetMap records tagged as dental practices, queried through Overpass. Locations are mapped to constituencies, counted, and normalised per 10,000 residents. Higher values indicate denser mapped dental practice availability relative to population.',
+  library_per_10k:
+    'Library density uses OpenStreetMap records tagged as libraries. HomeDive spatially joins these to constituencies, counts them, and scales the total per 10,000 residents. Higher values indicate greater mapped library provision relative to local population.',
+  pharmacy_per_10k:
+    'Pharmacy density is derived from OpenStreetMap records tagged as pharmacies, fetched via Overpass. After constituency assignment by spatial join, counts are normalised per 10,000 residents. Higher values indicate more mapped pharmacies relative to constituency population.',
+  post_office_per_10k:
+    'Post office density uses OpenStreetMap records tagged as post offices. HomeDive maps these records to constituencies and expresses counts per 10,000 residents. Higher values indicate greater post office density relative to population.',
+  rel_wor_per_10k:
+    'Places of worship density uses OpenStreetMap records tagged as places of worship. Constituency counts are generated through spatial joins and then normalised per 10,000 residents. Higher values indicate more mapped places of worship relative to local population.',
+  restaurant_per_10k:
+    'Restaurant density is estimated from OpenStreetMap records tagged as restaurants. HomeDive counts those records by constituency and scales the result per 10,000 residents. Higher values indicate more mapped restaurants relative to the resident population.',
+  bars_per_10k:
+    'Bar density uses OpenStreetMap records tagged as bars, queried through Overpass. Features are spatially assigned to constituencies and converted into counts per 10,000 residents. Higher values indicate more mapped bars relative to local population.',
+  clubs_per_10k:
+    'Club density is based on OpenStreetMap records tagged as nightclubs. After spatial assignment to constituency polygons, counts are normalised per 10,000 residents. Higher values indicate more mapped nightclub venues relative to population.',
+  sports_facility_per_10k:
+    'Sports facility density combines OpenStreetMap records tagged as sports centres, stadiums, and sports halls. HomeDive counts these records within constituency boundaries and scales them per 10,000 residents. Higher values indicate greater mapped sports infrastructure density relative to population.',
+};
+
+export default function MethodologyPage() {
+  return (
+    <div className="page-wrapper is-fade-in">
+      <section>
+        <div className="container methodology-container">
+          <div className="methodology-flex">
+            <div className="flex-v-16 methodology-intro">
+              <div className="display-large neutral-950 methodology-page-title">
+                How We Measure Place
+              </div>
+              {introParagraphs.map((paragraph) => (
+                <p
+                  key={paragraph}
+                  className="body-small neutral-800 methodology-body-copy"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            <div className="flex-v-16 methodology-feature-section">
+              <div className="display-medium neutral-950 methodology-section-heading">
+                Feature Explanations
+              </div>
+              <div className="methodology-feature-list">
+                {FEATURE_KEYS.map((featureKey) => {
+                  const definition = FEATURE_DEFINITIONS[featureKey];
+                  const anchorId = getFeatureAnchorId(featureKey);
+
+                  return (
+                    <article
+                      key={featureKey}
+                      id={anchorId}
+                      className="methodology-feature-row"
+                    >
+                      <div className="methodology-feature-heading-row">
+                        <a
+                          href={`#${anchorId}`}
+                          className="methodology-feature-anchor"
+                          aria-label={`Link to ${definition.label}`}
+                        >
+                          <h2 className="heading-small neutral-950 methodology-feature-title">
+                            {definition.label}
+                          </h2>
+                          <svg
+                            className="methodology-feature-anchor-icon"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden
+                          >
+                            <path
+                              d="M6.00008 10L10.0001 6"
+                              stroke="currentColor"
+                              strokeWidth="1.25"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            <path
+                              d="M6.66675 4H11.3334V8.66667"
+                              stroke="currentColor"
+                              strokeWidth="1.25"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            <path
+                              d="M10 12H5.33333C4.59695 12 4 11.403 4 10.6667V6"
+                              stroke="currentColor"
+                              strokeWidth="1.25"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </a>
+                        <div className="label-x-small methodology-feature-type">
+                          {definition.metricLabel}
+                        </div>
+                      </div>
+                      <div className="methodology-feature-copy">
+                        <p className="body-small neutral-800">
+                          {FEATURE_EXPLANATIONS[featureKey]}
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

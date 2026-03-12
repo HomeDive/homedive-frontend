@@ -1,0 +1,127 @@
+.methodology-container {
+  align-items: center;
+}
+
+.methodology-flex {
+  width: 100%;
+  max-width: 602px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.methodology-intro,
+.methodology-feature-section {
+  align-items: flex-start;
+}
+
+.methodology-body-copy {
+  line-height: 1.65;
+  text-align: center;
+}
+
+.methodology-page-title {
+  padding-bottom: 8px;
+  width: 100%;
+  text-align: center;
+}
+
+.methodology-section-heading {
+  padding-top: 12px;
+  padding-bottom: 8px;
+  width: 100%;
+  text-align: center;
+}
+
+.methodology-feature-list {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.methodology-feature-row {
+  scroll-margin-top: 120px;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.methodology-feature-heading-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.methodology-feature-anchor {
+  grid-column: 2;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.methodology-feature-title {
+  text-align: center;
+  transition: color 150ms ease;
+}
+
+.methodology-feature-anchor-icon {
+  color: var(--neutral-400, #888888);
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
+}
+
+.methodology-feature-row:hover .methodology-feature-anchor-icon,
+.methodology-feature-anchor:focus-visible .methodology-feature-anchor-icon {
+  opacity: 1;
+  color: var(--brand-500, #24a890);
+}
+
+.methodology-feature-anchor:hover .methodology-feature-title {
+  color: var(--brand-700, #196c5f);
+}
+
+.methodology-feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  text-align: center;
+}
+
+.methodology-feature-type {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  padding: 3px 7px;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--brand-100, #d1f6eb);
+  background: var(--brand-50, #f1fcf8);
+  color: var(--brand-700, #196c5f);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .methodology-feature-heading-row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+  }
+
+  .methodology-feature-anchor,
+  .methodology-feature-type {
+    grid-column: 1;
+    justify-self: center;
+  }
+}

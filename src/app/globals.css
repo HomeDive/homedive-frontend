@@ -43,6 +43,7 @@ html {
 @import url('../styles/components/search.css');
 @import url('../styles/components/search-load.css');
 @import url('../styles/components/results.css');
+@import url('../styles/components/methodology.css');
 @import url('../styles/components/auth.css');
 @import url('../styles/components/nav.css');
 @import url('../styles/components/footer.css');

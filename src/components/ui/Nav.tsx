@@ -62,13 +62,12 @@ export default function Nav() {
   // Define the main navigation routes
   const mainRoutes = ['/', '/saved', '/history', '/compare'];
 
-  // Get the current active route or default to search for external pages
+  // Only highlight the primary navigation routes
   const getActiveRoute = () => {
     if (mainRoutes.includes(pathname)) {
       return pathname;
     }
-    // For external pages (like /search/{id}, /privacy-policy, etc.), default to search
-    return '/';
+    return null;
   };
 
   const activeRoute = getActiveRoute();
@@ -104,6 +103,8 @@ export default function Nav() {
         backgroundPill.style.width = `${designWidth}px`;
         backgroundPill.style.transform = `translateX(${pillPosition}px)`;
         backgroundPill.style.opacity = '1';
+      } else {
+        backgroundPill.style.opacity = '0';
       }
     };
 

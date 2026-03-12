@@ -57,6 +57,7 @@ describe('utils', () => {
     expect(result.resultsSummary).toBe('Top results');
     expect(result.results).toHaveLength(1);
     expect(result.results[0].constituency_code).toBe('E14001334');
+    expect(result.results[0].features[0].displayName).toBe('Nearest Airport');
     expect(result.results[0].features[0].displayValue).toBe('2.5 km');
   });
 });

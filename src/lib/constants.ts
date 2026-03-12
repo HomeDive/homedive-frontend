@@ -2,37 +2,9 @@ import {
   CONSTITUENCY_CODE_TO_NAME,
   CONSTITUENCY_NAME_TO_CODE,
 } from '@/data/constituencies';
+import { FEATURE_LABELS } from './features';
 export { CONSTITUENCY_CODE_TO_NAME, CONSTITUENCY_NAME_TO_CODE };
-
-// Feature labels mapping for user-friendly display - matches backend FEATURE_COLUMNS exactly
-export const FEATURE_LABELS = {
-  distance_from_airport_km: 'Airport Distance',
-  naptan: 'Public Transport',
-  distance_from_hospital_km: 'Hospital Distance',
-  access_to_green_space: 'Nature Access',
-  violence_and_sexual_offences_p1k_py: 'Female Safety',
-  'broadband%': 'Broadband Speed',
-  'air_quality%': 'Air Quality',
-  'school_outcomes%': 'School Outcomes',
-  schools_per_10k: 'School Density',
-  crimes_p1k_py: 'Crime Rate',
-  'med_house_price_24£': 'House Price',
-  comm_art_gall_p100k: 'Art Galleries',
-  cinemas_p100k: 'Cinemas',
-  lgbt_venues_p100k: 'LGBT Venues',
-  museums_p100k: 'Public Museums',
-  music_venues_p100k: 'Music Venues',
-  gp_per_10k: 'GP Surgeries',
-  dental_prac_per_10k: 'Dental Practices',
-  library_per_10k: 'Libraries',
-  pharmacy_per_10k: 'Pharmacies',
-  post_office_per_10k: 'Post Offices',
-  rel_wor_per_10k: 'Places of Worship',
-  restaurant_per_10k: 'Restaurants',
-  bars_per_10k: 'Bars',
-  clubs_per_10k: 'Clubs',
-  sports_facility_per_10k: 'Sports Facilities',
-};
+export { FEATURE_LABELS };
 
 // All constituency codes that have images in public folders
 export const allImages = Object.keys(CONSTITUENCY_CODE_TO_NAME);

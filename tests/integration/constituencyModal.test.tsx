@@ -68,6 +68,11 @@ describe('ConstituencyModal integration', () => {
       screen.getByRole('button', { name: 'Save Test & Place' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('£550,000')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', {
+        name: 'Open methodology for Nearest Airport',
+      }),
+    ).toHaveAttribute('href', '/methodology#feature-distance-from-airport-km');
   });
 
   it('shows generic toast when metadata api fails', async () => {

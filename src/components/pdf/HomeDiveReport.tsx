@@ -1,6 +1,7 @@
 'use client';
 
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { FEATURE_LABELS, type FeatureKey } from '@/lib/features';
 
 /* ───── Brand colour hex values ───── */
 const BRAND = {
@@ -40,38 +41,8 @@ const BUCKET_COLORS: Record<string, string> = {
   Poor: '#DF1C41',
 };
 
-/* ───── Feature display labels ───── */
-const FEATURE_LABELS: Record<string, string> = {
-  distance_from_airport_km: 'Airport Distance',
-  naptan: 'Public Transport',
-  distance_from_hospital_km: 'Hospital Distance',
-  access_to_green_space: 'Nature Access',
-  violence_and_sexual_offences_p1k_py: 'Female Safety',
-  'broadband%': 'Broadband Speed',
-  'air_quality%': 'Air Quality',
-  'school_outcomes%': 'School Outcomes',
-  schools_per_10k: 'School Density',
-  crimes_p1k_py: 'Crime Rate',
-  'med_house_price_24£': 'House Price',
-  comm_art_gall_p100k: 'Art Galleries',
-  cinemas_p100k: 'Cinemas',
-  lgbt_venues_p100k: 'LGBT Venues',
-  museums_p100k: 'Public Museums',
-  music_venues_p100k: 'Music Venues',
-  gp_per_10k: 'GP Surgeries',
-  dental_prac_per_10k: 'Dental Practices',
-  library_per_10k: 'Libraries',
-  pharmacy_per_10k: 'Pharmacies',
-  post_office_per_10k: 'Post Offices',
-  rel_wor_per_10k: 'Places of Worship',
-  restaurant_per_10k: 'Restaurants',
-  bars_per_10k: 'Bars',
-  clubs_per_10k: 'Clubs',
-  sports_facility_per_10k: 'Sports Facilities',
-};
-
 /* ───── Key features to show in comparison (curated subset) ───── */
-const KEY_FEATURES = [
+const KEY_FEATURES: FeatureKey[] = [
   'crimes_p1k_py',
   'naptan',
   'access_to_green_space',
@@ -381,9 +352,9 @@ export default function HomeDiveReport({
             {constituencies.map((c) => c.name).join(', ')}.
           </Text>
           <Text style={styles.bodyText}>
-            Each feature is scored and rated as Outstanding, Great, Good, or
-            Poor based on how the area compares nationally. Detailed criteria
-            will be shown here once connected to live search data.
+            Each feature combines a raw value with a national comparison band
+            where available. Bands are labelled Outstanding, Great, Good,
+            Average, or Poor.
           </Text>
         </View>
 
