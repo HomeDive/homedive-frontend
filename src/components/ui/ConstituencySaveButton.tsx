@@ -51,10 +51,16 @@ export default function ConstituencySaveButton({
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const isMountedRef = useRef(true);
   const [isInFlight, setIsInFlight] = useState(false);
+  const triggerSavedItemsRefresh = useCallback(() => {
+    void refreshSavedItems().catch((error) => {
+      logger.warn('Failed to refresh saved items after mutation', error);
+    });
+  }, [refreshSavedItems]);
 
   const isItemSaved = isSaved(result.constituencyName);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
@@ -113,7 +119,9 @@ export default function ConstituencySaveButton({
         );
 
         if (response.status === 204) {
-          await refreshSavedItems();
+          // Keep the click lock scoped to the mutation call itself.
+          // Re-sync with server in the background so follow-up clicks stay responsive.
+          triggerSavedItemsRefresh();
 
           if (wasSaved) {
             showToast('unsave', result, async () => {
@@ -126,7 +134,7 @@ export default function ConstituencySaveButton({
               );
 
               if (undoResponse.ok) {
-                await refreshSavedItems();
+                triggerSavedItemsRefresh();
                 animateButton();
               } else if (undoResponse.status === 401) {
                 openLogin();
@@ -168,11 +176,11 @@ export default function ConstituencySaveButton({
       isInFlight,
       isSaved,
       openLogin,
-      refreshSavedItems,
       result,
       saveItem,
       showErrorToast,
       showToast,
+      triggerSavedItemsRefresh,
       unsaveItem,
     ],
   );

@@ -38,7 +38,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
         setIsExiting(true);
         setTimeout(() => {
           onClose();
-        }, 450);
+        }, 300);
       }
     };
 
@@ -56,7 +56,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
           setIsExiting(true);
           setTimeout(() => {
             onClose();
-          }, 450);
+          }, 300);
         }
       }, 3000);
 
@@ -78,7 +78,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
         setTimeout(() => {
           onUndo();
           onClose();
-        }, 450);
+        }, 300);
       }
     };
 
@@ -104,7 +104,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
             />
           </svg>
           <span className="label-small brand-800">
-            Constituency saved to favourites.
+            Saved to favourites
           </span>
         </div>
       );
@@ -162,7 +162,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
             />
           </svg>
           <span className="label-small" style={{ color: '#710E21' }}>
-            Constituency removed from favourites.
+            Removed from favourites
           </span>
         </div>
         <button

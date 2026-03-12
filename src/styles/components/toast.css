@@ -3,14 +3,14 @@
 .unsave-toast,
 .error-toast {
   position: fixed;
-  bottom: 90px;
-  right: 50px;
+  bottom: 24px;
+  right: 24px;
   z-index: 9999;
   opacity: 0;
   transform: translateY(20px);
   transition:
-    opacity 450ms cubic-bezier(0.6, 0.6, 0, 1),
-    transform 450ms cubic-bezier(0.6, 0.6, 0, 1);
+    opacity 300ms cubic-bezier(0.6, 0.6, 0, 1),
+    transform 300ms cubic-bezier(0.6, 0.6, 0, 1);
 }
 
 .save-toast.visible,
@@ -25,16 +25,16 @@
 .error-toast.exiting {
   opacity: 0;
   transform: translateY(0);
-  transition: opacity 450ms ease;
+  transition: opacity 300ms ease;
 }
 
 /* Save Toast */
 .save-toast {
   display: flex;
-  padding: 12px 14px 12px 12px;
+  padding: 8px 12px 8px 8px;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   border-radius: 6px;
   background:
     linear-gradient(
@@ -52,11 +52,10 @@
 /* Unsave Toast */
 .unsave-toast {
   display: flex;
-  height: 44px;
-  padding: 12px 14px 12px 12px;
+  padding: 8px 12px 8px 8px;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   border-radius: 6px;
   background:
     linear-gradient(
@@ -137,4 +136,13 @@
 
 .toast-undo-button:active {
   transform: scale(0.98);
+}
+
+@media (min-width: 1920px) {
+  .save-toast,
+  .unsave-toast,
+  .error-toast {
+    bottom: 69px;
+    right: 120px;
+  }
 }
