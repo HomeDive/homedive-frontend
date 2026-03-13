@@ -7,7 +7,7 @@ test('search flow works with mocked backend APIs', async ({ page }) => {
       contentType: 'application/json',
       body: JSON.stringify({
         extractedFeatures: {
-          extracted_scaled_features: { med_house_price_24: 0.8 },
+          extracted_features: ['med_house_price_24£'],
         },
       }),
     });

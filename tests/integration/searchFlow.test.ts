@@ -57,7 +57,7 @@ describe('searchFlow integration', () => {
     );
 
     const data = await executeSearchRequest('query', {
-      extracted_scaled_features: {},
+      extracted_features: [],
     });
     cacheSearchResult(data, 'query');
 

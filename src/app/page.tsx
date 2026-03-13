@@ -44,6 +44,13 @@ function getDisplayedExtractedBadgeCount(
     keys.push(key);
   };
 
+  const extracted = extractedFeatures.extracted_features;
+  if (Array.isArray(extracted)) {
+    extracted.forEach((key) => {
+      if (typeof key === 'string') addKey(key);
+    });
+  }
+
   const scaled = extractedFeatures.extracted_scaled_features;
   if (isRecord(scaled)) {
     Object.keys(scaled).forEach(addKey);

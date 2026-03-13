@@ -1,19 +1,16 @@
 const MOCK_EXTRACT_FEATURES_CACHE: Record<string, Record<string, unknown>> = {
   'Green space and good air quality': {
-    extracted_scaled_features: {
-      constituency_good_access_nat: 0.5,
-      'air_quality%': 0.5,
-    },
+    extracted_features: ['access_to_green_space', 'air_quality%'],
   },
 };
 
 const DEFAULT_EXTRACT_FEATURES: Record<string, unknown> = {
-  extracted_scaled_features: {
-    clubs_per_10k: 0.5,
-    'air_quality%': 0.5,
-    music_venues_p100k: 0.5,
-    cinemas_p100k: 0.5,
-  },
+  extracted_features: [
+    'clubs_per_10k',
+    'air_quality%',
+    'music_venues_p100k',
+    'cinemas_p100k',
+  ],
 };
 
 export function getMockExtractFeatures(
@@ -45,10 +42,7 @@ const MOCK_SEARCH_CACHE: Record<
       'E14001586',
       'E14001186',
     ],
-    extracted_features_key_list: [
-      'constituency_good_access_nat',
-      'air_quality%',
-    ],
+    extracted_features_key_list: ['access_to_green_space', 'air_quality%'],
   },
 };
 
