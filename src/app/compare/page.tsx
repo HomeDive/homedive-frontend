@@ -10,6 +10,7 @@ import {
   CONSTITUENCY_NAME_TO_CODE,
   FEATURE_LABELS,
 } from '../../lib/constants';
+import { getFeatureAnchorId } from '../../lib/features';
 import {
   getImagePath,
   formatFeatureValue,
@@ -31,6 +32,12 @@ interface Feature {
   displayValue: string;
   bucket: string | null;
 }
+
+const RAW_VALUE_FEATURE_KEYS = new Set([
+  'distance_from_airport_km',
+  'distance_from_hospital_km',
+  'med_house_price_24£',
+]);
 
 export default function Compare() {
   const { showErrorToast } = useToast();
@@ -120,10 +127,18 @@ export default function Compare() {
           typeof value === 'object' && value !== null
             ? ((value as any).bucket ?? (value as any).label)
             : null;
+        const homediveScore =
+          typeof value === 'object' && value !== null
+            ? (value as { homediveScore?: number | null }).homediveScore
+            : null;
+
         return {
           name: featureName,
           displayName,
-          displayValue: formatFeatureValue(featureName, value),
+          displayValue:
+            !RAW_VALUE_FEATURE_KEYS.has(featureName) && homediveScore != null
+              ? String(homediveScore)
+              : formatFeatureValue(featureName, value),
           bucket: bucket || null,
         };
       });
@@ -627,14 +642,20 @@ export default function Compare() {
                           </div>
                           {/* Left side: icon-pill + value */}
                           <div className="compare-feature-left">
-                            <div className="compare-feature-icon-pill">
+                            <a
+                              className="compare-feature-icon-pill"
+                              href={`/methodology#${getFeatureAnchorId(feature1.name)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Open methodology for ${feature1.displayName}`}
+                            >
                               <div className="feature-icon">
                                 {getFeatureIcon(feature1.name)}
                               </div>
                               <div className="feature-name label-small">
                                 {feature1.displayName}
                               </div>
-                            </div>
+                            </a>
                             <div
                               className={`compare-feature-value ${getBucketClass(
                                 feature1.bucket,
@@ -662,14 +683,20 @@ export default function Compare() {
                                 {feature2?.displayValue || 'N/A'}
                               </div>
                             </div>
-                            <div className="compare-feature-icon-pill">
+                            <a
+                              className="compare-feature-icon-pill"
+                              href={`/methodology#${getFeatureAnchorId(feature1.name)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Open methodology for ${feature1.displayName}`}
+                            >
                               <div className="feature-icon">
                                 {getFeatureIcon(feature1.name)}
                               </div>
                               <div className="feature-name label-small">
                                 {feature1.displayName}
                               </div>
-                            </div>
+                            </a>
                           </div>
                         </div>
                       );
