@@ -34,6 +34,8 @@ const FIT_BOUNDS_OPTIONS = {
   duration: 1000,
   maxZoom: 10.5,
 };
+const CLUSTER_FIT_DURATION_MS = 800;
+const CLUSTER_FIT_MAX_ZOOM = 10.3;
 const FIT_BOUNDS_RETRY_DELAY_MS = 150;
 const MAX_FIT_BOUNDS_RETRIES = 20;
 
@@ -394,7 +396,7 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
         layout: {
           'text-field': ['get', 'point_count_abbreviated'],
           'text-size': 12,
-          'text-offset': [0, -2.15],
+          'text-offset': [0, -3.05],
           'text-anchor': 'center',
           'text-allow-overlap': true,
           'text-ignore-placement': true,
@@ -491,17 +493,7 @@ function getResultBounds(
     sourceLayer: CONSTITUENCY_SOURCE_LAYER,
     filter: createResultFilter(resultConstituencyCodes),
   });
-
-  if (features.length === 0) {
-    return null;
-  }
-
-  let minLng = Infinity;
-  let maxLng = -Infinity;
-  let minLat = Infinity;
-  let maxLat = -Infinity;
-
-  features.forEach((feature) => {
+  const coordinates = features.flatMap((feature) => {
     const lat = feature.properties?.LAT
       ? parseFloat(feature.properties.LAT)
       : undefined;
@@ -515,9 +507,28 @@ function getResultBounds(
       Number.isNaN(lat) ||
       Number.isNaN(lon)
     ) {
-      return;
+      return [];
     }
 
+    return [[lon, lat] as [number, number]];
+  });
+
+  return getBoundsFromCoordinates(coordinates);
+}
+
+function getBoundsFromCoordinates(
+  coordinates: [number, number][],
+): mapboxgl.LngLatBoundsLike | null {
+  if (coordinates.length === 0) {
+    return null;
+  }
+
+  let minLng = Infinity;
+  let maxLng = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+
+  coordinates.forEach(([lon, lat]) => {
     minLng = Math.min(minLng, lon);
     maxLng = Math.max(maxLng, lon);
     minLat = Math.min(minLat, lat);
@@ -551,14 +562,22 @@ function getResultBounds(
   ];
 }
 
-function getFeatureCoordinates(
-  feature: mapboxgl.MapboxGeoJSONFeature,
-): [number, number] | null {
-  if (feature.geometry.type !== 'Point') {
+function getFeatureCoordinates(feature: {
+  geometry?: {
+    type?: string;
+    coordinates?: unknown;
+  } | null;
+}): [number, number] | null {
+  if (feature.geometry?.type !== 'Point') {
     return null;
   }
 
-  const [longitude, latitude] = feature.geometry.coordinates;
+  const coordinates = feature.geometry.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    return null;
+  }
+
+  const [longitude, latitude] = coordinates;
 
   if (
     typeof longitude !== 'number' ||
@@ -572,6 +591,17 @@ function getFeatureCoordinates(
   return [longitude, latitude];
 }
 
+function getClusterFitPadding(map: mapboxgl.Map): mapboxgl.PaddingOptions {
+  const container = map.getContainer();
+
+  return {
+    top: Math.max(48, Math.round(container.clientHeight * 0.08)),
+    right: Math.max(32, Math.round(container.clientWidth * 0.06)),
+    bottom: Math.max(120, Math.round(container.clientHeight * 0.16)),
+    left: Math.max(32, Math.round(container.clientWidth * 0.06)),
+  };
+}
+
 function zoomToCluster(
   map: mapboxgl.Map,
   clusterFeature: mapboxgl.MapboxGeoJSONFeature,
@@ -581,9 +611,13 @@ function zoomToCluster(
     typeof clusterIdValue === 'number'
       ? clusterIdValue
       : Number(clusterIdValue);
-  const coordinates = getFeatureCoordinates(clusterFeature);
+  const pointCountValue = clusterFeature.properties?.point_count;
+  const pointCount =
+    typeof pointCountValue === 'number'
+      ? pointCountValue
+      : Number(pointCountValue);
 
-  if (!Number.isFinite(clusterId) || !coordinates) {
+  if (!Number.isFinite(clusterId) || !Number.isFinite(pointCount)) {
     return;
   }
 
@@ -592,17 +626,30 @@ function zoomToCluster(
     return;
   }
 
-  (source as mapboxgl.GeoJSONSource).getClusterExpansionZoom(
+  (source as mapboxgl.GeoJSONSource).getClusterLeaves(
     clusterId,
-    (error, zoom) => {
+    Math.max(1, pointCount),
+    0,
+    (error, features) => {
       if (error) {
         return;
       }
 
-      map.easeTo({
-        center: coordinates,
-        zoom: zoom ?? map.getZoom(),
-        duration: 800,
+      const bounds = getBoundsFromCoordinates(
+        (features ?? []).flatMap((feature) => {
+          const coordinates = getFeatureCoordinates(feature);
+          return coordinates ? [coordinates] : [];
+        }),
+      );
+
+      if (!bounds) {
+        return;
+      }
+
+      map.fitBounds(bounds, {
+        padding: getClusterFitPadding(map),
+        duration: CLUSTER_FIT_DURATION_MS,
+        maxZoom: CLUSTER_FIT_MAX_ZOOM,
         essential: true,
       });
     },
