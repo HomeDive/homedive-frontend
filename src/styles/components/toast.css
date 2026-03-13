@@ -135,7 +135,7 @@
 }
 
 .toast-undo-button:active {
-  transform: scale(0.98);
+  transform: scale(0.95);
 }
 
 @media (min-width: 1920px) {

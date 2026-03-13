@@ -948,7 +948,7 @@
   left: 50%;
   bottom: 14px;
   transform: translateX(-50%) translateY(3px);
-  z-index: 4;
+  z-index: 6;
   display: flex;
   padding: 6px 8px 6px 7px;
   justify-content: center;
@@ -959,9 +959,11 @@
   background: var(--neutral-950, #0a0a0a);
   opacity: 0;
   pointer-events: none;
+  cursor: pointer;
   transition:
     opacity 150ms ease-out,
-    transform 150ms ease-out;
+    transform 150ms ease-out,
+    background-color 150ms ease-out;
   white-space: nowrap;
 }
 
@@ -969,6 +971,14 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
   pointer-events: auto;
+}
+
+.saved-card:hover .download-report-button:hover {
+  background: var(--neutral-900, #3d3d3d);
+}
+
+.saved-card:hover .download-report-button:active {
+  transform: translateX(-50%) translateY(0) scale(0.97);
 }
 
 /* Features Grid Layout */

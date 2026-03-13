@@ -1,13 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import {
   useSavedItems,
   type SavedResult,
 } from '../../contexts/SavedItemsContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext';
+import { CONSTITUENCY_CODE_TO_NAME } from '@/lib/constants';
+import { logger } from '@/lib/logger';
 import { getImagePath } from '../../lib/utils';
 import ConstituencyModal from '../../components/ui/ConstituencyModal';
 import ConstituencySaveButton from '../../components/ui/ConstituencySaveButton';
@@ -27,6 +30,7 @@ export default function Saved() {
   const { getSavedResults, isLoading: isSavedItemsLoading } = useSavedItems();
   const { openLogin } = useLoginModal();
   const { user, loading } = useAuth();
+  const { showErrorToast } = useToast();
   const savedResults = getSavedResults();
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [exitingItems, setExitingItems] = useState<Set<string>>(new Set());
@@ -34,6 +38,7 @@ export default function Saved() {
   const [selectedConstituency, setSelectedConstituency] =
     useState<SavedModalConstituency | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const [hasInitialSavedLoadCompleted, setHasInitialSavedLoadCompleted] =
     useState(false);
   const prevSavedResultsRef = useRef<SavedResult[]>([]);
@@ -130,6 +135,73 @@ export default function Saved() {
     user?.user_metadata?.nickname ||
     '';
 
+  const fetchMetadata = useCallback(async (code: string) => {
+    const res = await fetch(`/api/metadata/${code}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`Failed to fetch metadata for ${code}`);
+    return res.json();
+  }, []);
+
+  const handleDownloadReportClick = async (
+    e: React.MouseEvent<HTMLButtonElement>,
+    result: SavedResult,
+  ) => {
+    e.stopPropagation();
+    if (isGeneratingReport) return;
+
+    setIsGeneratingReport(true);
+    try {
+      const code = result.constituency_code;
+      const data = await fetchMetadata(code);
+      const metadata = data.metadata ?? data;
+      const metadataResults = [
+        {
+          ...metadata,
+          constituency_code: code,
+          name: result.constituencyName || CONSTITUENCY_CODE_TO_NAME[code] || code,
+        },
+      ];
+
+      const [{ pdf }, { default: HomeDiveReport }] = await Promise.all([
+        import('@react-pdf/renderer'),
+        import('@/components/pdf/HomeDiveReport'),
+      ]);
+
+      const userName =
+        user?.user_metadata?.full_name || user?.user_metadata?.nickname || '';
+      const generatedDate = new Date().toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+
+      const doc = (
+        <HomeDiveReport
+          userName={userName}
+          recipientName=""
+          constituencies={metadataResults}
+          generatedDate={generatedDate}
+        />
+      );
+
+      const blob = await pdf(doc).toBlob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `HomeDive-Report-${result.constituency_code}-${generatedDate.replace(/ /g, '-')}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      logger.error('Saved report generation failed', err);
+      showErrorToast('Failed to generate report');
+    } finally {
+      setIsGeneratingReport(false);
+    }
+  };
+
   // Combine current saved results with exiting items for rendering
   const currentIds = new Set(savedResults.map((r) => r.constituency_code));
   const savedResultsById = new Map(
@@ -159,8 +231,8 @@ export default function Saved() {
           <span>{firstName ? `${firstName}\u2019s` : 'Your'}</span> Saved Areas
         </h1>
         <p className="body-large neutral-600 saved-hero-description text-center">
-          Group your favourites into collections, compare top picks, and share
-          them with anyone helping your search.
+          Save your favourite areas, download a custom report, and share it with
+          anyone helping your search.
         </p>
       </div>
     </div>
@@ -250,7 +322,11 @@ export default function Saved() {
                         className="saved-card-image"
                         style={{ backgroundImage: `url(${imagePath})` }}
                       ></div>
-                      <div className="download-report-button">
+                      <button
+                        type="button"
+                        className="download-report-button"
+                        onClick={(e) => handleDownloadReportClick(e, result)}
+                      >
                         <svg
                           width="18"
                           height="18"
@@ -267,7 +343,7 @@ export default function Saved() {
                           />
                         </svg>
                         <span className="label-small neutral-0">Generate Report</span>
-                      </div>
+                      </button>
                       <ConstituencySaveButton
                         result={result}
                         iconSize={32}
