@@ -250,6 +250,24 @@ export default function Saved() {
                         className="saved-card-image"
                         style={{ backgroundImage: `url(${imagePath})` }}
                       ></div>
+                      <div className="download-report-button">
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 18 18"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M12.1875 9V4.3125C12.1875 3.48407 11.5159 2.8125 10.6875 2.8125H3.5625C2.73407 2.8125 2.0625 3.48407 2.0625 4.3125V13.3125C2.0625 14.348 2.90197 15.1875 3.9375 15.1875H13.875M12.1875 9V13.3125C12.1875 14.348 13.027 15.1875 14.0625 15.1875C15.098 15.1875 15.9375 14.348 15.9375 13.3125V10.5C15.9375 9.67155 15.2659 9 14.4375 9H12.1875ZM5.0625 11.8125H9.1875M5.0625 5.8125H9.1875V9.1875H5.0625V5.8125Z"
+                            stroke="white"
+                            strokeWidth="1.125"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="label-small neutral-0">Generate Report</span>
+                      </div>
                       <ConstituencySaveButton
                         result={result}
                         iconSize={32}

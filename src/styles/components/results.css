@@ -943,6 +943,34 @@
   right: 12px;
 }
 
+.download-report-button {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%) translateY(3px);
+  z-index: 4;
+  display: flex;
+  padding: 6px 8px 6px 7px;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  border: 1px solid var(--neutral-0, #fff);
+  background: var(--neutral-950, #0a0a0a);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+  white-space: nowrap;
+}
+
+.saved-card:hover .download-report-button {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
 /* Features Grid Layout */
 .features-grid {
   display: flex;
@@ -1293,11 +1321,12 @@
   gap: 8px;
   width: 100%;
   border-radius: 10px;
-  transition: transform 150ms ease;
+  transform: none !important;
 }
 
-.constituency-modal-feature-item:hover {
-  transform: translateY(-1px);
+.constituency-modal-feature-item:hover,
+.constituency-modal-feature-item:focus-within {
+  transform: none !important;
 }
 
 .constituency-modal-feature-icon-pill {
