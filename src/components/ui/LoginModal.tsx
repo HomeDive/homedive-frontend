@@ -26,6 +26,9 @@ export default function LoginModal({
 }: LoginModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const errorPulseTimeoutRef = useRef<number | null>(null);
+  const errorEnteringTimeoutRef = useRef<number | null>(null);
+  const closeTimeoutRef = useRef<number | null>(null);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [error, setError] = useState<string | null>(null);
   const [errorVisible, setErrorVisible] = useState(false);
@@ -39,17 +42,52 @@ export default function LoginModal({
   const pathname = usePathname();
   const prevPathnameRef = useRef(pathname);
 
+  const clearModalTimeouts = () => {
+    if (errorPulseTimeoutRef.current !== null) {
+      window.clearTimeout(errorPulseTimeoutRef.current);
+      errorPulseTimeoutRef.current = null;
+    }
+
+    if (errorEnteringTimeoutRef.current !== null) {
+      window.clearTimeout(errorEnteringTimeoutRef.current);
+      errorEnteringTimeoutRef.current = null;
+    }
+
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+  };
+
   const showError = (message: string) => {
     if (errorVisible) {
       setErrorPulse(true);
-      setTimeout(() => setErrorPulse(false), 200);
+      if (errorPulseTimeoutRef.current !== null) {
+        window.clearTimeout(errorPulseTimeoutRef.current);
+      }
+      errorPulseTimeoutRef.current = window.setTimeout(() => {
+        setErrorPulse(false);
+        errorPulseTimeoutRef.current = null;
+      }, 200);
     } else {
       setErrorVisible(true);
       setErrorEntering(true);
-      setTimeout(() => setErrorEntering(false), 200);
+      if (errorEnteringTimeoutRef.current !== null) {
+        window.clearTimeout(errorEnteringTimeoutRef.current);
+      }
+      errorEnteringTimeoutRef.current = window.setTimeout(() => {
+        setErrorEntering(false);
+        errorEnteringTimeoutRef.current = null;
+      }, 200);
     }
     setError(message);
   };
+
+  useEffect(() => {
+    return () => {
+      clearModalTimeouts();
+    };
+  }, []);
 
   useEffect(() => {
     setTab(initialTab);
@@ -79,11 +117,15 @@ export default function LoginModal({
     // or if canClose is true
     if (!canClose && !user) return; // Prevent closing if not allowed and user not logged in
     setIsClosing(true);
-    setTimeout(() => {
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
+    }
+    closeTimeoutRef.current = window.setTimeout(() => {
       setIsClosing(false);
       setError(null);
       setSubmitting(false);
       onClose();
+      closeTimeoutRef.current = null;
     }, 150);
   };
 

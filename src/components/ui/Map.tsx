@@ -88,6 +88,16 @@ function getFirstLabelLayerId(map: mapboxgl.Map): string | undefined {
   })?.id;
 }
 
+function getTopLayerId(map: mapboxgl.Map): string | undefined {
+  const layers = map.getStyle().layers;
+
+  if (!layers || layers.length === 0) {
+    return undefined;
+  }
+
+  return layers[layers.length - 1]?.id;
+}
+
 function getInteractiveLayerIds(map: mapboxgl.Map): string[] {
   return INTERACTIVE_LAYER_IDS.filter((layerId) =>
     Boolean(map.getLayer(layerId)),
@@ -316,7 +326,7 @@ function ensureResultPinImage(
 
 function ensureResultPinLayers(map: mapboxgl.Map): void {
   const theme = getComputedStyle(document.documentElement);
-  const firstLabelLayerId = getFirstLabelLayerId(map);
+  const topLayerId = getTopLayerId(map);
   const pinStrokeColour =
     theme.getPropertyValue('--neutral-0').trim() || '#ffffff';
   const defaultPinFill =
@@ -370,7 +380,7 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
           'icon-ignore-placement': true,
         },
       },
-      firstLabelLayerId,
+      topLayerId,
     );
   }
 
@@ -393,7 +403,7 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
           'text-color': pinStrokeColour,
         },
       },
-      firstLabelLayerId,
+      topLayerId,
     );
   }
 
@@ -411,7 +421,7 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
           'icon-ignore-placement': true,
         },
       },
-      firstLabelLayerId,
+      topLayerId,
     );
   }
 
@@ -428,7 +438,7 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
           'icon-ignore-placement': true,
         },
       },
-      firstLabelLayerId,
+      topLayerId,
     );
   }
 }
