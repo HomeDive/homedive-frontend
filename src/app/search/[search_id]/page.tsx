@@ -367,10 +367,6 @@ export default function SearchResults() {
     [scheduleDebouncedExtract],
   );
 
-  const handleClearSearch = useCallback(() => {
-    setSearchInputValue('');
-  }, []);
-
   const handleSearchKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -395,7 +391,7 @@ export default function SearchResults() {
       {/* Results */}
       {!isLoading && (
         <div className="search-results-content">
-          <div className="container is-1400">
+          <div className="container is-1400 results-page-container">
             <div className="results-top-row">
               {resultsSummary && (
                 <div className="results-summary-div">
@@ -413,14 +409,93 @@ export default function SearchResults() {
                       />
                     </svg>
                   </div>
-                  <div className="label-medium neutral-950">
-                    HomeDive Summary
+                  <div className="results-summary-content">
+                    <div className="flex-h-6 lhs">
+                      <div className="label-medium neutral-950">
+                        HomeDive Summary
+                      </div>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M5.20005 3.48767L4.61933 1.9778C4.54724 1.79037 4.36717 1.66669 4.16634 1.66669C3.96552 1.66669 3.78544 1.79037 3.71335 1.9778L3.13263 3.48767C3.04798 3.70775 2.87407 3.88166 2.65399 3.96631L1.14412 4.54703C0.956691 4.61912 0.833008 4.7992 0.833008 5.00002C0.833008 5.20085 0.956691 5.38092 1.14412 5.45301L2.65399 6.03373C2.87407 6.11838 3.04798 6.2923 3.13263 6.51237L3.71335 8.02224C3.78544 8.20967 3.96552 8.33335 4.16634 8.33335C4.36717 8.33335 4.54724 8.20967 4.61933 8.02224L5.20005 6.51237C5.2847 6.2923 5.45862 6.11838 5.67869 6.03373L7.18856 5.45301C7.37599 5.38092 7.49967 5.20085 7.49967 5.00002C7.49967 4.7992 7.37599 4.61912 7.18856 4.54703L5.67869 3.96631C5.45862 3.88166 5.2847 3.70775 5.20005 3.48767Z"
+                          fill="#24A890"
+                        />
+                        <path
+                          d="M16.8671 13.4877L16.2863 11.9778C16.2143 11.7904 16.0342 11.6667 15.8333 11.6667C15.6325 11.6667 15.4524 11.7904 15.3803 11.9778L14.7996 13.4877C14.715 13.7078 14.5411 13.8817 14.321 13.9663L12.8111 14.547C12.6237 14.6191 12.5 14.7992 12.5 15C12.5 15.2009 12.6237 15.3809 12.8111 15.453L14.321 16.0338C14.5411 16.1184 14.715 16.2923 14.7996 16.5124L15.3803 18.0223C15.4524 18.2097 15.6325 18.3334 15.8333 18.3334C16.0342 18.3334 16.2143 18.2097 16.2863 18.0223L16.8671 16.5124C16.9517 16.2923 17.1256 16.1184 17.3457 16.0338L18.8556 15.453C19.043 15.3809 19.1667 15.2009 19.1667 15C19.1667 14.7992 19.043 14.6191 18.8556 14.547L17.3457 13.9663C17.1256 13.8817 16.9517 13.7078 16.8671 13.4877Z"
+                          fill="#24A890"
+                        />
+                        <path
+                          d="M9.79199 3.98761H15.2087C16.1292 3.98761 16.8753 4.7338 16.8753 5.65428V9.40431"
+                          stroke="#24A890"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M3.125 10.625V14.375C3.125 15.2955 3.87119 16.0417 4.79167 16.0417H10.2083"
+                          stroke="#24A890"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
+                    <div className="results-summary body-small">
+                      {resultsSummary}
+                    </div>
                   </div>
-                  <div className="results-summary body-small">
-                    {resultsSummary}
-                  </div>
+                  <div className="results-summary-blur"></div>
                 </div>
               )}
+              <div className="search-wrapper">
+                <div className="search-container">
+                  <textarea
+                    className="search-input"
+                    rows={4}
+                    value={searchInputValue}
+                    onChange={handleSearchInputChange}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder="Search again..."
+                  />
+                  <div className="search-bottom">
+                    <div
+                      className={`submit-search-button ${
+                        searchInputValue.trim() ? 'active' : ''
+                      } ${isPreparingSearch || isLoading ? 'loading' : ''}`}
+                      onClick={
+                        isPreparingSearch || isLoading
+                          ? undefined
+                          : handleSubmitSearch
+                      }
+                      aria-busy={isPreparingSearch || isLoading}
+                    >
+                      <span className="submit-search-button-icon">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          aria-hidden
+                        >
+                          <path
+                            d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
+                            stroke="white"
+                            strokeWidth="1.33333"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div className="results-layout" ref={resultsLayoutRef}>
               <div className="results-map-container">
@@ -504,58 +579,6 @@ export default function SearchResults() {
                 <div
                   className={`results-div-fade ${showBottomFade ? 'visible' : ''}`}
                 ></div>
-              </div>
-            </div>
-            <div className="results-search-wrap">
-              <div className="search-wrapper">
-                <div className="search-container">
-                  <textarea
-                    className="search-input"
-                    rows={4}
-                    value={searchInputValue}
-                    onChange={handleSearchInputChange}
-                    onKeyDown={handleSearchKeyDown}
-                    placeholder="Search again..."
-                  />
-                  <div className="search-bottom">
-                    <div
-                      className="clear-search-button body-x-small"
-                      onClick={handleClearSearch}
-                    >
-                      Clear Search
-                    </div>
-                    <div
-                      className={`submit-search-button ${
-                        searchInputValue.trim() ? 'active' : ''
-                      } ${isPreparingSearch || isSearchLoading ? 'loading' : ''}`}
-                      onClick={
-                        isPreparingSearch || isSearchLoading
-                          ? undefined
-                          : handleSubmitSearch
-                      }
-                      aria-busy={isPreparingSearch || isSearchLoading}
-                    >
-                      <span className="submit-search-button-icon">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                          aria-hidden
-                        >
-                          <path
-                            d="M4 6.66663L7.99999 2.66663M7.99999 2.66663L12 6.66663M7.99999 2.66663V13.3333"
-                            stroke="white"
-                            strokeWidth="1.33333"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

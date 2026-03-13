@@ -67,14 +67,101 @@
 }
 
 .results-top-row {
-  display: block;
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
   width: 100%;
-  padding: 30px 32px 16px 32px;
+  padding: 0;
+}
+
+.container.is-1400.results-page-container {
+  justify-content: flex-start;
+  align-items: stretch;
 }
 
 .results-top-row .results-summary-div {
-  width: 100%;
+  position: relative;
+  flex: 0 0 822px;
+  width: 822px;
   max-width: none;
+  max-height: 148px;
+  padding: 0 6px 0 0;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 0;
+  overflow: visible;
+}
+
+.results-top-row .search-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.results-top-row .search-container {
+  width: 100%;
+  max-height: 148px;
+  padding-right: 4px;
+}
+
+.results-top-row .search-bottom {
+  bottom: 12px;
+  padding: 0 12px;
+  justify-content: flex-end;
+}
+
+.results-top-row .results-summary {
+  width: 100%;
+  text-align: left;
+  padding-right: 8px;
+}
+
+.results-top-row .results-summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 20px 4px 24px 20px;
+  overflow-y: auto;
+}
+
+.results-top-row .results-summary-blur {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  height: 40px;
+  background: linear-gradient(180deg, rgba(249, 249, 249, 0) 0%, #f9f9f9 100%);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  pointer-events: none;
+}
+
+.results-top-row .results-summary-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.results-top-row .results-summary-content::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 16px;
+}
+
+.results-top-row .results-summary-content::-webkit-scrollbar-thumb {
+  background: var(--neutral-200);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.results-top-row .results-summary-content::-webkit-scrollbar-thumb:hover {
+  background: var(--neutral-300);
+}
+
+.results-top-row .results-div-icon {
+  display: none;
+}
+
+.results-top-row .search-input {
+  padding-right: 8px;
 }
 
 .results-search-wrap {
@@ -104,7 +191,7 @@
   flex-direction: row;
   width: 100%;
   gap: 24px;
-  margin-top: 32px;
+  margin-top: 0;
   max-height: calc(100vh - 200px);
   height: calc(100vh - 200px);
   scroll-margin-top: 120px;
