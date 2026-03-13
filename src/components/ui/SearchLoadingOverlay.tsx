@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FEATURE_LABELS, loadingTexts } from '@/lib/constants';
+import { getDisplayFeatureKeys } from '@/lib/searchLoading';
 import { getFeatureIcon } from '../icons/feature-icons';
 import { getImagePath } from '@/lib/utils';
 
@@ -14,56 +15,7 @@ type SearchLoadingOverlayProps = {
   minVisibleMs?: number;
 };
 
-const MAX_EXTRACTED_BADGES = 4;
 const EXTRACTED_BADGE_STAGGER_MS = 180;
-const EXTRACTED_LOCATION_KEYS = new Set([
-  'extracted_location_preference',
-  'extracted_location_not_preference',
-]);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function getDisplayFeatureKeys(
-  extractedFeatures: Record<string, unknown> | null | undefined,
-): string[] {
-  if (!extractedFeatures) return [];
-
-  const orderedKeys: string[] = [];
-  const seen = new Set<string>();
-  const addKey = (key: string) => {
-    if (!key || seen.has(key) || EXTRACTED_LOCATION_KEYS.has(key)) return;
-    seen.add(key);
-    orderedKeys.push(key);
-  };
-
-  const extracted = extractedFeatures.extracted_features;
-  if (Array.isArray(extracted)) {
-    extracted.forEach((key) => {
-      if (typeof key === 'string') addKey(key);
-    });
-  }
-
-  const scaled = extractedFeatures.extracted_scaled_features;
-  if (isRecord(scaled)) {
-    Object.keys(scaled).forEach(addKey);
-  }
-
-  const raw = extractedFeatures.extracted_raw_features;
-  if (isRecord(raw)) {
-    Object.keys(raw).forEach(addKey);
-  }
-
-  if (orderedKeys.length === 0) {
-    Object.keys(extractedFeatures).forEach((key) => {
-      if (key.startsWith('extracted_')) return;
-      addKey(key);
-    });
-  }
-
-  return orderedKeys.slice(0, MAX_EXTRACTED_BADGES);
-}
 
 function chunkFeatureKeys(featureKeys: string[]): string[][] {
   const rows: string[][] = [];

@@ -2,23 +2,30 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
-import { processSearchResults } from '../../../lib/utils';
-import { useExtractFeatures } from '../../../hooks/useExtractFeatures';
-import {
-  executeSearchRequest,
-  cacheSearchResult,
-} from '../../../lib/searchFlow';
-import { getSearchResult, setSearchResult } from '../../../lib/cache';
-import ConstituencyModal from '../../../components/ui/ConstituencyModal';
-import Map from '../../../components/ui/Map';
-import ConstituencyListItem from '../../../components/ui/ConstituencyListItem';
-import { useToast } from '../../../contexts/ToastContext';
-import { logger } from '../../../lib/logger';
+import { SearchLoadingOverlay } from '@/components/ui/SearchLoadingOverlay';
+import ConstituencyModal from '@/components/ui/ConstituencyModal';
+import ConstituencyListItem from '@/components/ui/ConstituencyListItem';
+import Map from '@/components/ui/Map';
 import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
+import { useExtractFeatures } from '@/hooks/useExtractFeatures';
 import {
   getNextActiveConstituencyCode,
   isEditableEventTarget,
 } from '@/lib/resultNavigation';
+import { delay, getRequiredLoadingTimelineMs } from '@/lib/searchLoading';
+import { logger } from '@/lib/logger';
+import { processSearchResults } from '../../../lib/utils';
+import {
+  executeSearchRequest,
+  cacheSearchResult,
+} from '../../../lib/searchFlow';
+import {
+  getSearchResult,
+  setSearchLoadingImages,
+  setSearchResult,
+} from '../../../lib/cache';
+import { getRandomShuffleImages } from '../../../lib/utils';
+import { useToast } from '../../../contexts/ToastContext';
 
 export default function SearchResults() {
   const params = useParams();
@@ -28,6 +35,10 @@ export default function SearchResults() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
+  const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [shuffleImages, setShuffleImages] = useState<string[]>([]);
+  const [loadingExtractedFeatures, setLoadingExtractedFeatures] =
+    useState<Record<string, unknown> | null>(null);
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [resultsSummary, setResultsSummary] = useState('');
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
@@ -101,20 +112,33 @@ export default function SearchResults() {
   };
 
   const performSearch = useCallback(
-    async (query: string, extractedFeatures: Record<string, unknown>) => {
+    async (
+      query: string,
+      extractedFeatures: Record<string, unknown>,
+      loadingImages: string[],
+      loadingStartedAtMs: number,
+    ) => {
       const trimmed = query.trim();
       if (!trimmed) return;
 
-      setIsLoading(true);
+      setIsSearchLoading(true);
 
       try {
-        const data = await executeSearchRequest(trimmed, extractedFeatures);
+        const requiredTimelineMs =
+          getRequiredLoadingTimelineMs(extractedFeatures);
+        const elapsedMs = Date.now() - loadingStartedAtMs;
+        const remainingTimelineMs = Math.max(0, requiredTimelineMs - elapsedMs);
+        const [data] = await Promise.all([
+          executeSearchRequest(trimmed, extractedFeatures),
+          delay(remainingTimelineMs),
+        ]);
+        setSearchLoadingImages(data.searchId, loadingImages);
         cacheSearchResult(data, trimmed);
         window.location.href = `/search/${data.searchId}`;
       } catch (error) {
         logger.error('Search failed', error);
+        setIsSearchLoading(false);
         showErrorToast('Search failed. Please try again.');
-        setIsLoading(false);
         redirectToError();
       }
     },
@@ -305,21 +329,32 @@ export default function SearchResults() {
 
   const handleSubmitSearch = useCallback(async () => {
     const query = searchInputValue.trim();
-    if (!query || isPreparingSearch || isLoading) return;
+    if (!query || isPreparingSearch || isLoading || isSearchLoading) return;
+    const loadingStartedAtMs = Date.now();
+    const loadingImages = getRandomShuffleImages();
+    setShuffleImages(loadingImages);
+    setLoadingExtractedFeatures(null);
     setIsPreparingSearch(true);
     try {
       const extractedFeatures = await getExtractedFeaturesForQuery(query);
+      setLoadingExtractedFeatures(extractedFeatures);
       setIsPreparingSearch(false);
-      setIsLoading(true);
-      await performSearch(query, extractedFeatures);
+      await performSearch(
+        query,
+        extractedFeatures,
+        loadingImages,
+        loadingStartedAtMs,
+      );
     } catch {
       setIsPreparingSearch(false);
+      setIsSearchLoading(false);
       redirectToError();
     }
   }, [
     searchInputValue,
     isPreparingSearch,
     isLoading,
+    isSearchLoading,
     getExtractedFeaturesForQuery,
     performSearch,
   ]);
@@ -350,6 +385,13 @@ export default function SearchResults() {
 
   return (
     <>
+      <SearchLoadingOverlay
+        isActive={isPreparingSearch || isSearchLoading}
+        shuffleImages={shuffleImages}
+        extractedFeatures={loadingExtractedFeatures}
+        className="loading-state"
+      />
+
       {/* Results */}
       {!isLoading && (
         <div className="search-results-content">
@@ -485,13 +527,13 @@ export default function SearchResults() {
                     <div
                       className={`submit-search-button ${
                         searchInputValue.trim() ? 'active' : ''
-                      } ${isPreparingSearch || isLoading ? 'loading' : ''}`}
+                      } ${isPreparingSearch || isSearchLoading ? 'loading' : ''}`}
                       onClick={
-                        isPreparingSearch || isLoading
+                        isPreparingSearch || isSearchLoading
                           ? undefined
                           : handleSubmitSearch
                       }
-                      aria-busy={isPreparingSearch || isLoading}
+                      aria-busy={isPreparingSearch || isSearchLoading}
                     >
                       <span className="submit-search-button-icon">
                         <svg
