@@ -545,7 +545,7 @@ export default function Compare() {
                         className="compare-image"
                         src={getImagePath(
                           selectedConstituency1.constituency_code,
-                          'lq',
+                          'hq',
                         )}
                         alt={selectedConstituency1.constituency_name}
                         onError={(e) => {
@@ -566,7 +566,7 @@ export default function Compare() {
                         className="compare-image"
                         src={getImagePath(
                           selectedConstituency2.constituency_code,
-                          'lq',
+                          'hq',
                         )}
                         alt={selectedConstituency2.constituency_name}
                         onError={(e) => {
@@ -587,6 +587,11 @@ export default function Compare() {
                 <div className="compare-features-container">
                   {getConstituencyFeatures(selectedConstituency1)
                     .filter((feature) => !hiddenFeatures.has(feature.name))
+                    .sort((a, b) =>
+                      a.displayName.localeCompare(b.displayName, undefined, {
+                        sensitivity: 'base',
+                      }),
+                    )
                     .map((feature1) => {
                       const features2 = getConstituencyFeatures(
                         selectedConstituency2,
