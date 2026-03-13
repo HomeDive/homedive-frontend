@@ -15,6 +15,10 @@ import ConstituencyListItem from '../../../components/ui/ConstituencyListItem';
 import { useToast } from '../../../contexts/ToastContext';
 import { logger } from '../../../lib/logger';
 import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
+import {
+  getNextActiveConstituencyCode,
+  isEditableEventTarget,
+} from '@/lib/resultNavigation';
 
 export default function SearchResults() {
   const params = useParams();
@@ -28,7 +32,7 @@ export default function SearchResults() {
   const [resultsSummary, setResultsSummary] = useState('');
   const [selectedConstituency, setSelectedConstituency] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
+  const [activeConstituencyCode, setActiveConstituencyCode] = useState<
     string | undefined
   >(undefined);
   const [showTopFade, setShowTopFade] = useState(false);
@@ -36,6 +40,7 @@ export default function SearchResults() {
   const [searchInputValue, setSearchInputValue] = useState('');
   const listItemRefs = useRef(new globalThis.Map<string, HTMLDivElement>());
   const listContainerRef = useRef<HTMLDivElement>(null);
+  const resultsLayoutRef = useRef<HTMLDivElement>(null);
 
   const searchInputValueRef = useRef('');
 
@@ -216,10 +221,87 @@ export default function SearchResults() {
     }
   }, []);
 
+  const scrollResultsLayoutIntoView = useCallback(() => {
+    resultsLayoutRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }, []);
+
+  const activateConstituency = useCallback(
+    (constituencyCode: string) => {
+      setActiveConstituencyCode(constituencyCode);
+      scrollToConstituency(constituencyCode);
+    },
+    [scrollToConstituency],
+  );
+
   // Memoize resultConstituencyCodes to prevent unnecessary map re-renders
   const resultConstituencyCodes = useMemo(() => {
     return searchResults.map((r) => r.constituency_code).filter(Boolean);
   }, [searchResults]);
+
+  useEffect(() => {
+    if (searchResults.length === 0) {
+      setActiveConstituencyCode(undefined);
+      return;
+    }
+
+    if (
+      activeConstituencyCode &&
+      searchResults.some(
+        (result) => result.constituency_code === activeConstituencyCode,
+      )
+    ) {
+      return;
+    }
+
+    setActiveConstituencyCode(undefined);
+  }, [searchResults, activeConstituencyCode]);
+
+  useEffect(() => {
+    if (isLoading || isModalOpen || searchResults.length === 0) {
+      return;
+    }
+
+    const handleResultsArrowNavigation = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+        return;
+      }
+
+      if (isEditableEventTarget(event.target)) {
+        return;
+      }
+
+      event.preventDefault();
+      scrollResultsLayoutIntoView();
+
+      const nextConstituencyCode = getNextActiveConstituencyCode(
+        searchResults.map((result) => result.constituency_code).filter(Boolean),
+        activeConstituencyCode,
+        event.key === 'ArrowRight' ? 'next' : 'previous',
+      );
+
+      if (!nextConstituencyCode) {
+        return;
+      }
+
+      activateConstituency(nextConstituencyCode);
+    };
+
+    window.addEventListener('keydown', handleResultsArrowNavigation);
+
+    return () => {
+      window.removeEventListener('keydown', handleResultsArrowNavigation);
+    };
+  }, [
+    activateConstituency,
+    activeConstituencyCode,
+    isLoading,
+    isModalOpen,
+    scrollResultsLayoutIntoView,
+    searchResults,
+  ]);
 
   const handleSubmitSearch = useCallback(async () => {
     const query = searchInputValue.trim();
@@ -298,15 +380,16 @@ export default function SearchResults() {
                 </div>
               )}
             </div>
-            <div className="results-layout">
+            <div className="results-layout" ref={resultsLayoutRef}>
               <div className="results-map-container">
                 <Map
                   height="100%"
-                  selectedConstituencyCode={
-                    isModalOpen ? selectedConstituencyCode : undefined
-                  }
+                  selectedConstituencyCode={activeConstituencyCode}
                   resultConstituencyCodes={resultConstituencyCodes}
-                  onConstituencyClick={scrollToConstituency}
+                  onConstituencyClick={(constituencyCode) => {
+                    scrollResultsLayoutIntoView();
+                    activateConstituency(constituencyCode);
+                  }}
                 />
                 {/* Colour Key */}
                 <div className="colour-key">
@@ -343,8 +426,8 @@ export default function SearchResults() {
                 <div className="results-list-container" ref={listContainerRef}>
                   {searchResults.map((result, index) => {
                     const handleCardClick = () => {
+                      setActiveConstituencyCode(result.constituency_code);
                       setSelectedConstituency(result);
-                      setSelectedConstituencyCode(result.constituency_code);
                       setIsModalOpen(true);
                     };
 
@@ -352,12 +435,12 @@ export default function SearchResults() {
                       <div
                         key={result.constituency_code || index}
                         ref={(el) => {
-                          if (el && result.constituency_code) {
+                          if (result.constituency_code && el) {
                             listItemRefs.current.set(
                               result.constituency_code,
                               el,
                             );
-                          } else if (!result.constituency_code) {
+                          } else {
                             listItemRefs.current.delete(
                               result.constituency_code || '',
                             );
@@ -368,9 +451,7 @@ export default function SearchResults() {
                           result={result}
                           blurb={CONSTITUENCY_BLURBS[result.constituency_code]}
                           isSelected={
-                            isModalOpen &&
-                            selectedConstituencyCode ===
-                              result.constituency_code
+                            activeConstituencyCode === result.constituency_code
                           }
                           onCardClick={handleCardClick}
                         />
@@ -444,7 +525,6 @@ export default function SearchResults() {
         onClose={() => {
           setIsModalOpen(false);
           setSelectedConstituency(null);
-          setSelectedConstituencyCode(undefined);
         }}
         constituency={selectedConstituency}
       />

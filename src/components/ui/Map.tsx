@@ -9,11 +9,25 @@ import {
   loadTilesetSource,
   type VectorSourceConfig,
 } from '@/lib/mapTiles';
+import {
+  buildResultPinFeatureCollection,
+  createEmptyResultPinFeatureCollection,
+  splitResultPinFeatureCollection,
+} from '@/lib/mapPins';
 
 const DEFAULT_FILL_LAYER_ID = 'default-fill';
 const RESULT_FILL_LAYER_ID = 'result-fill';
 const DEFAULT_OUTLINE_LAYER_ID = 'default-outline';
 const INTERACTIVE_LAYER_IDS = [DEFAULT_FILL_LAYER_ID, RESULT_FILL_LAYER_ID];
+const RESULT_PIN_SOURCE_ID = 'result-pin-source';
+const SELECTED_RESULT_PIN_SOURCE_ID = 'selected-result-pin-source';
+const RESULT_PIN_LAYER_ID = 'result-pin';
+const SELECTED_RESULT_PIN_LAYER_ID = 'selected-result-pin';
+const RESULT_PIN_CLUSTER_LAYER_ID = 'result-pin-cluster';
+const RESULT_PIN_CLUSTER_COUNT_LAYER_ID = 'result-pin-cluster-count';
+const RESULT_PIN_IMAGE_ID = 'result-pin-image';
+const RESULT_PIN_CLUSTER_IMAGE_ID = 'result-pin-cluster-image';
+const RESULT_PIN_SELECTED_IMAGE_ID = 'result-pin-selected-image';
 const EMPTY_FILTER: mapboxgl.ExpressionSpecification = ['literal', false];
 const FIT_BOUNDS_OPTIONS = {
   padding: { top: 88, bottom: 88, left: 88, right: 88 },
@@ -35,9 +49,15 @@ interface TooltipState {
   x: number;
   y: number;
   name: string;
-  code: string;
+  code?: string;
+  details?: string;
   lat?: number;
   long?: number;
+}
+
+interface PinImageOptions {
+  fillColour: string;
+  strokeColour: string;
 }
 
 function getMapHeight(height?: string): string {
@@ -68,8 +88,30 @@ function getFirstLabelLayerId(map: mapboxgl.Map): string | undefined {
   })?.id;
 }
 
+function getTopLayerId(map: mapboxgl.Map): string | undefined {
+  const layers = map.getStyle().layers;
+
+  if (!layers || layers.length === 0) {
+    return undefined;
+  }
+
+  return layers[layers.length - 1]?.id;
+}
+
 function getInteractiveLayerIds(map: mapboxgl.Map): string[] {
   return INTERACTIVE_LAYER_IDS.filter((layerId) =>
+    Boolean(map.getLayer(layerId)),
+  );
+}
+
+function getResultPinLayerIds(map: mapboxgl.Map): string[] {
+  return [SELECTED_RESULT_PIN_LAYER_ID, RESULT_PIN_LAYER_ID].filter((layerId) =>
+    Boolean(map.getLayer(layerId)),
+  );
+}
+
+function getClusterLayerIds(map: mapboxgl.Map): string[] {
+  return [RESULT_PIN_CLUSTER_LAYER_ID].filter((layerId) =>
     Boolean(map.getLayer(layerId)),
   );
 }
@@ -102,7 +144,6 @@ function ensureConstituencyLayers(
     DEFAULT_OUTLINE_LAYER_ID,
   ]);
 
-  // Normalize basemap tone with separate water/non-water colours.
   map.getStyle().layers?.forEach((layer) => {
     if (customLayerIds.has(layer.id)) return;
 
@@ -193,8 +234,6 @@ function ensureConstituencyLayers(
     );
   }
 
-  // Keep basemap contour/detail lines above custom constituency fills,
-  // while still below symbol/text label layers.
   const basemapDetailLineLayerIds =
     map
       .getStyle()
@@ -229,6 +268,181 @@ function ensureConstituencyLayers(
   });
 }
 
+function createPinImage(options: PinImageOptions): ImageData | null {
+  const pixelRatio = 2;
+  const width = 44;
+  const height = 52;
+  const canvas = document.createElement('canvas');
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+
+  const context = canvas.getContext('2d');
+  if (!context) {
+    return null;
+  }
+
+  context.scale(pixelRatio, pixelRatio);
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.strokeStyle = options.strokeColour;
+  context.fillStyle = options.fillColour;
+
+  context.lineWidth = 3;
+  context.beginPath();
+  context.arc(22, 15, 12, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(22, 27);
+  context.lineTo(22, 42);
+  context.stroke();
+
+  context.beginPath();
+  context.arc(22, 44.5, 2.75, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+
+  return context.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+function ensureResultPinImage(
+  map: mapboxgl.Map,
+  imageId: string,
+  options: PinImageOptions,
+): void {
+  if (map.hasImage(imageId)) {
+    return;
+  }
+
+  const image = createPinImage(options);
+  if (!image) {
+    return;
+  }
+
+  map.addImage(imageId, image, { pixelRatio: 2 });
+}
+
+function ensureResultPinLayers(map: mapboxgl.Map): void {
+  const theme = getComputedStyle(document.documentElement);
+  const topLayerId = getTopLayerId(map);
+  const pinStrokeColour =
+    theme.getPropertyValue('--neutral-0').trim() || '#ffffff';
+  const defaultPinFill =
+    theme.getPropertyValue('--brand-500').trim() || '#24a890';
+  const selectedPinFill =
+    theme.getPropertyValue('--neutral-950').trim() || '#3d3d3d';
+  const clusterPinFill =
+    theme.getPropertyValue('--brand-700').trim() || '#196c5f';
+
+  ensureResultPinImage(map, RESULT_PIN_IMAGE_ID, {
+    fillColour: defaultPinFill,
+    strokeColour: pinStrokeColour,
+  });
+  ensureResultPinImage(map, RESULT_PIN_SELECTED_IMAGE_ID, {
+    fillColour: selectedPinFill,
+    strokeColour: pinStrokeColour,
+  });
+  ensureResultPinImage(map, RESULT_PIN_CLUSTER_IMAGE_ID, {
+    fillColour: clusterPinFill,
+    strokeColour: pinStrokeColour,
+  });
+
+  if (!map.getSource(RESULT_PIN_SOURCE_ID)) {
+    map.addSource(RESULT_PIN_SOURCE_ID, {
+      type: 'geojson',
+      data: createEmptyResultPinFeatureCollection(),
+      cluster: true,
+      clusterMaxZoom: 7,
+      clusterRadius: 54,
+    });
+  }
+
+  if (!map.getSource(SELECTED_RESULT_PIN_SOURCE_ID)) {
+    map.addSource(SELECTED_RESULT_PIN_SOURCE_ID, {
+      type: 'geojson',
+      data: createEmptyResultPinFeatureCollection(),
+    });
+  }
+
+  if (!map.getLayer(RESULT_PIN_CLUSTER_LAYER_ID)) {
+    map.addLayer(
+      {
+        id: RESULT_PIN_CLUSTER_LAYER_ID,
+        type: 'symbol',
+        source: RESULT_PIN_SOURCE_ID,
+        filter: ['has', 'point_count'],
+        layout: {
+          'icon-image': RESULT_PIN_CLUSTER_IMAGE_ID,
+          'icon-anchor': 'bottom',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+      topLayerId,
+    );
+  }
+
+  if (!map.getLayer(RESULT_PIN_CLUSTER_COUNT_LAYER_ID)) {
+    map.addLayer(
+      {
+        id: RESULT_PIN_CLUSTER_COUNT_LAYER_ID,
+        type: 'symbol',
+        source: RESULT_PIN_SOURCE_ID,
+        filter: ['has', 'point_count'],
+        layout: {
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-size': 12,
+          'text-offset': [0, -2.15],
+          'text-anchor': 'center',
+          'text-allow-overlap': true,
+          'text-ignore-placement': true,
+        },
+        paint: {
+          'text-color': pinStrokeColour,
+        },
+      },
+      topLayerId,
+    );
+  }
+
+  if (!map.getLayer(RESULT_PIN_LAYER_ID)) {
+    map.addLayer(
+      {
+        id: RESULT_PIN_LAYER_ID,
+        type: 'symbol',
+        source: RESULT_PIN_SOURCE_ID,
+        filter: ['!', ['has', 'point_count']],
+        layout: {
+          'icon-image': RESULT_PIN_IMAGE_ID,
+          'icon-anchor': 'bottom',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+      topLayerId,
+    );
+  }
+
+  if (!map.getLayer(SELECTED_RESULT_PIN_LAYER_ID)) {
+    map.addLayer(
+      {
+        id: SELECTED_RESULT_PIN_LAYER_ID,
+        type: 'symbol',
+        source: SELECTED_RESULT_PIN_SOURCE_ID,
+        layout: {
+          'icon-image': RESULT_PIN_SELECTED_IMAGE_ID,
+          'icon-anchor': 'bottom',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+      topLayerId,
+    );
+  }
+}
+
 function applyConstituencyFilters(
   map: mapboxgl.Map,
   resultConstituencyCodes: string[],
@@ -249,6 +463,24 @@ function applyConstituencyFilters(
   map.setFilter(RESULT_FILL_LAYER_ID, resultFilter);
 
   return true;
+}
+
+function setResultPinData(
+  map: mapboxgl.Map,
+  featureCollection: ReturnType<typeof createEmptyResultPinFeatureCollection>,
+): void {
+  const { defaultPins, selectedPins } =
+    splitResultPinFeatureCollection(featureCollection);
+  const defaultPinSource = map.getSource(RESULT_PIN_SOURCE_ID);
+  const selectedPinSource = map.getSource(SELECTED_RESULT_PIN_SOURCE_ID);
+
+  if (defaultPinSource) {
+    (defaultPinSource as mapboxgl.GeoJSONSource).setData(defaultPins);
+  }
+
+  if (selectedPinSource) {
+    (selectedPinSource as mapboxgl.GeoJSONSource).setData(selectedPins);
+  }
 }
 
 function getResultBounds(
@@ -319,7 +551,66 @@ function getResultBounds(
   ];
 }
 
+function getFeatureCoordinates(
+  feature: mapboxgl.MapboxGeoJSONFeature,
+): [number, number] | null {
+  if (feature.geometry.type !== 'Point') {
+    return null;
+  }
+
+  const [longitude, latitude] = feature.geometry.coordinates;
+
+  if (
+    typeof longitude !== 'number' ||
+    typeof latitude !== 'number' ||
+    !Number.isFinite(longitude) ||
+    !Number.isFinite(latitude)
+  ) {
+    return null;
+  }
+
+  return [longitude, latitude];
+}
+
+function zoomToCluster(
+  map: mapboxgl.Map,
+  clusterFeature: mapboxgl.MapboxGeoJSONFeature,
+): void {
+  const clusterIdValue = clusterFeature.properties?.cluster_id;
+  const clusterId =
+    typeof clusterIdValue === 'number'
+      ? clusterIdValue
+      : Number(clusterIdValue);
+  const coordinates = getFeatureCoordinates(clusterFeature);
+
+  if (!Number.isFinite(clusterId) || !coordinates) {
+    return;
+  }
+
+  const source = map.getSource(RESULT_PIN_SOURCE_ID);
+  if (!source) {
+    return;
+  }
+
+  (source as mapboxgl.GeoJSONSource).getClusterExpansionZoom(
+    clusterId,
+    (error, zoom) => {
+      if (error) {
+        return;
+      }
+
+      map.easeTo({
+        center: coordinates,
+        zoom: zoom ?? map.getZoom(),
+        duration: 800,
+        essential: true,
+      });
+    },
+  );
+}
+
 export default function Map({
+  selectedConstituencyCode,
   resultConstituencyCodes = [],
   height,
   className = '',
@@ -330,6 +621,7 @@ export default function Map({
   const onConstituencyClickRef = useRef(onConstituencyClick);
   const heightRef = useRef(height);
   const lastFittedCodesRef = useRef('');
+  const lastCentredConstituencyCodeRef = useRef('');
   const [isMapReady, setIsMapReady] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const resultCodesKey = [...resultConstituencyCodes].sort().join('|');
@@ -388,7 +680,41 @@ export default function Map({
       setTooltip(null);
     };
 
+    const handleContainerMouseLeave = () => {
+      map.getCanvas().style.cursor = '';
+      clearTooltip();
+    };
+
     const handleClick = (event: mapboxgl.MapMouseEvent) => {
+      const pinLayerIds = getResultPinLayerIds(map);
+      if (pinLayerIds.length > 0) {
+        const pinFeatures = map.queryRenderedFeatures(event.point, {
+          layers: pinLayerIds,
+        });
+        const constituencyCode = pinFeatures[0]?.properties?.constituencyCode;
+
+        if (
+          typeof constituencyCode === 'string' &&
+          constituencyCode.length > 0 &&
+          onConstituencyClickRef.current
+        ) {
+          onConstituencyClickRef.current(constituencyCode);
+          return;
+        }
+      }
+
+      const clusterLayerIds = getClusterLayerIds(map);
+      if (clusterLayerIds.length > 0) {
+        const clusterFeatures = map.queryRenderedFeatures(event.point, {
+          layers: clusterLayerIds,
+        });
+
+        if (clusterFeatures.length > 0) {
+          zoomToCluster(map, clusterFeatures[0]);
+          return;
+        }
+      }
+
       if (!onConstituencyClickRef.current) return;
 
       const interactiveLayerIds = getInteractiveLayerIds(map);
@@ -405,8 +731,61 @@ export default function Map({
     };
 
     const handleMouseMove = (event: mapboxgl.MapMouseEvent) => {
+      const pinLayerIds = getResultPinLayerIds(map);
+      if (pinLayerIds.length > 0) {
+        const pinFeatures = map.queryRenderedFeatures(event.point, {
+          layers: pinLayerIds,
+        });
+
+        if (pinFeatures.length > 0) {
+          const feature = pinFeatures[0];
+          const longitude = Number(feature.properties?.longitude);
+          const latitude = Number(feature.properties?.latitude);
+
+          map.getCanvas().style.cursor = 'pointer';
+          setTooltip({
+            x: event.point.x,
+            y: event.point.y,
+            name:
+              feature.properties?.constituencyName ||
+              feature.properties?.constituencyCode ||
+              'Unknown',
+            code:
+              typeof feature.properties?.constituencyCode === 'string'
+                ? feature.properties.constituencyCode
+                : undefined,
+            lat: Number.isFinite(latitude) ? latitude : undefined,
+            long: Number.isFinite(longitude) ? longitude : undefined,
+          });
+          return;
+        }
+      }
+
+      const clusterLayerIds = getClusterLayerIds(map);
+      if (clusterLayerIds.length > 0) {
+        const clusterFeatures = map.queryRenderedFeatures(event.point, {
+          layers: clusterLayerIds,
+        });
+
+        if (clusterFeatures.length > 0) {
+          const pointCount = Number(
+            clusterFeatures[0]?.properties?.point_count,
+          );
+
+          map.getCanvas().style.cursor = 'pointer';
+          setTooltip({
+            x: event.point.x,
+            y: event.point.y,
+            name: `${pointCount} constituencies`,
+            details: 'Zoom in to split this cluster',
+          });
+          return;
+        }
+      }
+
       const interactiveLayerIds = getInteractiveLayerIds(map);
       if (interactiveLayerIds.length === 0) {
+        map.getCanvas().style.cursor = '';
         clearTooltip();
         return;
       }
@@ -416,6 +795,7 @@ export default function Map({
       });
 
       if (features.length === 0) {
+        map.getCanvas().style.cursor = '';
         clearTooltip();
         return;
       }
@@ -427,11 +807,13 @@ export default function Map({
         typeof constituencyCode !== 'string' ||
         constituencyCode.length === 0
       ) {
+        map.getCanvas().style.cursor = '';
         clearTooltip();
         return;
       }
 
-      const nextTooltip: TooltipState = {
+      map.getCanvas().style.cursor = 'pointer';
+      setTooltip({
         x: event.point.x,
         y: event.point.y,
         name:
@@ -445,9 +827,7 @@ export default function Map({
         long: feature.properties?.LONG
           ? parseFloat(feature.properties.LONG)
           : undefined,
-      };
-
-      setTooltip(nextTooltip);
+      });
     };
 
     const initialiseMap = async () => {
@@ -458,16 +838,20 @@ export default function Map({
       }
 
       ensureConstituencyLayers(map, sourceConfig);
+      ensureResultPinLayers(map);
       resizeMap();
       setIsMapReady(true);
     };
 
     map.on('click', handleClick);
     map.on('mousemove', handleMouseMove);
-    map.on('mouseleave', clearTooltip);
+    map.on('mouseleave', () => {
+      map.getCanvas().style.cursor = '';
+      clearTooltip();
+    });
     map.on('movestart', clearTooltip);
     map.on('zoomstart', clearTooltip);
-    mapContainer.addEventListener('mouseleave', clearTooltip);
+    mapContainer.addEventListener('mouseleave', handleContainerMouseLeave);
     map.addControl(
       new mapboxgl.NavigationControl({
         visualizePitch: true,
@@ -488,10 +872,12 @@ export default function Map({
       destroyed = true;
       window.removeEventListener('resize', resizeMap);
       resizeObserver.disconnect();
-      mapContainer.removeEventListener('mouseleave', clearTooltip);
+      mapContainer.removeEventListener('mouseleave', handleContainerMouseLeave);
+      map.getCanvas().style.cursor = '';
       setTooltip(null);
       setIsMapReady(false);
       lastFittedCodesRef.current = '';
+      lastCentredConstituencyCodeRef.current = '';
       map.remove();
       mapRef.current = null;
     };
@@ -566,6 +952,143 @@ export default function Map({
     };
   }, [isMapReady, resultCodesKey, resultConstituencyCodes]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isMapReady) return;
+
+    if (resultConstituencyCodes.length === 0) {
+      setResultPinData(map, createEmptyResultPinFeatureCollection());
+      return;
+    }
+
+    let cancelled = false;
+    let retries = 0;
+    let retryTimerId: number | null = null;
+
+    const trySetPins = () => {
+      if (cancelled) {
+        return;
+      }
+
+      if (
+        !map.getSource(CONSTITUENCY_SOURCE_ID) ||
+        !map.isSourceLoaded(CONSTITUENCY_SOURCE_ID)
+      ) {
+        if (retries >= MAX_FIT_BOUNDS_RETRIES) {
+          return;
+        }
+
+        retries += 1;
+        retryTimerId = window.setTimeout(trySetPins, FIT_BOUNDS_RETRY_DELAY_MS);
+        return;
+      }
+
+      const featureCollection = buildResultPinFeatureCollection({
+        resultConstituencyCodes,
+        sourceFeatures: map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
+          sourceLayer: CONSTITUENCY_SOURCE_LAYER,
+          filter: createResultFilter(resultConstituencyCodes),
+        }),
+        selectedConstituencyCode,
+      });
+
+      setResultPinData(map, featureCollection);
+    };
+
+    trySetPins();
+
+    return () => {
+      cancelled = true;
+      if (retryTimerId !== null) {
+        window.clearTimeout(retryTimerId);
+      }
+    };
+  }, [
+    isMapReady,
+    resultCodesKey,
+    resultConstituencyCodes,
+    selectedConstituencyCode,
+  ]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isMapReady) return;
+
+    if (!selectedConstituencyCode) {
+      lastCentredConstituencyCodeRef.current = '';
+      return;
+    }
+
+    if (lastCentredConstituencyCodeRef.current === selectedConstituencyCode) {
+      return;
+    }
+
+    let cancelled = false;
+    let retries = 0;
+    let retryTimerId: number | null = null;
+
+    const tryCentreMap = () => {
+      if (cancelled) {
+        return;
+      }
+
+      if (
+        !map.getSource(CONSTITUENCY_SOURCE_ID) ||
+        !map.isSourceLoaded(CONSTITUENCY_SOURCE_ID)
+      ) {
+        if (retries >= MAX_FIT_BOUNDS_RETRIES) {
+          return;
+        }
+
+        retries += 1;
+        retryTimerId = window.setTimeout(
+          tryCentreMap,
+          FIT_BOUNDS_RETRY_DELAY_MS,
+        );
+        return;
+      }
+
+      const featureCollection = buildResultPinFeatureCollection({
+        resultConstituencyCodes: [selectedConstituencyCode],
+        sourceFeatures: map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
+          sourceLayer: CONSTITUENCY_SOURCE_LAYER,
+          filter: ['==', ['get', 'PCON24CD'], selectedConstituencyCode],
+        }),
+        selectedConstituencyCode,
+      });
+      const coordinates = featureCollection.features[0]?.geometry.coordinates;
+
+      if (!coordinates) {
+        if (retries >= MAX_FIT_BOUNDS_RETRIES) {
+          return;
+        }
+
+        retries += 1;
+        retryTimerId = window.setTimeout(
+          tryCentreMap,
+          FIT_BOUNDS_RETRY_DELAY_MS,
+        );
+        return;
+      }
+
+      map.easeTo({
+        center: coordinates,
+        duration: 850,
+        essential: true,
+      });
+      lastCentredConstituencyCodeRef.current = selectedConstituencyCode;
+    };
+
+    tryCentreMap();
+
+    return () => {
+      cancelled = true;
+      if (retryTimerId !== null) {
+        window.clearTimeout(retryTimerId);
+      }
+    };
+  }, [isMapReady, selectedConstituencyCode]);
+
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <div
@@ -583,7 +1106,12 @@ export default function Map({
         >
           <div className="label-medium neutral-950">{tooltip.name}</div>
           <div className="flex-v-2 lhs">
-            <div className="body-small neutral-500">Code: {tooltip.code}</div>
+            {tooltip.code && (
+              <div className="body-small neutral-500">Code: {tooltip.code}</div>
+            )}
+            {tooltip.details && (
+              <div className="body-small neutral-500">{tooltip.details}</div>
+            )}
             {tooltip.lat !== undefined && tooltip.long !== undefined && (
               <div className="flex-h-6">
                 <div className="body-small neutral-500">
