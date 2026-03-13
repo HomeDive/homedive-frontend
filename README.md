@@ -1,88 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HomeDive Frontend
 
-## Getting Started
+Frontend application for the HomeDive platform, built with Next.js.
 
-First, run the development server:
+## Local development
+
+From the platform root, start the full containerised stack with:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+./scripts/run.sh
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Run with Docker
-
-You can build and run this app in a Docker container:
-
-Build:
-
-```sh
-docker build -t homedive .
-```
-
-Run:
-
-```sh
-docker run -p 3000:3000 --rm homedive
-```
-
-## Run TileServer
-
-In `homedive-data`, build the required `.mbtiles` file, then refer to `homedive-data/README.md` for how to run the tile server.
-
-## Tests
-
-Install deps:
+If you only need frontend dependencies locally inside this repo:
 
 ```bash
 npm install
 ```
 
-Run unit tests:
+Run the development server:
 
 ```bash
-npm run test:unit
+npm run dev
 ```
 
-Run lint checks:
+Open [http://localhost:3000](http://localhost:3000).
+
+## Docker
+
+Build the image:
+
+```bash
+docker build -t homedive .
+```
+
+Run the container:
+
+```bash
+docker run -p 3000:3000 --rm homedive
+```
+
+## Data dependencies
+
+Tile and constituency data are produced in `services/data`. Build those artefacts from the platform root before running flows that depend on them.
+
+## Tests and checks
 
 ```bash
 npm run lint
-```
-
-Run formatting checks:
-
-```bash
 npm run format:check
-```
-
-Run integration tests:
-
-```bash
+npm run test:unit
 npm run test:integration
+npm run test:e2e
 ```
 
-Run e2e tests:
+## Utility scripts
+
+Rename HQ images using:
 
 ```bash
-npm run test:e2e
+python3 scripts/rename_images.py
 ```
