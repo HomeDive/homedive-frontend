@@ -103,9 +103,7 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
               strokeLinejoin="round"
             />
           </svg>
-          <span className="label-small brand-800">
-            Saved to favourites
-          </span>
+          <span className="label-small brand-800">Saved to favourites</span>
         </div>
       );
     }

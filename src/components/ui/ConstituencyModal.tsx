@@ -450,7 +450,6 @@ export default function ConstituencyModal({
             })}
           </div>
         </div>
-
       </div>
     </div>
   );

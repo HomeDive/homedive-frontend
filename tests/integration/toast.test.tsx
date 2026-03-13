@@ -17,9 +17,7 @@ describe('Toast', () => {
 
   it('renders unsave toast with undo button', () => {
     render(<Toast type="unsave" onUndo={vi.fn()} onClose={() => undefined} />);
-    expect(
-      screen.getByText('Constituency removed from favourites.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Removed from favourites')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
   });
 });

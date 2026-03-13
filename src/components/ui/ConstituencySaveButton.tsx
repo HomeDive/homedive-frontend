@@ -11,6 +11,7 @@ import {
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { type SavedResult, useSavedItems } from '@/contexts/SavedItemsContext';
 import { useToast } from '@/contexts/ToastContext';
+import { logger } from '@/lib/logger';
 
 interface ConstituencySaveButtonProps {
   result: SavedResult;
