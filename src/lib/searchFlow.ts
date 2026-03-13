@@ -53,6 +53,7 @@ export type SearchRequestResult = {
       featureKey: string;
       raw: number | null;
       bucket: string;
+      homediveScore?: number | null;
     }>;
   }>;
 };

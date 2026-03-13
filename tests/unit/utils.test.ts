@@ -49,6 +49,12 @@ describe('utils', () => {
               raw: 400000,
               bucket: 'Average',
             },
+            {
+              featureKey: 'air_quality%',
+              raw: 55,
+              bucket: 'Good',
+              homediveScore: 64,
+            },
           ],
         },
       ],
@@ -59,5 +65,7 @@ describe('utils', () => {
     expect(result.results[0].constituency_code).toBe('E14001334');
     expect(result.results[0].features[0].displayName).toBe('Nearest Airport');
     expect(result.results[0].features[0].displayValue).toBe('2.5 km');
+    expect(result.results[0].features[1].displayValue).toBe('£400,000');
+    expect(result.results[0].features[2].displayValue).toBe('64');
   });
 });

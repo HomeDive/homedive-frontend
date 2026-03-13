@@ -25,6 +25,21 @@ const constituency = {
   ],
 };
 
+const constituencyWithRequestedFeature = {
+  constituencyName: 'Test and Place',
+  constituency_code: 'E14001334',
+  displayName: 'Test & Place',
+  features: [
+    {
+      name: 'air_quality%',
+      displayName: 'Air Quality',
+      displayValue: '55.0',
+      bucket: 'Good',
+      homediveScore: 64,
+    },
+  ],
+};
+
 const constituencyWithPropertyLinks = {
   ...constituency,
   constituencyName: 'Aldershot',
@@ -103,6 +118,41 @@ describe('ConstituencyModal integration', () => {
         screen.getByText('Unable to load constituency details'),
       ).toBeInTheDocument();
     });
+  });
+
+  it('shows homedive score for scored features', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return {
+          ok: true,
+          json: async () => ({
+            metadata: {
+              constituency_code: 'E14001334',
+              'air_quality%': {
+                raw: 55,
+                bucket: 'Good',
+                homediveScore: 64,
+              },
+            },
+          }),
+        } as Response;
+      }),
+    );
+
+    render(
+      <ToastProvider>
+        <ToastManager />
+        <ConstituencyModal
+          isOpen
+          onClose={() => undefined}
+          constituency={constituencyWithRequestedFeature}
+        />
+      </ToastProvider>,
+    );
+
+    expect(await screen.findByText('64')).toBeInTheDocument();
+    expect(screen.queryByText('55.0')).not.toBeInTheDocument();
   });
 
   it('renders Rightmove, Zoopla and OnTheMarket links when mapped urls exist', async () => {

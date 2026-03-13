@@ -27,6 +27,7 @@ interface Feature {
   displayName: string;
   displayValue: string;
   bucket: string | null;
+  homediveScore?: number | null;
 }
 
 interface ConstituencyData {
@@ -177,6 +178,11 @@ export default function ConstituencyModal({
   const onTheMarketUrl =
     CONSTITUENCY_ONTHEMARKET_URLS[constituency.constituency_code]
       ?.onthemarket_url ?? null;
+  const rawValueFeatureKeys = new Set([
+    'distance_from_airport_km',
+    'distance_from_hospital_km',
+    'med_house_price_24£',
+  ]);
 
   // Data source is normalised metadata (flat object with feature keys) - fall back to the 4 sample features until metadata loads
   const rawConstituencyData =
@@ -202,8 +208,15 @@ export default function ConstituencyModal({
             ? ((value as { bucket?: string; label?: string }).bucket ??
               (value as { bucket?: string; label?: string }).label)
             : null;
+        const homediveScore =
+          typeof value === 'object' && value !== null
+            ? (value as { homediveScore?: number | null }).homediveScore
+            : null;
         featureMap.set(featureName, {
-          displayValue: formatFeatureValue(featureName, value),
+          displayValue:
+            !rawValueFeatureKeys.has(featureName) && homediveScore != null
+              ? String(homediveScore)
+              : formatFeatureValue(featureName, value),
           bucket: bucket ?? null,
         });
       }
@@ -214,7 +227,10 @@ export default function ConstituencyModal({
   if (featureMap.size === 0 && constituency.features?.length) {
     constituency.features.forEach((f: Feature) => {
       featureMap.set(f.name, {
-        displayValue: f.displayValue,
+        displayValue:
+          !rawValueFeatureKeys.has(f.name) && f.homediveScore != null
+            ? String(f.homediveScore)
+            : f.displayValue,
         bucket: f.bucket,
       });
     });

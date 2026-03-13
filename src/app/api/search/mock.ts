@@ -49,17 +49,30 @@ const MOCK_SEARCH_CACHE: Record<
 function buildMockResults(
   constituencyCodes: string[],
   featureKeys: string[],
-  defaults: Record<string, { raw: number | null; bucket: string }>,
+  defaults: Record<
+    string,
+    { raw: number | null; bucket: string; homediveScore?: number | null }
+  >,
 ): {
   constituencyCode: string;
-  sampleFeatures: { featureKey: string; raw: number | null; bucket: string }[];
+  sampleFeatures: {
+    featureKey: string;
+    raw: number | null;
+    bucket: string;
+    homediveScore?: number | null;
+  }[];
 }[] {
   return constituencyCodes.slice(0, 4).map((constituencyCode) => ({
     constituencyCode,
     sampleFeatures: featureKeys.map((featureKey) => {
       const d = defaults[featureKey as keyof typeof defaults];
       return d
-        ? { featureKey, raw: d.raw, bucket: d.bucket }
+        ? {
+            featureKey,
+            raw: d.raw,
+            bucket: d.bucket,
+            homediveScore: d.homediveScore,
+          }
         : { featureKey, raw: 0.5, bucket: 'Good' };
     }),
   }));
@@ -74,6 +87,7 @@ export function getMockSearchResponse(userQuery: string): {
       featureKey: string;
       raw: number | null;
       bucket: string;
+      homediveScore?: number | null;
     }[];
   }[];
   extractedFeatures: string[];

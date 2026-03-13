@@ -88,7 +88,8 @@ export default function ConstituencySaveButton({
 
   const animateButton = useCallback(() => {
     window.setTimeout(() => {
-      const button = buttonRegistry?.current.get(savedItemId) ?? buttonRef.current;
+      const button =
+        buttonRegistry?.current.get(savedItemId) ?? buttonRef.current;
       if (!button) return;
 
       button.classList.add('animate-click');

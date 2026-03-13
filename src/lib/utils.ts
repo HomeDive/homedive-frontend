@@ -4,6 +4,12 @@ import {
   CONSTITUENCY_CODE_TO_NAME,
 } from './constants';
 
+const RAW_VALUE_FEATURE_KEYS = new Set([
+  'distance_from_airport_km',
+  'distance_from_hospital_km',
+  'med_house_price_24£',
+]);
+
 // Helper function to format constituency name
 const formatConstituencyName = (name: string): string => {
   return name.replace(/\s+and\s+/g, ' & ');
@@ -71,6 +77,7 @@ const processSearchResults = (data: {
       featureKey: string;
       raw: number | null;
       bucket: string;
+      homediveScore?: number | null;
     }>;
   }>;
   resultsSummary?: string;
@@ -92,6 +99,7 @@ const processSearchResults = (data: {
       const featureValue = {
         raw: sampleFeature.raw,
         bucket: sampleFeature.bucket,
+        homediveScore: sampleFeature.homediveScore,
       };
       return {
         name: sampleFeature.featureKey,
@@ -99,11 +107,13 @@ const processSearchResults = (data: {
           FEATURE_LABELS[
             sampleFeature.featureKey as keyof typeof FEATURE_LABELS
           ] || sampleFeature.featureKey,
-        displayValue: formatFeatureValue(
-          sampleFeature.featureKey,
-          featureValue,
-        ),
+        displayValue:
+          !RAW_VALUE_FEATURE_KEYS.has(sampleFeature.featureKey) &&
+          sampleFeature.homediveScore != null
+            ? String(sampleFeature.homediveScore)
+            : formatFeatureValue(sampleFeature.featureKey, featureValue),
         bucket: sampleFeature.bucket || null,
+        homediveScore: sampleFeature.homediveScore ?? null,
       };
     });
 
