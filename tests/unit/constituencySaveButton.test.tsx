@@ -23,6 +23,13 @@ const {
 }));
 
 vi.mock('@/contexts/SavedItemsContext', () => ({
+  getSavedItemId: ({
+    constituencyName,
+    constituency_code,
+  }: {
+    constituencyName: string;
+    constituency_code: string;
+  }) => constituency_code || constituencyName,
   useSavedItems: () => ({
     saveItem: mockSaveItem,
     unsaveItem: mockUnsaveItem,
@@ -62,6 +69,8 @@ describe('ConstituencySaveButton', () => {
   it('saves an unsaved constituency and shows the save toast', async () => {
     render(<ConstituencySaveButton result={result} />);
 
+    expect(mockIsSaved).toHaveBeenCalledWith(result.constituency_code);
+
     fireEvent.click(screen.getByRole('button', { name: 'Save constituency' }));
 
     expect(mockSaveItem).toHaveBeenCalledWith(result);
@@ -90,7 +99,7 @@ describe('ConstituencySaveButton', () => {
       }),
     );
 
-    expect(mockUnsaveItem).toHaveBeenCalledWith(result.constituencyName);
+    expect(mockUnsaveItem).toHaveBeenCalledWith(result.constituency_code);
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith('/api/user/likes/E14001334', {

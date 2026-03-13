@@ -9,7 +9,11 @@ import {
   type MutableRefObject,
 } from 'react';
 import { useLoginModal } from '@/contexts/LoginModalContext';
-import { type SavedResult, useSavedItems } from '@/contexts/SavedItemsContext';
+import {
+  getSavedItemId,
+  type SavedResult,
+  useSavedItems,
+} from '@/contexts/SavedItemsContext';
 import { useToast } from '@/contexts/ToastContext';
 import { logger } from '@/lib/logger';
 
@@ -52,13 +56,14 @@ export default function ConstituencySaveButton({
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const isMountedRef = useRef(true);
   const [isInFlight, setIsInFlight] = useState(false);
+  const savedItemId = getSavedItemId(result);
   const triggerSavedItemsRefresh = useCallback(() => {
     void refreshSavedItems().catch((error) => {
       logger.warn('Failed to refresh saved items after mutation', error);
     });
   }, [refreshSavedItems]);
 
-  const isItemSaved = isSaved(result.constituencyName);
+  const isItemSaved = isSaved(savedItemId);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -73,19 +78,17 @@ export default function ConstituencySaveButton({
       if (!buttonRegistry) return;
 
       if (element) {
-        buttonRegistry.current.set(result.constituencyName, element);
+        buttonRegistry.current.set(savedItemId, element);
       } else {
-        buttonRegistry.current.delete(result.constituencyName);
+        buttonRegistry.current.delete(savedItemId);
       }
     },
-    [buttonRegistry, result.constituencyName],
+    [buttonRegistry, savedItemId],
   );
 
   const animateButton = useCallback(() => {
     window.setTimeout(() => {
-      const button =
-        buttonRegistry?.current.get(result.constituencyName) ??
-        buttonRef.current;
+      const button = buttonRegistry?.current.get(savedItemId) ?? buttonRef.current;
       if (!button) return;
 
       button.classList.add('animate-click');
@@ -93,7 +96,7 @@ export default function ConstituencySaveButton({
         button.classList.remove('animate-click');
       }, 400);
     }, 0);
-  }, [buttonRegistry, result.constituencyName]);
+  }, [buttonRegistry, savedItemId]);
 
   const handleClick = useCallback(
     async (event: MouseEvent<HTMLButtonElement>) => {
@@ -101,9 +104,9 @@ export default function ConstituencySaveButton({
       const code = result.constituency_code;
       if (!code || isInFlight) return;
 
-      const wasSaved = isSaved(result.constituencyName);
+      const wasSaved = isSaved(savedItemId);
       if (wasSaved) {
-        unsaveItem(result.constituencyName);
+        unsaveItem(savedItemId);
       } else {
         saveItem(result);
       }
@@ -148,14 +151,14 @@ export default function ConstituencySaveButton({
           if (wasSaved) {
             saveItem(result);
           } else {
-            unsaveItem(result.constituencyName);
+            unsaveItem(savedItemId);
           }
           openLogin();
         } else {
           if (wasSaved) {
             saveItem(result);
           } else {
-            unsaveItem(result.constituencyName);
+            unsaveItem(savedItemId);
           }
           showErrorToast('Something went wrong');
         }
@@ -163,7 +166,7 @@ export default function ConstituencySaveButton({
         if (wasSaved) {
           saveItem(result);
         } else {
-          unsaveItem(result.constituencyName);
+          unsaveItem(savedItemId);
         }
         showErrorToast('Something went wrong');
       } finally {
@@ -178,6 +181,7 @@ export default function ConstituencySaveButton({
       isSaved,
       openLogin,
       result,
+      savedItemId,
       saveItem,
       showErrorToast,
       showToast,

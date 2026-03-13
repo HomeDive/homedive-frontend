@@ -16,6 +16,13 @@ export interface SavedResult {
   displayName: string;
 }
 
+export const getSavedItemId = ({
+  constituencyName,
+  constituency_code,
+}: Pick<SavedResult, 'constituencyName' | 'constituency_code'>): string => {
+  return constituency_code || constituencyName;
+};
+
 interface SavedItemsContextType {
   savedItems: Map<string, SavedResult>;
   saveItem: (result: SavedResult) => void;
@@ -76,7 +83,7 @@ export function SavedItemsProvider({
         const map = new Map<string, SavedResult>();
         userLikes.forEach((item: any) => {
           const savedResult = mapApiResponseToSavedResult(item);
-          map.set(savedResult.constituencyName, savedResult);
+          map.set(getSavedItemId(savedResult), savedResult);
         });
         setSavedItems(map);
       } else if (res.status === 401) {
@@ -102,7 +109,7 @@ export function SavedItemsProvider({
   const saveItem = (result: SavedResult) => {
     setSavedItems((prev) => {
       const newMap = new Map(prev);
-      newMap.set(result.constituencyName, result);
+      newMap.set(getSavedItemId(result), result);
       return newMap;
     });
   };
@@ -118,12 +125,13 @@ export function SavedItemsProvider({
   const toggleSaved = (result: SavedResult) => {
     setSavedItems((prev) => {
       const newMap = new Map(prev);
-      const wasSaved = newMap.has(result.constituencyName);
+      const savedItemId = getSavedItemId(result);
+      const wasSaved = newMap.has(savedItemId);
 
       if (wasSaved) {
-        newMap.delete(result.constituencyName);
+        newMap.delete(savedItemId);
       } else {
-        newMap.set(result.constituencyName, result);
+        newMap.set(savedItemId, result);
       }
       return newMap;
     });
