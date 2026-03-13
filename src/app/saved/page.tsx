@@ -21,8 +21,10 @@ interface SavedModalConstituency extends SavedResult {
   }>;
 }
 
+const SAVED_CARD_ANIMATION_MS = 400;
+
 export default function Saved() {
-  const { getSavedResults } = useSavedItems();
+  const { getSavedResults, isLoading: isSavedItemsLoading } = useSavedItems();
   const { openLogin } = useLoginModal();
   const { user, loading } = useAuth();
   const savedResults = getSavedResults();
@@ -32,7 +34,11 @@ export default function Saved() {
   const [selectedConstituency, setSelectedConstituency] =
     useState<SavedModalConstituency | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [hasInitialSavedLoadCompleted, setHasInitialSavedLoadCompleted] =
+    useState(false);
   const prevSavedResultsRef = useRef<SavedResult[]>([]);
+  const orderedIdsRef = useRef<string[]>([]);
+  const recentlyRemovedIndexRef = useRef<Map<string, number>>(new Map());
   const hasCheckedAuthRef = useRef(false);
 
   // Open login modal if user is not logged in when page loads (not closeable)
@@ -46,9 +52,41 @@ export default function Saved() {
   // Track items that are being added or removed
   useEffect(() => {
     const prevIds = new Set(
-      prevSavedResultsRef.current.map((r) => r.constituencyName),
+      prevSavedResultsRef.current.map((r) => r.constituency_code),
     );
-    const currentIds = new Set(savedResults.map((r) => r.constituencyName));
+    const currentIds = new Set(savedResults.map((r) => r.constituency_code));
+    const currentIdOrder = savedResults.map((r) => r.constituency_code);
+
+    if (orderedIdsRef.current.length === 0) {
+      orderedIdsRef.current = currentIdOrder;
+    } else {
+      const nextOrderedIds = orderedIdsRef.current.filter((id) =>
+        currentIds.has(id),
+      );
+
+      const removed = Array.from(prevIds).filter((id) => !currentIds.has(id));
+      removed.forEach((id) => {
+        const previousIndex = orderedIdsRef.current.indexOf(id);
+        if (previousIndex >= 0) {
+          recentlyRemovedIndexRef.current.set(id, previousIndex);
+        }
+      });
+
+      const added = currentIdOrder.filter((id) => !prevIds.has(id));
+      added.forEach((id) => {
+        const previousIndex = recentlyRemovedIndexRef.current.get(id);
+        if (previousIndex !== undefined) {
+          const insertIndex = Math.min(previousIndex, nextOrderedIds.length);
+          nextOrderedIds.splice(insertIndex, 0, id);
+          recentlyRemovedIndexRef.current.delete(id);
+        } else {
+          // Newly saved items appear first (top-left in the grid).
+          nextOrderedIds.unshift(id);
+        }
+      });
+
+      orderedIdsRef.current = nextOrderedIds;
+    }
 
     // Find items that were removed (exiting)
     const removed = Array.from(prevIds).filter((id) => !currentIds.has(id));
@@ -61,11 +99,11 @@ export default function Saved() {
           removed.forEach((id) => updated.delete(id));
           return updated;
         });
-      }, 400);
+      }, SAVED_CARD_ANIMATION_MS);
     }
 
     // Find items that were added (entering)
-    const added = Array.from(currentIds).filter((id) => !prevIds.has(id));
+    const added = currentIdOrder.filter((id) => !prevIds.has(id));
     if (added.length > 0) {
       setEnteringItems(new Set(added));
       // Remove from entering after animation completes
@@ -75,11 +113,17 @@ export default function Saved() {
           added.forEach((id) => updated.delete(id));
           return updated;
         });
-      }, 400);
+      }, SAVED_CARD_ANIMATION_MS);
     }
 
     prevSavedResultsRef.current = savedResults;
   }, [savedResults]);
+
+  useEffect(() => {
+    if (!loading && !isSavedItemsLoading && !hasInitialSavedLoadCompleted) {
+      setHasInitialSavedLoadCompleted(true);
+    }
+  }, [loading, isSavedItemsLoading, hasInitialSavedLoadCompleted]);
 
   const firstName =
     user?.user_metadata?.full_name?.split(' ')[0] ||
@@ -87,13 +131,18 @@ export default function Saved() {
     '';
 
   // Combine current saved results with exiting items for rendering
-  const currentIds = new Set(savedResults.map((r) => r.constituencyName));
+  const currentIds = new Set(savedResults.map((r) => r.constituency_code));
+  const savedResultsById = new Map(
+    savedResults.map((result) => [result.constituency_code, result]),
+  );
+  const orderedSavedResults = orderedIdsRef.current
+    .map((id) => savedResultsById.get(id))
+    .filter((result): result is SavedResult => !!result);
   const exitingResults = prevSavedResultsRef.current.filter(
     (r) =>
-      exitingItems.has(r.constituencyName) &&
-      !currentIds.has(r.constituencyName),
+      exitingItems.has(r.constituency_code) && !currentIds.has(r.constituency_code),
   );
-  const itemsToRender = [...savedResults, ...exitingResults];
+  const itemsToRender = [...orderedSavedResults, ...exitingResults];
 
   const heroSection = (
     <div className="flex-v-16">
@@ -117,97 +166,101 @@ export default function Saved() {
     </div>
   );
 
-  const isEmpty = savedResults.length === 0 && exitingItems.size === 0;
+  const isLoadingSavedView =
+    !hasInitialSavedLoadCompleted && (loading || isSavedItemsLoading);
+  const isEmpty =
+    !isLoadingSavedView && savedResults.length === 0 && exitingItems.size === 0;
 
   return (
     <>
       <div className="container is-saved">
         {heroSection}
-        {isEmpty ? (
-          <div className="saved-empty-wrapper">
-            <div className="no-saved-callout">
-              <Image
-                src="/assets/empty-heart.png"
-                alt="No saved areas"
-                width={320}
-                height={0}
-                style={{ height: 'auto' }}
-              />
-              <span className="label-medium brand-800">No saved areas yet</span>
-            </div>
-            <div className="flex-h-12">
-              <button type="button" className="new-search">
-                <span className="label-small neutral-950">New search</span>
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M16.875 16.875L13.4387 13.4387M13.4387 13.4387C14.5321 12.3454 15.2083 10.835 15.2083 9.16667C15.2083 5.82995 12.5034 3.125 9.16667 3.125C5.82995 3.125 3.125 5.82995 3.125 9.16667C3.125 12.5034 5.82995 15.2083 9.16667 15.2083C10.835 15.2083 12.3454 14.5321 13.4387 13.4387Z"
-                    stroke="#454545"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <button type="button" className="create-folder">
-                <span className="label-small neutral-0">Create folder</span>
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M13.5355 10.0003H6.46449M10 13.5358V6.46468M17.7084 9.99984C17.7084 14.257 14.2572 17.7082 10 17.7082C5.74283 17.7082 2.29169 14.257 2.29169 9.99984C2.29169 5.74265 5.74283 2.2915 10 2.2915C14.2572 2.2915 17.7084 5.74265 17.7084 9.99984Z"
-                    stroke="white"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="saved-grid">
-            {itemsToRender.map((result: SavedResult) => {
-              const imagePath = getImagePath(result.constituency_code, 'hq');
-              const isExiting = exitingItems.has(result.constituencyName);
-              const isEntering = enteringItems.has(result.constituencyName);
-
-              return (
-                <div
-                  key={result.constituencyName}
-                  className={`saved-card ${isExiting ? 'saved-card-exiting' : ''} ${isEntering ? 'saved-card-entering' : ''}`}
-                  onClick={() => {
-                    setSelectedConstituency({ ...result, features: [] });
-                    setIsModalOpen(true);
-                  }}
-                >
-                  <div className="label-large saved-card-title neutral-950">
-                    {result.displayName}
-                  </div>
-                  <div className="saved-card-image-wrapper">
-                    <div
-                      className="saved-card-image"
-                      style={{ backgroundImage: `url(${imagePath})` }}
-                    ></div>
-                    <ConstituencySaveButton
-                      result={result}
-                      iconSize={32}
-                      buttonRegistry={buttonRefs}
+        {!isLoadingSavedView &&
+          (isEmpty ? (
+            <div className="saved-empty-wrapper">
+              <div className="no-saved-callout">
+                <Image
+                  src="/assets/empty-heart.png"
+                  alt="No saved areas"
+                  width={320}
+                  height={0}
+                  style={{ height: 'auto' }}
+                />
+                <span className="label-medium brand-800">No saved areas yet</span>
+              </div>
+              <div className="flex-h-12">
+                <button type="button" className="new-search">
+                  <span className="label-small neutral-950">New search</span>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M16.875 16.875L13.4387 13.4387M13.4387 13.4387C14.5321 12.3454 15.2083 10.835 15.2083 9.16667C15.2083 5.82995 12.5034 3.125 9.16667 3.125C5.82995 3.125 3.125 5.82995 3.125 9.16667C3.125 12.5034 5.82995 15.2083 9.16667 15.2083C10.835 15.2083 12.3454 14.5321 13.4387 13.4387Z"
+                      stroke="#454545"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
+                  </svg>
+                </button>
+                <button type="button" className="create-folder">
+                  <span className="label-small neutral-0">Create folder</span>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M13.5355 10.0003H6.46449M10 13.5358V6.46468M17.7084 9.99984C17.7084 14.257 14.2572 17.7082 10 17.7082C5.74283 17.7082 2.29169 14.257 2.29169 9.99984C2.29169 5.74265 5.74283 2.2915 10 2.2915C14.2572 2.2915 17.7084 5.74265 17.7084 9.99984Z"
+                      stroke="white"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="saved-grid">
+              {itemsToRender.map((result: SavedResult) => {
+                const imagePath = getImagePath(result.constituency_code, 'hq');
+                const isExiting = exitingItems.has(result.constituency_code);
+                const isEntering = enteringItems.has(result.constituency_code);
+
+                return (
+                  <div
+                    key={result.constituency_code}
+                    className={`saved-card ${isExiting ? 'saved-card-exiting' : ''} ${isEntering ? 'saved-card-entering' : ''}`}
+                    onClick={() => {
+                      setSelectedConstituency({ ...result, features: [] });
+                      setIsModalOpen(true);
+                    }}
+                  >
+                    <div className="label-large saved-card-title neutral-950">
+                      {result.displayName}
+                    </div>
+                    <div className="saved-card-image-wrapper">
+                      <div
+                        className="saved-card-image"
+                        style={{ backgroundImage: `url(${imagePath})` }}
+                      ></div>
+                      <ConstituencySaveButton
+                        result={result}
+                        iconSize={32}
+                        buttonRegistry={buttonRefs}
+                      />
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          ))}
       </div>
 
       <ConstituencyModal

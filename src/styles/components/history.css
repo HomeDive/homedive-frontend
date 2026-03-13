@@ -61,7 +61,13 @@
   background: var(--neutral-50, #f6f6f6);
   border: none;
   cursor: pointer;
-  transition: transform 200ms ease-out;
+  transition:
+    transform 200ms ease-out,
+    background-color 300ms cubic-bezier(0.6, 0.6, 0, 1);
+}
+
+.history-copy-button:hover {
+  background: #f1f1f1;
 }
 
 .history-copy-button:active {

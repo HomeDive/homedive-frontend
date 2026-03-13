@@ -80,12 +80,33 @@ export function SavedItemsProvider({
       if (res.status === 200) {
         const data = await res.json();
         const userLikes = data.userLikes || [];
-        const map = new Map<string, SavedResult>();
+        const fetchedMap = new Map<string, SavedResult>();
         userLikes.forEach((item: any) => {
           const savedResult = mapApiResponseToSavedResult(item);
-          map.set(getSavedItemId(savedResult), savedResult);
+          fetchedMap.set(getSavedItemId(savedResult), savedResult);
         });
-        setSavedItems(map);
+        setSavedItems((prev) => {
+          // Preserve current UI ordering when refreshing from API data.
+          const orderedIds = Array.from(prev.keys()).filter((id) =>
+            fetchedMap.has(id),
+          );
+
+          // Append any items unknown to the current UI order.
+          fetchedMap.forEach((_value, id) => {
+            if (!orderedIds.includes(id)) {
+              orderedIds.push(id);
+            }
+          });
+
+          const nextMap = new Map<string, SavedResult>();
+          orderedIds.forEach((id) => {
+            const item = fetchedMap.get(id);
+            if (item) {
+              nextMap.set(id, item);
+            }
+          });
+          return nextMap;
+        });
       } else if (res.status === 401) {
         // User not authenticated, clear saved items
         setSavedItems(new Map());
@@ -108,8 +129,15 @@ export function SavedItemsProvider({
 
   const saveItem = (result: SavedResult) => {
     setSavedItems((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(getSavedItemId(result), result);
+      const savedId = getSavedItemId(result);
+      const newMap = new Map<string, SavedResult>();
+      // Newly saved items should appear first (top-left in the grid).
+      newMap.set(savedId, result);
+      prev.forEach((value, key) => {
+        if (key !== savedId) {
+          newMap.set(key, value);
+        }
+      });
       return newMap;
     });
   };

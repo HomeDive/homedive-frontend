@@ -345,7 +345,7 @@ export default function History() {
                                     />
                                   </svg>
                                   <span className="label-small neutral-0">
-                                    Quick Search
+                                    Search again
                                   </span>
                                 </Link>
                               </div>
