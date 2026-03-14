@@ -1,6 +1,6 @@
 'use client';
 
-import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
 import { FEATURE_LABELS, type FeatureKey } from '@/lib/features';
 
 /* ───── Brand colour hex values ───── */
@@ -41,6 +41,14 @@ const BUCKET_COLORS: Record<string, string> = {
   Poor: '#DF1C41',
 };
 
+Font.register({
+  family: 'Inter',
+  fonts: [
+    { src: '/fonts/Inter-Regular.ttf', fontWeight: 400 },
+    { src: '/fonts/Inter-Medium.ttf', fontWeight: 500 },
+  ],
+});
+
 /* ───── Key features to show in comparison (curated subset) ───── */
 const KEY_FEATURES: FeatureKey[] = [
   'crimes_p1k_py',
@@ -76,7 +84,7 @@ const styles = StyleSheet.create({
   page: {
     paddingHorizontal: 48,
     paddingVertical: 56,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Inter',
     backgroundColor: NEUTRAL[0],
   },
 
@@ -84,7 +92,7 @@ const styles = StyleSheet.create({
   coverPage: {
     paddingHorizontal: 48,
     paddingVertical: 0,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Inter',
     backgroundColor: BRAND[950],
     display: 'flex',
     flexDirection: 'column',
@@ -111,46 +119,53 @@ const styles = StyleSheet.create({
   },
   coverBadgeText: {
     fontSize: 11,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Inter',
+    fontWeight: 400,
     color: BRAND[300],
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
   coverTitle: {
     fontSize: 36,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: 'Inter',
+    fontWeight: 500,
     color: NEUTRAL[0],
-    lineHeight: 1.2,
+    lineHeight: 1.35,
   },
   coverSubtitle: {
     fontSize: 14,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Inter',
+    fontWeight: 500,
     color: BRAND[200],
     lineHeight: 1.5,
   },
   coverDate: {
-    fontSize: 11,
-    fontFamily: 'Helvetica',
-    color: BRAND[400],
+    fontSize: 10,
+    fontFamily: 'Inter',
+    fontWeight: 400,
+    color: NEUTRAL[400],
+    letterSpacing: 0.1,
     marginTop: 8,
   },
   coverDivider: {
-    width: 48,
-    height: 2,
+    width: 64,
+    height: 1,
     backgroundColor: BRAND[500],
-    marginTop: 8,
+    marginBottom: 18,
   },
 
   /* Page 2 – Criteria */
   sectionTitle: {
     fontSize: 22,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: 'Inter',
+    fontWeight: 500,
     color: NEUTRAL[950],
     marginBottom: 24,
   },
   sectionSubtitle: {
     fontSize: 13,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: 'Inter',
+    fontWeight: 500,
     color: NEUTRAL[700],
     marginBottom: 8,
     textTransform: 'uppercase',
@@ -158,17 +173,30 @@ const styles = StyleSheet.create({
   },
   bodyText: {
     fontSize: 11,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Inter',
+    fontWeight: 400,
     color: NEUTRAL[600],
+    letterSpacing: 0.1,
     lineHeight: 1.6,
     marginBottom: 16,
   },
   criteriaCard: {
     backgroundColor: NEUTRAL[50],
     borderRadius: 8,
-    padding: 24,
+    padding: 28,
+    paddingLeft: 24,
     marginBottom: 16,
-    border: `1px solid ${NEUTRAL[100]}`,
+    borderLeftWidth: 4,
+    borderLeftColor: BRAND[400],
+  },
+  reassuranceText: {
+    fontSize: 10,
+    fontFamily: 'Inter',
+    fontWeight: 400,
+    color: NEUTRAL[400],
+    letterSpacing: 0.1,
+    lineHeight: 1.6,
+    marginTop: 12,
   },
 
   /* Page 3+ – Comparison */
@@ -199,14 +227,25 @@ const styles = StyleSheet.create({
   },
   comparisonHeaderText: {
     fontSize: 10,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: 'Inter',
+    fontWeight: 500,
     color: NEUTRAL[0],
     textAlign: 'center',
   },
   comparisonHeaderLabelText: {
     fontSize: 10,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: 'Inter',
+    fontWeight: 500,
     color: NEUTRAL[700],
+  },
+  comparisonSubtitle: {
+    fontSize: 11,
+    fontFamily: 'Inter',
+    fontWeight: 400,
+    color: NEUTRAL[500],
+    letterSpacing: 0.1,
+    marginTop: -10,
+    marginBottom: 18,
   },
   comparisonRow: {
     display: 'flex',
@@ -224,9 +263,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   comparisonLabelText: {
-    fontSize: 9,
-    fontFamily: 'Helvetica-Bold',
-    color: NEUTRAL[800],
+    fontSize: 10,
+    fontFamily: 'Inter',
+    fontWeight: 500,
+    color: NEUTRAL[700],
   },
   comparisonValueCell: {
     flex: 1,
@@ -240,18 +280,21 @@ const styles = StyleSheet.create({
   bucketBadge: {
     paddingVertical: 2,
     paddingHorizontal: 8,
-    borderRadius: 4,
+    borderRadius: 6,
   },
   bucketBadgeText: {
     fontSize: 8,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: 'Inter',
+    fontWeight: 400,
     color: NEUTRAL[0],
     textAlign: 'center',
   },
   rawValueText: {
-    fontSize: 8,
-    fontFamily: 'Helvetica',
-    color: NEUTRAL[500],
+    fontSize: 9,
+    fontFamily: 'Inter',
+    fontWeight: 400,
+    color: NEUTRAL[400],
+    letterSpacing: 0.1,
     textAlign: 'center',
   },
 
@@ -268,13 +311,17 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 8,
-    fontFamily: 'Helvetica',
-    color: NEUTRAL[300],
+    fontFamily: 'Inter',
+    fontWeight: 400,
+    color: NEUTRAL[400],
+    letterSpacing: 0.1,
   },
   footerPageNumber: {
     fontSize: 8,
-    fontFamily: 'Helvetica',
-    color: NEUTRAL[400],
+    fontFamily: 'Inter',
+    fontWeight: 400,
+    color: NEUTRAL[300],
+    letterSpacing: 0.1,
   },
 
   /* Colour key */
@@ -298,8 +345,10 @@ const styles = StyleSheet.create({
   },
   colourKeyLabel: {
     fontSize: 8,
-    fontFamily: 'Helvetica',
+    fontFamily: 'Inter',
+    fontWeight: 400,
     color: NEUTRAL[500],
+    letterSpacing: 0.1,
   },
 });
 
@@ -328,15 +377,15 @@ export default function HomeDiveReport({
             <View style={styles.coverBadgeDot} />
             <Text style={styles.coverBadgeText}>HomeDive Report</Text>
           </View>
+          <View style={styles.coverDivider} />
           <Text style={styles.coverTitle}>
-            {userName ? `${userName}'s` : 'Your'} HomeDive{'\n'}Report
+            {userName ? `${userName}'s HomeDive Report` : 'Your HomeDive Report'}
           </Text>
           {recipientName ? (
             <Text style={styles.coverSubtitle}>
               Prepared for {recipientName}
             </Text>
           ) : null}
-          <View style={styles.coverDivider} />
           <Text style={styles.coverDate}>{generatedDate}</Text>
         </View>
       </Page>
@@ -345,7 +394,7 @@ export default function HomeDiveReport({
       <Page size="A4" style={styles.page}>
         <Text style={styles.sectionTitle}>Search Criteria</Text>
         <View style={styles.criteriaCard}>
-          <Text style={styles.sectionSubtitle}>Your Preferences</Text>
+          <Text style={styles.sectionSubtitle}>About This Report</Text>
           <Text style={styles.bodyText}>
             This report compares {constituencies.length} areas based on your
             HomeDive search criteria. The areas analysed are:{' '}
@@ -369,6 +418,10 @@ export default function HomeDiveReport({
             </View>
           ))}
         </View>
+        <Text style={styles.reassuranceText}>
+          All data is sourced from official UK datasets and reflects the most
+          recent available figures.
+        </Text>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>homedive.co</Text>
@@ -378,7 +431,11 @@ export default function HomeDiveReport({
 
       {/* ── Comparison Page ── */}
       <Page size="A4" style={styles.page}>
-        <Text style={styles.sectionTitle}>Area Comparison</Text>
+        <Text style={styles.sectionTitle}>Area Breakdown</Text>
+        <Text style={styles.comparisonSubtitle}>
+          Each metric is scored against national data and assigned a performance
+          band.
+        </Text>
 
         {/* Table header */}
         <View style={styles.comparisonHeader}>
