@@ -1,6 +1,13 @@
 'use client';
 
-import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet,
+  Font,
+} from '@react-pdf/renderer';
 import { FEATURE_LABELS, type FeatureKey } from '@/lib/features';
 
 /* ───── Brand colour hex values ───── */
@@ -379,7 +386,9 @@ export default function HomeDiveReport({
           </View>
           <View style={styles.coverDivider} />
           <Text style={styles.coverTitle}>
-            {userName ? `${userName}'s HomeDive Report` : 'Your HomeDive Report'}
+            {userName
+              ? `${userName}'s HomeDive Report`
+              : 'Your HomeDive Report'}
           </Text>
           {recipientName ? (
             <Text style={styles.coverSubtitle}>

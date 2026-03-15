@@ -159,7 +159,8 @@ export default function Saved() {
         {
           ...metadata,
           constituency_code: code,
-          name: result.constituencyName || CONSTITUENCY_CODE_TO_NAME[code] || code,
+          name:
+            result.constituencyName || CONSTITUENCY_CODE_TO_NAME[code] || code,
         },
       ];
 
@@ -345,7 +346,9 @@ export default function Saved() {
                             strokeLinejoin="round"
                           />
                         </svg>
-                        <span className="label-small neutral-0">Generate Report</span>
+                        <span className="label-small neutral-0">
+                          Generate Report
+                        </span>
                       </button>
                       <ConstituencySaveButton
                         result={result}
