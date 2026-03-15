@@ -7,6 +7,38 @@ import {
   setSearchResult,
 } from '@/lib/cache';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+async function getResponsePayload(
+  response: Response,
+): Promise<Record<string, unknown> | null> {
+  const payload = (await response.json().catch(() => null)) as unknown;
+  return isRecord(payload) ? payload : null;
+}
+
+function getResponseErrorMessage(
+  response: Response,
+  payload: Record<string, unknown> | null,
+  fallback: string,
+): string {
+  const error =
+    typeof payload?.error === 'string'
+      ? payload.error
+      : typeof payload?.detail === 'string'
+        ? payload.detail
+        : typeof payload?.message === 'string'
+          ? payload.message
+          : null;
+
+  if (error && error.trim()) {
+    return error;
+  }
+
+  return `${fallback}: ${response.status}`;
+}
+
 export function fetchExtractFeatures(
   query: string,
 ): Promise<{ extractedFeatures: Record<string, unknown> }> {
@@ -14,11 +46,23 @@ export function fetchExtractFeatures(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userQuery: query }),
-  })
-    .then((res) => res.json())
-    .then((data: { extractedFeatures?: Record<string, unknown> }) => ({
-      extractedFeatures: data.extractedFeatures ?? {},
-    }));
+  }).then(async (response) => {
+    const payload = await getResponsePayload(response);
+
+    if (!response.ok) {
+      throw new Error(
+        getResponseErrorMessage(response, payload, 'Extract features failed'),
+      );
+    }
+
+    if (!isRecord(payload?.extractedFeatures)) {
+      throw new Error('Extract features returned an invalid response');
+    }
+
+    return {
+      extractedFeatures: payload.extractedFeatures,
+    };
+  });
 }
 
 export async function getExtractedFeaturesForQuery(
@@ -38,10 +82,13 @@ export async function getExtractedFeaturesForQuery(
 
   const promise = fetchExtractFeatures(trimmed);
   setExtractInFlight(trimmed, promise);
-  const result = await promise;
-  setExtractCache(trimmed, result.extractedFeatures);
-  clearExtractInFlight();
-  return result.extractedFeatures;
+  try {
+    const result = await promise;
+    setExtractCache(trimmed, result.extractedFeatures);
+    return result.extractedFeatures;
+  } finally {
+    clearExtractInFlight();
+  }
 }
 
 export type SearchRequestResult = {

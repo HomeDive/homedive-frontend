@@ -4,12 +4,19 @@ import {
   executeSearchRequest,
   getExtractedFeaturesForQuery,
 } from '@/lib/searchFlow';
-import { getSearchResult } from '@/lib/cache';
+import {
+  clearExtractInFlight,
+  getExtractInFlight,
+  getSearchResult,
+  setExtractCache,
+} from '@/lib/cache';
 
 describe('searchFlow integration', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     sessionStorage.clear();
+    setExtractCache('__reset__', {});
+    clearExtractInFlight();
   });
 
   it('de-duplicates in-flight extract requests for same query', async () => {
@@ -64,5 +71,22 @@ describe('searchFlow integration', () => {
     const cached = getSearchResult('search-123');
     expect(cached).not.toBeNull();
     expect(JSON.parse(cached as string).userQuery).toBe('query');
+  });
+
+  it('rejects extract failures without leaving stale in-flight state', async () => {
+    const fetchSpy = vi.fn(async () => {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+
+    vi.stubGlobal('fetch', fetchSpy);
+
+    await expect(
+      getExtractedFeaturesForQuery('forbidden area'),
+    ).rejects.toThrow('Forbidden');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(getExtractInFlight()).toBeNull();
   });
 });

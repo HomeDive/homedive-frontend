@@ -20,6 +20,7 @@ export default function Nav() {
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const profileModalRef = useRef<HTMLDivElement>(null);
   const profileBlockRef = useRef<HTMLDivElement>(null);
+  const profileModalCloseTimeoutRef = useRef<number | null>(null);
   const pathname = usePathname();
   const { user, userLevel, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
@@ -94,12 +95,31 @@ export default function Nav() {
     }
   };
 
+  const clearProfileModalCloseTimeout = () => {
+    if (profileModalCloseTimeoutRef.current !== null) {
+      window.clearTimeout(profileModalCloseTimeoutRef.current);
+      profileModalCloseTimeoutRef.current = null;
+    }
+  };
+
+  const closeProfileModalImmediately = () => {
+    clearProfileModalCloseTimeout();
+    setIsProfileModalOpen(false);
+    setIsProfileModalClosing(false);
+    setProfileModalPosition(null);
+  };
+
   const closeProfileModal = () => {
+    clearProfileModalCloseTimeout();
     setIsProfileModalClosing(true);
-    setTimeout(() => {
-      setIsProfileModalOpen(false);
-      setIsProfileModalClosing(false);
+    profileModalCloseTimeoutRef.current = window.setTimeout(() => {
+      closeProfileModalImmediately();
     }, 150);
+  };
+
+  const handleSignOut = async () => {
+    closeProfileModalImmediately();
+    await signOut();
   };
 
   // Define the main navigation routes
@@ -188,6 +208,27 @@ export default function Nav() {
       });
     };
   }, [activeRoute]);
+
+  useEffect(() => {
+    if (!isSignedIn) {
+      if (profileModalCloseTimeoutRef.current !== null) {
+        window.clearTimeout(profileModalCloseTimeoutRef.current);
+        profileModalCloseTimeoutRef.current = null;
+      }
+      setIsProfileModalOpen(false);
+      setIsProfileModalClosing(false);
+      setProfileModalPosition(null);
+    }
+  }, [isSignedIn]);
+
+  useEffect(() => {
+    return () => {
+      if (profileModalCloseTimeoutRef.current !== null) {
+        window.clearTimeout(profileModalCloseTimeoutRef.current);
+        profileModalCloseTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   // Close profile modal when clicking outside
   useEffect(() => {
@@ -330,7 +371,9 @@ export default function Nav() {
                 <button
                   type="button"
                   className="signout-button"
-                  onClick={() => signOut()}
+                  onClick={() => {
+                    void handleSignOut();
+                  }}
                 >
                   <span className="label-small neutral-950">Sign out</span>
                 </button>

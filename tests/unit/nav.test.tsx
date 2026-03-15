@@ -181,4 +181,25 @@ describe('Nav', () => {
       value: originalLocation,
     });
   });
+
+  it('closes the profile modal when signing out', async () => {
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Sign out' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: 'Sign out' }),
+      ).not.toBeInTheDocument();
+    });
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
 });
