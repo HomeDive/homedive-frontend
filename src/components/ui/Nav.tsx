@@ -13,22 +13,27 @@ import { useToast } from '@/contexts/ToastContext';
 import { logger } from '@/lib/logger';
 import LoginModal from './LoginModal';
 
+const STRIPE_MANAGEMENT_PORTAL_API_PATH = '/api/stripe/management-portal';
+
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
   const backgroundPillRef = useRef<HTMLDivElement>(null);
   const profileModalRef = useRef<HTMLDivElement>(null);
   const profileBlockRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const { user, signOut } = useAuth();
+  const { user, userLevel, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const { savedItems } = useSavedItems();
   const { showErrorToast } = useToast();
   const isSignedIn = !!user;
+  const canManageSubscription = userLevel === 'tier_c' || userLevel === 'admin';
   const [initialModalTab, setInitialModalTab] = useState<'signin' | 'signup'>(
     'signin',
   );
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
+  const [isOpeningManagementPortal, setIsOpeningManagementPortal] =
+    useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [profileModalPosition, setProfileModalPosition] = useState<{
     top: number;
@@ -48,6 +53,44 @@ export default function Nav() {
     } catch (err) {
       logger.warn('Failed to copy invitation link', err);
       showErrorToast('Could not copy invitation link');
+    }
+  };
+
+  const handleManageSubscriptionClick = async () => {
+    if (isOpeningManagementPortal) {
+      return;
+    }
+
+    setIsOpeningManagementPortal(true);
+
+    try {
+      const response = await fetch(STRIPE_MANAGEMENT_PORTAL_API_PATH, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.status === 401) {
+        closeProfileModal();
+        openLogin();
+        return;
+      }
+
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok || !payload?.url) {
+        throw new Error(
+          payload?.error ??
+            payload?.detail ??
+            'Stripe management portal request failed',
+        );
+      }
+
+      window.location.assign(payload.url);
+    } catch (error) {
+      logger.error('Failed to open Stripe management portal', error);
+      showErrorToast('Unable to open billing right now');
+    } finally {
+      setIsOpeningManagementPortal(false);
     }
   };
 
@@ -256,6 +299,18 @@ export default function Nav() {
                 </div>
               </div>
               <div className="flex-v-12 full-width">
+                {canManageSubscription ? (
+                  <button
+                    type="button"
+                    className="signout-button"
+                    onClick={handleManageSubscriptionClick}
+                    disabled={isOpeningManagementPortal}
+                  >
+                    <span className="label-small neutral-950">
+                      Manage Subscription
+                    </span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className="invitation-link"

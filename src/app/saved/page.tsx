@@ -212,7 +212,8 @@ export default function Saved() {
     .filter((result): result is SavedResult => !!result);
   const exitingResults = prevSavedResultsRef.current.filter(
     (r) =>
-      exitingItems.has(r.constituency_code) && !currentIds.has(r.constituency_code),
+      exitingItems.has(r.constituency_code) &&
+      !currentIds.has(r.constituency_code),
   );
   const itemsToRender = [...orderedSavedResults, ...exitingResults];
 
@@ -258,7 +259,9 @@ export default function Saved() {
                   height={0}
                   style={{ height: 'auto' }}
                 />
-                <span className="label-medium brand-800">No saved areas yet</span>
+                <span className="label-medium brand-800">
+                  No saved areas yet
+                </span>
               </div>
               <div className="flex-h-12">
                 <button type="button" className="new-search">

@@ -1,6 +1,64 @@
+'use client';
+
 import Link from 'next/link';
+import { useState } from 'react';
+
+import { useAuth } from '@/contexts/AuthContext';
+import { useLoginModal } from '@/contexts/LoginModalContext';
+import { useToast } from '@/contexts/ToastContext';
+import { logger } from '@/lib/logger';
+
+const STRIPE_CHECKOUT_SESSION_API_PATH = '/api/stripe/checkout-session';
 
 export default function Footer() {
+  const { user, userLevel, loading } = useAuth();
+  const { openLogin } = useLoginModal();
+  const { showErrorToast } = useToast();
+  const [isOpeningBilling, setIsOpeningBilling] = useState(false);
+  const showHomeDivePlus = userLevel !== 'tier_c';
+
+  const handleHomeDivePlusClick = async () => {
+    if (loading || isOpeningBilling) {
+      return;
+    }
+
+    if (!user) {
+      openLogin();
+      return;
+    }
+
+    setIsOpeningBilling(true);
+
+    try {
+      const response = await fetch(STRIPE_CHECKOUT_SESSION_API_PATH, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.status === 401) {
+        openLogin();
+        return;
+      }
+
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok || !payload?.url) {
+        throw new Error(
+          payload?.error ??
+            payload?.detail ??
+            'Stripe checkout session request failed',
+        );
+      }
+
+      window.location.assign(payload.url);
+    } catch (error) {
+      logger.error('Failed to open Stripe billing session', error);
+      showErrorToast('Unable to open billing right now');
+    } finally {
+      setIsOpeningBilling(false);
+    }
+  };
+
   return (
     <footer className="footer">
       <div className="footer-container">
@@ -8,38 +66,47 @@ export default function Footer() {
           © {new Date().getFullYear()}, HomeDive Inc.
         </div>
         <div className="footer-centre-wrap">
-          <Link href="/homedive-plus" className="footer-link">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M8.15108 16.5174C8.64091 16.933 9.35958 16.933 9.8494 16.5174L15.2869 11.9038C15.5808 11.6544 15.7502 11.2884 15.7502 10.903L15.7502 3.56269C15.7502 2.83782 15.1626 2.25019 14.4377 2.25019H11.8127C11.0879 2.25019 10.5002 2.83782 10.5002 3.56269L10.5002 6.55583C10.5002 6.65938 10.4163 6.74333 10.3127 6.74333L7.68774 6.74333C7.58419 6.74333 7.50024 6.65938 7.50024 6.55583V3.56269C7.50024 2.83782 6.91262 2.25019 6.18774 2.25019H3.56274C2.83787 2.25019 2.25024 2.83782 2.25024 3.56269L2.25024 10.903C2.25024 11.2884 2.41967 11.6544 2.71358 11.9038L8.15108 16.5174Z"
-                fill="#24A890"
-              />
-            </svg>
-            <div className="footer-plus-flex">
-              <span className="label-small neutral-950">HomeDive</span>
-              <svg
-                width="8"
-                height="8"
-                viewBox="0 0 8 8"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+          {showHomeDivePlus ? (
+            <>
+              <button
+                type="button"
+                className="footer-link"
+                onClick={handleHomeDivePlusClick}
+                disabled={loading || isOpeningBilling}
               >
-                <path
-                  d="M4.00008 0.666504V3.99984M4.00008 3.99984V7.33317M4.00008 3.99984H0.666748M4.00008 3.99984H7.33341"
-                  stroke="#24A890"
-                  strokeWidth="1.33333"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
-          </Link>
-          <div className="footer-divider"></div>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M8.15108 16.5174C8.64091 16.933 9.35958 16.933 9.8494 16.5174L15.2869 11.9038C15.5808 11.6544 15.7502 11.2884 15.7502 10.903L15.7502 3.56269C15.7502 2.83782 15.1626 2.25019 14.4377 2.25019H11.8127C11.0879 2.25019 10.5002 2.83782 10.5002 3.56269L10.5002 6.55583C10.5002 6.65938 10.4163 6.74333 10.3127 6.74333L7.68774 6.74333C7.58419 6.74333 7.50024 6.65938 7.50024 6.55583V3.56269C7.50024 2.83782 6.91262 2.25019 6.18774 2.25019H3.56274C2.83787 2.25019 2.25024 2.83782 2.25024 3.56269L2.25024 10.903C2.25024 11.2884 2.41967 11.6544 2.71358 11.9038L8.15108 16.5174Z"
+                    fill="#24A890"
+                  />
+                </svg>
+                <div className="footer-plus-flex">
+                  <span className="label-small neutral-950">HomeDive</span>
+                  <svg
+                    width="8"
+                    height="8"
+                    viewBox="0 0 8 8"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.00008 0.666504V3.99984M4.00008 3.99984V7.33317M4.00008 3.99984H0.666748M4.00008 3.99984H7.33341"
+                      stroke="#24A890"
+                      strokeWidth="1.33333"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+              </button>
+              <div className="footer-divider"></div>
+            </>
+          ) : null}
           <div className="footer-centre-links-flex">
             <Link href="/methodology" className="footer-link">
               <svg

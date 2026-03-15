@@ -1,0 +1,184 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import Nav from '@/components/ui/Nav';
+
+const mocks = vi.hoisted(() => ({
+  openLogin: vi.fn(),
+  closeLogin: vi.fn(),
+  signOut: vi.fn(),
+  showErrorToast: vi.fn(),
+  loggerError: vi.fn(),
+}));
+
+let authState = {
+  user: {
+    email: 'jack@example.com',
+    user_metadata: { full_name: 'Jack' },
+  },
+  userLevel: 'tier_b' as 'tier_b' | 'tier_c' | 'admin',
+  signOut: mocks.signOut,
+};
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+}));
+
+vi.mock('next/image', () => ({
+  default: ({
+    priority,
+    alt = '',
+    ...props
+  }: React.ImgHTMLAttributes<HTMLImageElement> & { priority?: boolean }) => {
+    void priority;
+    return <img alt={alt} {...props} />;
+  },
+}));
+
+vi.mock('next/link', () => ({
+  default: ({
+    children,
+    href,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => authState,
+}));
+
+vi.mock('@/contexts/LoginModalContext', () => ({
+  useLoginModal: () => ({
+    isLoginOpen: false,
+    openLogin: mocks.openLogin,
+    closeLogin: mocks.closeLogin,
+  }),
+}));
+
+vi.mock('@/contexts/SavedItemsContext', () => ({
+  useSavedItems: () => ({
+    savedItems: new Set(['a', 'b']),
+  }),
+}));
+
+vi.mock('@/contexts/ToastContext', () => ({
+  useToast: () => ({
+    showErrorToast: mocks.showErrorToast,
+  }),
+}));
+
+vi.mock('@/lib/logger', () => ({
+  logger: {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: mocks.loggerError,
+    debug: vi.fn(),
+  },
+}));
+
+vi.mock('@/components/ui/LoginModal', () => ({
+  default: () => null,
+}));
+
+describe('Nav', () => {
+  beforeEach(() => {
+    authState = {
+      user: {
+        email: 'jack@example.com',
+        user_metadata: { full_name: 'Jack' },
+      },
+      userLevel: 'tier_b',
+      signOut: mocks.signOut,
+    };
+    mocks.openLogin.mockReset();
+    mocks.closeLogin.mockReset();
+    mocks.signOut.mockReset();
+    mocks.showErrorToast.mockReset();
+    mocks.loggerError.mockReset();
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('shows Manage Subscription for tier c users', async () => {
+    authState.userLevel = 'tier_c';
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Manage Subscription' }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not show Manage Subscription for tier b users', async () => {
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: 'Manage Subscription' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('opens the Stripe management portal for admin users', async () => {
+    authState.userLevel = 'admin';
+    const originalLocation = window.location;
+    const assignSpy = vi.fn();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        ...originalLocation,
+        assign: assignSpy,
+      },
+    });
+    const fetchSpy = vi.mocked(fetch);
+    fetchSpy.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          url: 'https://billing.stripe.test/session/manage',
+        }),
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        },
+      ),
+    );
+
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Manage Subscription' }),
+    );
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith('/api/stripe/management-portal', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    });
+    expect(assignSpy).toHaveBeenCalledWith(
+      'https://billing.stripe.test/session/manage',
+    );
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: originalLocation,
+    });
+  });
+});
