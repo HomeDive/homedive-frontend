@@ -1,7 +1,7 @@
 export default function Terms() {
   return (
     <div className="page-wrapper is-fade-in">
-      <section>
+      <section className="section is-hero">
         <div className="container is-gap-60 padding-bottom-120">
           <div className="flex-v-12">
             <div className="display-medium neutral-950">Terms & Conditions</div>

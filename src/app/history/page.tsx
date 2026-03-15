@@ -104,7 +104,7 @@ export default function History() {
 
   return (
     <div className="page-wrapper is-fade-in">
-      <section>
+      <section className="section is-hero">
         <div className="container is-gap-60">
           <div className="flex-v-16">
             {error && (

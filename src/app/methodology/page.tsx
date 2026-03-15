@@ -77,7 +77,7 @@ const FEATURE_EXPLANATIONS: Record<FeatureKey, string> = {
 export default function MethodologyPage() {
   return (
     <div className="page-wrapper is-fade-in">
-      <section>
+      <section className="section is-hero">
         <div className="container methodology-container">
           <div className="methodology-flex">
             <div className="flex-v-16 methodology-intro">

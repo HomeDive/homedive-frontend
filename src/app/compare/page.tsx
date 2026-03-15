@@ -366,7 +366,7 @@ export default function Compare() {
 
   return (
     <div className="page-wrapper is-fade-in">
-      <section>
+      <section className="section is-hero">
         <div className="container is-gap-60">
           <div className="our-story-flex">
             <div className="flex-v-16">
