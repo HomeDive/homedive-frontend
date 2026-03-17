@@ -1,10 +1,13 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getFeatureIcon } from '../icons/feature-icons';
 import {
   FEATURE_KEYS,
   FEATURE_LABELS,
+  FEATURE_DEFINITIONS,
+  getFeatureExplainerCopy,
   getFeatureAnchorId,
+  getFeatureValueType,
   type FeatureKey,
 } from '@/lib/features';
 import {
@@ -44,6 +47,17 @@ interface ConstituencyModalProps {
   constituency: ConstituencyData | null;
 }
 
+const EXPLAINER_SCROLL_OFFSET = 24;
+const EXPLAINER_SCROLL_DURATION_MS = 720;
+
+const easeInOutCubic = (progress: number) => {
+  if (progress < 0.5) {
+    return 4 * progress * progress * progress;
+  }
+
+  return 1 - Math.pow(-2 * progress + 2, 3) / 2;
+};
+
 export default function ConstituencyModal({
   isOpen,
   onClose,
@@ -51,10 +65,14 @@ export default function ConstituencyModal({
 }: ConstituencyModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const explainerRef = useRef<HTMLDivElement>(null);
+  const scrollAnimationFrameRef = useRef<number | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
+  const [selectedFeatureKey, setSelectedFeatureKey] =
+    useState<FeatureKey | null>(null);
   const { showErrorToast } = useToast();
 
   const allFeatureKeys = [
@@ -165,6 +183,91 @@ export default function ConstituencyModal({
     };
   }, [isOpen, constituency?.constituency_code, showErrorToast]);
 
+  useEffect(() => {
+    setSelectedFeatureKey(null);
+  }, [isOpen, constituency?.constituency_code]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollAnimationFrameRef.current !== null) {
+        cancelAnimationFrame(scrollAnimationFrameRef.current);
+      }
+    };
+  }, []);
+
+  const scrollExplainerIntoView = useCallback(() => {
+    const modalElement = modalRef.current;
+    const explainerElement = explainerRef.current;
+
+    if (!modalElement || !explainerElement) {
+      return;
+    }
+
+    const maxScrollTop = Math.max(
+      0,
+      modalElement.scrollHeight - modalElement.clientHeight,
+    );
+    const targetScrollTop = Math.max(
+      0,
+      Math.min(
+        explainerElement.offsetTop - EXPLAINER_SCROLL_OFFSET,
+        maxScrollTop,
+      ),
+    );
+    const startScrollTop = modalElement.scrollTop;
+
+    if (Math.abs(targetScrollTop - startScrollTop) < 2) {
+      return;
+    }
+
+    if (scrollAnimationFrameRef.current !== null) {
+      cancelAnimationFrame(scrollAnimationFrameRef.current);
+      scrollAnimationFrameRef.current = null;
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      modalElement.scrollTop = targetScrollTop;
+      return;
+    }
+
+    const animationStart = performance.now();
+
+    const animateScroll = (timestamp: number) => {
+      const elapsed = timestamp - animationStart;
+      const progress = Math.min(elapsed / EXPLAINER_SCROLL_DURATION_MS, 1);
+      const easedProgress = easeInOutCubic(progress);
+
+      modalElement.scrollTop =
+        startScrollTop + (targetScrollTop - startScrollTop) * easedProgress;
+
+      if (progress < 1) {
+        scrollAnimationFrameRef.current = requestAnimationFrame(animateScroll);
+        return;
+      }
+
+      scrollAnimationFrameRef.current = null;
+    };
+
+    scrollAnimationFrameRef.current = requestAnimationFrame(animateScroll);
+  }, []);
+
+  const handleFeatureSelect = (featureKey: FeatureKey) => {
+    if (selectedFeatureKey === featureKey) {
+      scrollExplainerIntoView();
+      return;
+    }
+
+    setSelectedFeatureKey(featureKey);
+  };
+
+  useEffect(() => {
+    if (!selectedFeatureKey) {
+      return;
+    }
+
+    scrollExplainerIntoView();
+  }, [selectedFeatureKey, scrollExplainerIntoView]);
+
   if (!isOpen || !constituency) return null;
 
   const constituencyBlurb =
@@ -178,11 +281,6 @@ export default function ConstituencyModal({
   const onTheMarketUrl =
     CONSTITUENCY_ONTHEMARKET_URLS[constituency.constituency_code]
       ?.onthemarket_url ?? null;
-  const rawValueFeatureKeys = new Set([
-    'distance_from_airport_km',
-    'distance_from_hospital_km',
-    'med_house_price_24£',
-  ]);
 
   // Data source is normalised metadata (flat object with feature keys) - fall back to the 4 sample features until metadata loads
   const rawConstituencyData =
@@ -214,7 +312,8 @@ export default function ConstituencyModal({
             : null;
         featureMap.set(featureName, {
           displayValue:
-            !rawValueFeatureKeys.has(featureName) && homediveScore != null
+            getFeatureValueType(featureName) === 'HomeDive Score' &&
+            homediveScore != null
               ? String(homediveScore)
               : formatFeatureValue(featureName, value),
           bucket: bucket ?? null,
@@ -226,9 +325,11 @@ export default function ConstituencyModal({
   // If no metadata yet, seed from the 4 sample features so we can show them when not loading
   if (featureMap.size === 0 && constituency.features?.length) {
     constituency.features.forEach((f: Feature) => {
+      const featureKey = f.name as FeatureKey;
       featureMap.set(f.name, {
         displayValue:
-          !rawValueFeatureKeys.has(f.name) && f.homediveScore != null
+          getFeatureValueType(featureKey) === 'HomeDive Score' &&
+          f.homediveScore != null
             ? String(f.homediveScore)
             : f.displayValue,
         bucket: f.bucket,
@@ -237,6 +338,18 @@ export default function ConstituencyModal({
   }
 
   const imagePath = getImagePath(constituency.constituency_code, 'hq');
+  const selectedFeatureDefinition = selectedFeatureKey
+    ? FEATURE_DEFINITIONS[selectedFeatureKey]
+    : null;
+  const selectedFeatureType = selectedFeatureKey
+    ? getFeatureValueType(selectedFeatureKey)
+    : null;
+  const selectedFeatureExplainerCopy = selectedFeatureKey
+    ? getFeatureExplainerCopy(selectedFeatureKey)
+    : null;
+  const selectedFeatureMethodologyHref = selectedFeatureKey
+    ? `/methodology#${getFeatureAnchorId(selectedFeatureKey)}`
+    : null;
 
   return (
     <div
@@ -420,18 +533,21 @@ export default function ConstituencyModal({
               const resolved = featureMap.get(featureKey);
               const displayName = FEATURE_LABELS[featureKey] || featureKey;
               const isLoading = metadataLoading && !resolved;
+              const isSelected = selectedFeatureKey === featureKey;
 
               return (
                 <div
                   key={featureKey}
                   className="constituency-modal-feature-item"
                 >
-                  <a
-                    className="constituency-modal-feature-icon-pill"
-                    href={`/methodology#${getFeatureAnchorId(featureKey)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open methodology for ${displayName}`}
+                  <button
+                    type="button"
+                    className={`constituency-modal-feature-icon-pill ${
+                      isSelected ? 'is-selected' : ''
+                    }`}
+                    onClick={() => handleFeatureSelect(featureKey)}
+                    aria-label={`Show explainer for ${displayName}`}
+                    aria-pressed={isSelected}
                   >
                     <div className="feature-icon">
                       {getFeatureIcon(featureKey)}
@@ -439,9 +555,12 @@ export default function ConstituencyModal({
                     <div className="feature-name label-small">
                       {displayName}
                     </div>
-                  </a>
-                  <div
+                  </button>
+                  <button
+                    type="button"
                     className={`constituency-modal-feature-value ${
+                      isSelected ? 'is-selected' : ''
+                    } ${
                       isLoading
                         ? 'constituency-modal-feature-value-loading'
                         : getBucketClass(
@@ -449,6 +568,9 @@ export default function ConstituencyModal({
                             resolved?.displayValue ?? 'N/A',
                           )
                     }`}
+                    onClick={() => handleFeatureSelect(featureKey)}
+                    aria-label={`Show explainer for ${displayName} value`}
+                    aria-pressed={isSelected}
                   >
                     {isLoading ? (
                       <div
@@ -460,10 +582,91 @@ export default function ConstituencyModal({
                         {resolved?.displayValue ?? 'N/A'}
                       </div>
                     )}
-                  </div>
+                  </button>
                 </div>
               );
             })}
+          </div>
+          <div
+            ref={explainerRef}
+            className={`constituency-modal-explainer ${
+              selectedFeatureKey ? 'has-selection' : 'is-empty'
+            }`}
+            aria-label="Feature explainer"
+            aria-live="polite"
+          >
+            {selectedFeatureDefinition &&
+              selectedFeatureType &&
+              selectedFeatureExplainerCopy &&
+              selectedFeatureMethodologyHref && (
+                <>
+                  <div className="constituency-modal-explainer-heading-row">
+                    <h3 className="constituency-modal-explainer-title heading-small neutral-950">
+                      {selectedFeatureDefinition.label}
+                    </h3>
+                    <div className="label-x-small constituency-modal-explainer-type">
+                      {selectedFeatureType}
+                    </div>
+                  </div>
+                  <p className="constituency-modal-explainer-copy body-small neutral-800">
+                    {selectedFeatureExplainerCopy}
+                  </p>
+                  <div className="constituency-modal-explainer-link-row">
+                    <a
+                      className="constituency-modal-explainer-link label-small"
+                      href={selectedFeatureMethodologyHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open methodology for ${selectedFeatureDefinition.label}`}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 18 18"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden
+                      >
+                        <path
+                          fillRule="evenodd"
+                          clipRule="evenodd"
+                          d="M1.5 4.3125C1.5 3.17342 2.42342 2.25 3.5625 2.25H14.4375C15.5766 2.25 16.5 3.17342 16.5 4.3125V12.1875C16.5 13.3266 15.5766 14.25 14.4375 14.25H11.9957L12.5408 16.158C12.6262 16.4567 12.4532 16.768 12.1545 16.8533C11.8558 16.9387 11.5445 16.7657 11.4592 16.467L10.8257 14.25H7.1743L6.54085 16.467C6.45551 16.7657 6.14418 16.9387 5.84547 16.8533C5.54676 16.768 5.3738 16.4567 5.45915 16.158L6.00428 14.25H3.5625C2.42342 14.25 1.5 13.3266 1.5 12.1875V4.3125ZM6.375 9.5625C6.375 9.25185 6.12316 9 5.8125 9C5.50184 9 5.25 9.25185 5.25 9.5625V10.6875C5.25 10.9982 5.50184 11.25 5.8125 11.25C6.12316 11.25 6.375 10.9982 6.375 10.6875V9.5625ZM9 5.25C9.31065 5.25 9.5625 5.50184 9.5625 5.8125V10.6875C9.5625 10.9982 9.31065 11.25 9 11.25C8.68935 11.25 8.4375 10.9982 8.4375 10.6875V5.8125C8.4375 5.50184 8.68935 5.25 9 5.25ZM12.75 8.0625C12.75 7.75185 12.4982 7.5 12.1875 7.5C11.8768 7.5 11.625 7.75185 11.625 8.0625V10.6875C11.625 10.9982 11.8768 11.25 12.1875 11.25C12.4982 11.25 12.75 10.9982 12.75 10.6875V8.0625Z"
+                          fill="#24A890"
+                        />
+                      </svg>
+                      <span>Methodology</span>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden
+                      >
+                        <path
+                          d="M5.25 3.5H10.5V8.75"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M10.2083 3.79199L3.5 10.5003"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </a>
+                  </div>
+                </>
+              )}
+            {!selectedFeatureKey && (
+              <p className="constituency-modal-explainer-empty body-small neutral-600">
+                Click on a score to learn more about it.
+              </p>
+            )}
           </div>
         </div>
       </div>

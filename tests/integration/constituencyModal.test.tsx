@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ConstituencyModal from '@/components/ui/ConstituencyModal';
 import { ToastProvider } from '@/contexts/ToastContext';
@@ -52,7 +52,7 @@ describe('ConstituencyModal integration', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads metadata and renders value', async () => {
+  it('shows explainer guidance until a distance feature is selected', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -83,6 +83,23 @@ describe('ConstituencyModal integration', () => {
       screen.getByRole('button', { name: 'Save Test & Place' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('£550,000')).toBeInTheDocument();
+    expect(screen.getByLabelText('Feature explainer')).toHaveTextContent(
+      'Click on a score to learn more about it.',
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Show explainer for Nearest Airport',
+      }),
+    );
+
+    expect(
+      screen.queryByText('Click on a score to learn more about it.'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Distance')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Displayed as a raw distance in kilometres\./),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('link', {
         name: 'Open methodology for Nearest Airport',
@@ -120,7 +137,7 @@ describe('ConstituencyModal integration', () => {
     });
   });
 
-  it('shows homedive score for scored features', async () => {
+  it('shows HomeDive Score explainer copy for scored features', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -153,6 +170,149 @@ describe('ConstituencyModal integration', () => {
 
     expect(await screen.findByText('64')).toBeInTheDocument();
     expect(screen.queryByText('55.0')).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Show explainer for Clean Air',
+      }),
+    );
+
+    expect(screen.getByText('HomeDive Score')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Displayed as a HomeDive score from 1 to 99\./),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Open methodology for Clean Air' }),
+    ).toHaveAttribute('href', '/methodology#feature-air-quality');
+  });
+
+  it('labels house prices as Price in the explainer', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return {
+          ok: true,
+          json: async () => ({
+            metadata: {
+              constituency_code: 'E14001334',
+              'med_house_price_24£': 550000,
+            },
+          }),
+        } as Response;
+      }),
+    );
+
+    render(
+      <ToastProvider>
+        <ToastManager />
+        <ConstituencyModal
+          isOpen
+          onClose={() => undefined}
+          constituency={constituency}
+        />
+      </ToastProvider>,
+    );
+
+    expect(await screen.findByText('£550,000')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Show explainer for House Prices',
+      }),
+    );
+
+    expect(screen.getByText('Price')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Displayed as a raw price in pounds\./),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Open methodology for House Prices' }),
+    ).toHaveAttribute('href', '/methodology#feature-med-house-price-24');
+  });
+
+  it('scrolls the modal explainer into view when a feature is selected', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return {
+          ok: true,
+          json: async () => ({
+            metadata: {
+              constituency_code: 'E14001334',
+              'med_house_price_24£': 550000,
+            },
+          }),
+        } as Response;
+      }),
+    );
+
+    render(
+      <ToastProvider>
+        <ToastManager />
+        <ConstituencyModal
+          isOpen
+          onClose={() => undefined}
+          constituency={constituency}
+        />
+      </ToastProvider>,
+    );
+
+    await screen.findByText('£550,000');
+
+    const modalElement = document.querySelector(
+      '.constituency-modal',
+    ) as HTMLDivElement;
+    const explainerElement = screen.getByLabelText(
+      'Feature explainer',
+    ) as HTMLDivElement;
+
+    Object.defineProperty(modalElement, 'clientHeight', {
+      configurable: true,
+      value: 320,
+    });
+    Object.defineProperty(modalElement, 'scrollHeight', {
+      configurable: true,
+      value: 1200,
+    });
+
+    let scrollTop = 0;
+    Object.defineProperty(modalElement, 'scrollTop', {
+      configurable: true,
+      get: () => scrollTop,
+      set: (value: number) => {
+        scrollTop = value;
+      },
+    });
+
+    Object.defineProperty(explainerElement, 'offsetTop', {
+      configurable: true,
+      value: 920,
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Show explainer for Nearest Airport',
+      }),
+    );
+
+    await waitFor(() => {
+      expect(scrollTop).toBe(880);
+    });
   });
 
   it('renders Rightmove, Zoopla and OnTheMarket links when mapped urls exist', async () => {

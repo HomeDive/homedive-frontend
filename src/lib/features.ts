@@ -267,6 +267,8 @@ export const FEATURE_DEFINITIONS = {
 
 export type FeatureKey = keyof typeof FEATURE_DEFINITIONS;
 
+export type FeatureValueType = 'Distance' | 'Price' | 'HomeDive Score';
+
 export const FEATURE_KEYS = Object.keys(FEATURE_DEFINITIONS) as FeatureKey[];
 
 export const FEATURE_LABELS = FEATURE_KEYS.reduce(
@@ -276,6 +278,40 @@ export const FEATURE_LABELS = FEATURE_KEYS.reduce(
   },
   {} as Record<FeatureKey, string>,
 );
+
+const DISTANCE_FEATURE_KEYS = new Set<FeatureKey>([
+  'distance_from_airport_km',
+  'distance_from_hospital_km',
+]);
+
+export const getFeatureValueType = (
+  featureKey: FeatureKey,
+): FeatureValueType => {
+  if (DISTANCE_FEATURE_KEYS.has(featureKey)) {
+    return 'Distance';
+  }
+
+  if (featureKey === 'med_house_price_24£') {
+    return 'Price';
+  }
+
+  return 'HomeDive Score';
+};
+
+export const getFeatureExplainerCopy = (featureKey: FeatureKey): string => {
+  const definition = FEATURE_DEFINITIONS[featureKey];
+  const valueType = getFeatureValueType(featureKey);
+
+  if (valueType === 'Distance') {
+    return `${definition.summary} Displayed as a raw distance in kilometres. ${definition.readingHint}`;
+  }
+
+  if (valueType === 'Price') {
+    return `${definition.summary} Displayed as a raw price in pounds. ${definition.readingHint}`;
+  }
+
+  return `${definition.summary} Displayed as a HomeDive score from 1 to 99. ${definition.readingHint}`;
+};
 
 export const FEATURE_CATEGORY_ORDER: FeatureCategory[] = [
   'Connections',

@@ -1244,6 +1244,9 @@
 
 .constituency-modal-features {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .constituency-modal-market-links {
@@ -1340,6 +1343,7 @@
 }
 
 .constituency-modal-feature-icon-pill {
+  appearance: none;
   display: flex;
   min-width: 163px;
   padding: 6px 10px 6px 8px;
@@ -1348,14 +1352,32 @@
   border-radius: 6px;
   border: 1px solid var(--neutral-100, #e7e7e7);
   background: var(--neutral-50, #f6f6f6);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
 
 .constituency-modal-feature-icon-pill:hover {
   background: var(--neutral-0, #ffffff);
   border-color: var(--brand-300, #7dd9c8);
+}
+
+.constituency-modal-feature-icon-pill:focus-visible {
+  outline: 2px solid var(--brand-300, #7dd9c8);
+  outline-offset: 2px;
+}
+
+.constituency-modal-feature-icon-pill.is-selected {
+  background: var(--neutral-0, #ffffff);
+  border-color: var(--brand-400, #40c4aa);
+  box-shadow: 0 0 0 2px rgba(64, 196, 170, 0.14);
 }
 
 .constituency-modal-feature-icon-pill .feature-name {
@@ -1365,14 +1387,40 @@
 }
 
 .constituency-modal-feature-value {
+  appearance: none;
   display: flex;
   padding: 6px 10px;
   justify-content: center;
   align-items: center;
   gap: 8px;
   border-radius: 6px;
+  border: none;
   background: var(--brand-500, #24a890);
+  color: inherit;
+  cursor: pointer;
   flex-shrink: 0;
+  font: inherit;
+  transition:
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.constituency-modal-feature-item:hover .constituency-modal-feature-icon-pill,
+.constituency-modal-feature-item:hover .constituency-modal-feature-value,
+.constituency-modal-feature-item:focus-within
+  .constituency-modal-feature-icon-pill,
+.constituency-modal-feature-item:focus-within
+  .constituency-modal-feature-value {
+  transform: translateY(-1px);
+}
+
+.constituency-modal-feature-value:focus-visible {
+  outline: 2px solid var(--brand-300, #7dd9c8);
+  outline-offset: 2px;
+}
+
+.constituency-modal-feature-value.is-selected {
+  box-shadow: 0 0 0 2px rgba(64, 196, 170, 0.2);
 }
 
 .constituency-modal-feature-value.bucket-outstanding {
@@ -1410,6 +1458,96 @@
 
 .constituency-modal-feature-value-loading {
   background: var(--neutral-100, #e7e7e7);
+}
+
+.constituency-modal-explainer {
+  width: 100%;
+  min-height: 164px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-50, #f6f6f6);
+}
+
+.constituency-modal-explainer.has-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.constituency-modal-explainer.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.constituency-modal-explainer-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.constituency-modal-explainer-title,
+.constituency-modal-explainer-copy {
+  margin: 0;
+}
+
+.constituency-modal-explainer-empty {
+  margin: 0;
+  text-align: center;
+}
+
+.constituency-modal-explainer-type {
+  display: inline-flex;
+  padding: 3px 7px;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--brand-100, #d1f6eb);
+  background: var(--brand-50, #f1fcf8);
+  color: var(--brand-700, #196c5f);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.constituency-modal-explainer-copy {
+  max-width: 640px;
+  line-height: 1.65;
+}
+
+.constituency-modal-explainer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-0, #ffffff);
+  color: var(--neutral-950, #3d3d3d);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.constituency-modal-explainer-link-row {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: auto;
+}
+
+.constituency-modal-explainer-link:hover {
+  border-color: var(--brand-200, #b3ebdf);
+  color: var(--brand-700, #196c5f);
+  background: var(--neutral-50, #f6f6f6);
+}
+
+.constituency-modal-explainer-link:focus-visible {
+  outline: 2px solid var(--brand-300, #7dd9c8);
+  outline-offset: 3px;
 }
 
 .constituency-modal-value-spinner {
@@ -1450,6 +1588,17 @@
 
   .constituency-modal-features-grid {
     grid-template-columns: 1fr;
+  }
+
+  .constituency-modal-explainer {
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .constituency-modal-explainer-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .constituency-modal-context-header,
