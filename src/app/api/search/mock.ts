@@ -29,7 +29,7 @@ const MOCK_SEARCH_CACHE: Record<
 > = {
   'Green space and good air quality': {
     results_summary:
-      "Here's a summary of the top constituencies that align with your interest in green spaces and good air quality. The top results generally feature very good access to green spaces and very good air quality, often exceeding the average access to green space of 76.02%. However, public transport accessibility is generally poor across the top constituencies.\n\nCroydon South stands out with 95.5% access to green spaces, 34.98% air quality, and a high number of schools per 10,000 residents (9.05). Ruislip, Northwood and Pinner offers even greater access to green spaces at 97.2% and a high safety rating, while Bexleyheath and Crayford provides more affordable housing at £410,000. Eltham and Chislehurst has the highest access to green space at 99.5% and a very high number of sports facilities per 10,000 residents (34.76).\n\nIf you were a resident of Wimbledon, you could enjoy a visit to the Wimbledon Windmill Museum and Common, or play a game of tennis at one of the many local clubs.",
+      "Here's a summary of the top constituencies that align with your interest in green spaces and good air quality. The strongest matches pair cleaner air with shorter median distances to accessible parks, public gardens, and recreation grounds, so everyday outdoor space is easier to reach on foot.\n\nAcross the shortlist, the best results tend to feel calmer and greener than more built-up alternatives, while still avoiding the trade-off of noticeably weaker air quality. Public transport access is more mixed, so these places are a better fit for people prioritising fresh air and nearby nature over dense urban connectivity.\n\nOverall, this search works well if you want an area where it is easier to get outside for regular walks, runs, or time in the park without giving up environmental quality.",
     top_10_constituency_codes: [
       'E14001187',
       'E14001454',
@@ -380,7 +380,7 @@ const MOCK_METADATA_DEFAULTS: Record<
   distance_from_airport_km: { raw: 42, bucket: 'Good' },
   naptan: { raw: 85, bucket: 'Great' },
   distance_from_hospital_km: { raw: 8.5, bucket: 'Outstanding' },
-  access_to_green_space: { raw: 72, bucket: 'Great' },
+  access_to_green_space: { raw: 350, bucket: 'Great' },
   violence_and_sexual_offences_p1k_py: { raw: 0.8, bucket: 'Good' },
   'broadband%': { raw: 78, bucket: 'Great' },
   'air_quality%': { raw: 55, bucket: 'Good' },

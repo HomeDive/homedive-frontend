@@ -32,7 +32,7 @@ export const FEATURE_DEFINITIONS = {
     readingHint:
       'Higher values mean denser local transport links across the constituency.',
     methodology:
-      'Built from active NaPTAN access points, with heavier weighting for stations and interchanges, then adjusted for constituency area.',
+      'Built from active NaPTAN access points in Great Britain and official Translink stop data in Northern Ireland, with heavier weighting for rail, metro, light rail, cable car, and station or interchange access than standard bus stops. Airport and ferry nodes are held at zero to keep the UK-wide metric comparable, then the weighted total is adjusted for constituency area.',
   },
   distance_from_hospital_km: {
     label: 'Nearest Hospital',
@@ -48,11 +48,11 @@ export const FEATURE_DEFINITIONS = {
     category: 'Safety & Environment',
     metricLabel: 'Distance-based access',
     summary:
-      'Shows how easy it is to reach a park, public garden, or playing field.',
+      'Shows how easy it is to reach a park, recreation ground, or public garden.',
     readingHint:
       'This raw figure is distance-based, so lower values usually mean green space is closer.',
     methodology:
-      'Derived from the median distance to the nearest park, public garden, or playing field, then weighted to constituency level.',
+      'Built from cached OpenStreetMap green-space geometries and active residential postcode centroids, then summarised as the constituency median distance to the nearest accessible park, recreation ground, or public garden.',
   },
   violence_and_sexual_offences_p1k_py: {
     label: "Women's Safety",
