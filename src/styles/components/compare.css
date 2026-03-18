@@ -404,23 +404,23 @@
 }
 
 .compare-feature-value.bucket-outstanding {
-  background: var(--brand-700, #196c5f);
+  background: #19564e;
 }
 
 .compare-feature-value.bucket-great {
-  background: var(--brand-500, #24a890);
+  background: #1b8675;
 }
 
 .compare-feature-value.bucket-good {
-  background: var(--brand-400, #40c4aa);
+  background: #40c4aa;
 }
 
 .compare-feature-value.bucket-average {
-  background: var(--neutral-400, #888888);
+  background: #6d6d6d;
 }
 
 .compare-feature-value.bucket-poor {
-  background: #df1c41;
+  background: #c0392b;
 }
 
 .compare-feature-value.bucket-na {
@@ -433,7 +433,7 @@
 }
 
 .compare-feature-value.bucket-default {
-  background: var(--brand-500, #24a890);
+  background: #1b8675;
 }
 
 /* Entry animation for compare results */

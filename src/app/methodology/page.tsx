@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import '../../styles/components/our-story.css';
 import {
   FEATURE_DEFINITIONS,
-  FEATURE_KEYS,
+  FEATURE_MODAL_ORDER,
   type FeatureKey,
   getFeatureAnchorId,
 } from '@/lib/features';
@@ -13,10 +14,9 @@ export const metadata: Metadata = {
 };
 
 const introParagraphs = [
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vehicula, neque sed hendrerit cursus, lorem risus facilisis sem, vitae malesuada lectus neque nec justo. Donec at urna in augue dictum porta. Curabitur volutpat, nisi nec cursus posuere, lacus nulla vulputate velit, vitae laoreet turpis mauris nec sapien. Donec sit amet lorem et neque pulvinar tristique vitae a metus.',
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed pulvinar, sem id luctus finibus, eros erat facilisis tortor, at placerat lorem nibh quis nisl. Cras sit amet mi ut lectus malesuada aliquet. Quisque et massa in nunc commodo tristique. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; in semper vulputate est, in fermentum neque aliquet vitae.',
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla facilisi. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Suspendisse potenti. Morbi consequat, libero vitae interdum eleifend, leo arcu feugiat lectus, id vestibulum ligula mauris sed risus. Integer a semper turpis, sit amet dignissim nulla.',
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam erat volutpat. Duis sagittis, massa ac malesuada tincidunt, lorem sem imperdiet tortor, vitae volutpat libero arcu quis nisi. Proin feugiat, mi vitae malesuada ullamcorper, neque nunc suscipit mi, non posuere erat mauris vitae nisl. Nam condimentum orci vel magna commodo, in blandit lectus eleifend.',
+  "Every score on HomeDive is built from real data. We pulled together the best open-source datasets we could find across the UK, covering everything from NHS records and police crime data to transport networks, air quality readings, and school attainment figures. Where a single dataset wasn't enough, we combined multiple sources and used principal component analysis to produce a single honest number.",
+  "Nothing here is based on reputation, hearsay, or postcode stereotypes. If a neighbourhood scores well for clean air, it's because the PM2.5, NO2, and ozone readings say so. If transport links score poorly, it's because the weighted density of active stops says so.",
+  'We built this because we think people deserve better than gut feel when making one of the biggest decisions of their lives.',
 ];
 
 const FEATURE_EXPLANATIONS: Record<FeatureKey, string> = {
@@ -81,8 +81,40 @@ export default function MethodologyPage() {
         <div className="container methodology-container">
           <div className="methodology-flex">
             <div className="flex-v-16 methodology-intro">
-              <div className="display-large neutral-950 methodology-page-title">
-                How We Measure Place
+              <div className="flex-v-16">
+                <div className="methodology-intro-media">
+                  <div className="our-story-img-wrapper">
+                    <div className="our-story-img-frame is-left">
+                      <img
+                        src="/assets/hen-img.png"
+                        alt="Hen"
+                        className="our-story-img"
+                      />
+                    </div>
+                    <div className="our-story-logo-wrapper">
+                      <img
+                        src="/assets/our-story-icon.svg"
+                        alt="HomeDive Logo"
+                        className="our-story-logo-icon"
+                      />
+                    </div>
+                    <div className="our-story-img-frame is-right">
+                      <img
+                        src="/assets/jack-img.png"
+                        alt="Jack"
+                        className="our-story-img"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex-v-8">
+                  <div className="display-large neutral-950 methodology-page-title">
+                    Measuring Place
+                  </div>
+                  <div className="body-large neutral-600 methodology-page-subheading">
+                    Where our numbers come from
+                  </div>
+                </div>
               </div>
               {introParagraphs.map((paragraph) => (
                 <p
@@ -93,13 +125,14 @@ export default function MethodologyPage() {
                 </p>
               ))}
             </div>
+            <div className="methodology-divider" aria-hidden="true" />
 
-            <div className="flex-v-16 methodology-feature-section">
-              <div className="display-medium neutral-950 methodology-section-heading">
+            <div className="flex-v-16 methodology-feature-section methodology-feature-section--left">
+              <div className="display-small neutral-950 methodology-section-heading">
                 Feature Explanations
               </div>
               <div className="methodology-feature-list">
-                {FEATURE_KEYS.map((featureKey) => {
+                {FEATURE_MODAL_ORDER.map((featureKey) => {
                   const definition = FEATURE_DEFINITIONS[featureKey];
                   const anchorId = getFeatureAnchorId(featureKey);
 

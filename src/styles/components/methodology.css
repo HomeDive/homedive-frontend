@@ -1,5 +1,6 @@
 .methodology-container {
   align-items: center;
+  padding-bottom: 120px;
 }
 
 .methodology-flex {
@@ -15,15 +16,34 @@
   align-items: flex-start;
 }
 
+.methodology-intro-media {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 62px;
+  margin-bottom: 6px;
+}
+
 .methodology-body-copy {
   line-height: 1.65;
   text-align: center;
+  text-wrap: balance;
 }
 
 .methodology-page-title {
-  padding-bottom: 8px;
   width: 100%;
   text-align: center;
+}
+
+.methodology-page-subheading {
+  text-align: center;
+}
+
+.methodology-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--neutral-100, #e7e7e7);
 }
 
 .methodology-section-heading {
@@ -37,7 +57,7 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 24px;
+  gap: 32px;
 }
 
 .methodology-feature-row {
@@ -110,6 +130,36 @@
   color: var(--brand-700, #196c5f);
   letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+.methodology-feature-section--left,
+.methodology-feature-section--left .methodology-feature-row,
+.methodology-feature-section--left .methodology-feature-copy {
+  align-items: flex-start;
+}
+
+.methodology-feature-section--left .methodology-section-heading,
+.methodology-feature-section--left .methodology-feature-title,
+.methodology-feature-section--left .methodology-feature-copy {
+  text-align: left;
+}
+
+.methodology-feature-section--left .methodology-feature-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.methodology-feature-section--left .methodology-feature-anchor {
+  grid-column: auto;
+  justify-self: auto;
+  justify-content: flex-start;
+}
+
+.methodology-feature-section--left .methodology-feature-type {
+  grid-column: auto;
+  justify-self: auto;
 }
 
 @media (max-width: 768px) {

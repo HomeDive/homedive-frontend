@@ -57,6 +57,11 @@ describe('LoginModal integration', () => {
     fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 'password' },
     });
+    fireEvent.click(
+      screen.getByLabelText(
+        'I agree to the Terms & Privacy Policy.',
+      ) as HTMLInputElement,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
     expect(
@@ -79,6 +84,11 @@ describe('LoginModal integration', () => {
     fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 'PASSWORD1!' },
     });
+    fireEvent.click(
+      screen.getByLabelText(
+        'I agree to the Terms & Privacy Policy.',
+      ) as HTMLInputElement,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
     expect(
@@ -101,6 +111,11 @@ describe('LoginModal integration', () => {
     fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 'Password1!' },
     });
+    fireEvent.click(
+      screen.getByLabelText(
+        'I agree to the Terms & Privacy Policy.',
+      ) as HTMLInputElement,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
     await waitFor(() => {

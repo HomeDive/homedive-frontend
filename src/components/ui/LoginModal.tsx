@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
+import { createClient } from '@/lib/supabase/client';
 
 type Tab = 'signin' | 'signup';
 
@@ -37,9 +38,15 @@ export default function LoginModal({
   const [submitting, setSubmitting] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [nickname, setNickname] = useState('');
+  const [email, setEmail] = useState('');
+  const [forgotPasswordMessage, setForgotPasswordMessage] = useState<
+    string | null
+  >(null);
+  const [hasAcceptedLegal, setHasAcceptedLegal] = useState(false);
   const { signIn, signUp, user } = useAuth();
   const { canClose, forceClose } = useLoginModal();
   const pathname = usePathname();
+  const supabase = useMemo(() => createClient(), []);
   const prevPathnameRef = useRef(pathname);
 
   const clearModalTimeouts = () => {
@@ -96,6 +103,9 @@ export default function LoginModal({
     setErrorEntering(false);
     setErrorPulse(false);
     setNickname('');
+    setEmail('');
+    setForgotPasswordMessage(null);
+    setHasAcceptedLegal(false);
   }, [initialTab, isOpen]);
 
   // Close and reset modal when route changes
@@ -152,13 +162,12 @@ export default function LoginModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const emailInput = form.elements.namedItem('email') as HTMLInputElement;
     const passwordInput = form.elements.namedItem(
       'password',
     ) as HTMLInputElement;
-    const email = emailInput.value;
+    const trimmedEmail = email.trim();
     const password = passwordInput.value;
-    if (!email || !password) {
+    if (!trimmedEmail || !password) {
       showError('Please enter email and password.');
       return;
     }
@@ -170,11 +179,15 @@ export default function LoginModal({
       showError(SIGNUP_PASSWORD_REQUIREMENTS);
       return;
     }
+    if (tab === 'signup' && !hasAcceptedLegal) {
+      showError('Please accept the Terms and Privacy Policy to continue.');
+      return;
+    }
     setSubmitting(true);
     const { error: err } =
       tab === 'signin'
-        ? await signIn(email, password)
-        : await signUp(email, password, nickname);
+        ? await signIn(trimmedEmail, password)
+        : await signUp(trimmedEmail, password, nickname);
     setSubmitting(false);
     if (err) {
       showError(err.message);
@@ -187,7 +200,37 @@ export default function LoginModal({
     handleClose();
   };
 
+  const handleForgotPassword = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      showError('Please enter your email first.');
+      return;
+    }
+
+    setSubmitting(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+      trimmedEmail,
+      {
+        redirectTo: `${window.location.origin}/reset-password`,
+      },
+    );
+    setSubmitting(false);
+
+    if (resetError) {
+      showError(resetError.message);
+      return;
+    }
+
+    setError(null);
+    setErrorVisible(false);
+    setErrorEntering(false);
+    setErrorPulse(false);
+    setForgotPasswordMessage('Check your email for a password reset link.');
+  };
+
   if (!isOpen) return null;
+  const isSignupAgreementUnchecked = tab === 'signup' && !hasAcceptedLegal;
+  const isSubmitDisabled = submitting || isSignupAgreementUnchecked;
 
   return (
     <div
@@ -260,6 +303,8 @@ export default function LoginModal({
                   required
                   className="login-modal-input"
                   placeholder="hen@homedive.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   disabled={submitting}
                 />
               </div>
@@ -295,28 +340,69 @@ export default function LoginModal({
                 {tab === 'signup' && (
                   <span
                     id="signup-password-hint"
-                    className="label-x-small neutral-400"
+                    className="body-x-small neutral-300"
                   >
-                    At least 8 characters, with lowercase and uppercase letters,
-                    a digit and a symbol.
+                    8+ chars: uppercase, lowercase, number, symbol.
                   </span>
                 )}
               </div>
+              {tab === 'signup' && (
+                <div className="login-signup-agreement-row">
+                  <input
+                    id="signup-legal-consent"
+                    type="checkbox"
+                    className="login-signup-agreement-checkbox"
+                    checked={hasAcceptedLegal}
+                    onChange={(e) => setHasAcceptedLegal(e.target.checked)}
+                    disabled={submitting}
+                  />
+                  <label
+                    htmlFor="signup-legal-consent"
+                    className="login-signup-agreement-label login-signup-agreement-copy neutral-500"
+                  >
+                    I agree to the{' '}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mail-link"
+                    >
+                      Terms
+                    </a>{' '}
+                    &amp;{' '}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mail-link"
+                    >
+                      Privacy Policy
+                    </a>
+                    .
+                  </label>
+                </div>
+              )}
               {tab === 'signin' && (
                 <button
                   type="button"
                   className="forgot-link label-small neutral-400"
-                  onClick={() => {}}
+                  onClick={handleForgotPassword}
+                  disabled={submitting}
                 >
                   Forgot password?
                 </button>
+              )}
+              {tab === 'signin' && forgotPasswordMessage && (
+                <span className="body-small neutral-600">
+                  {forgotPasswordMessage}
+                </span>
               )}
             </div>
             <div className="flex-v-12 full-width">
               <button
                 type="submit"
-                className="login-modal-submit label-medium"
-                disabled={submitting}
+                className={`login-modal-submit label-medium ${isSignupAgreementUnchecked ? 'is-signup-disabled' : ''}`}
+                disabled={isSubmitDisabled}
               >
                 <div className="login-submit-glow"></div>
                 {submitting
@@ -331,6 +417,7 @@ export default function LoginModal({
                 onClick={() => {
                   setTab(tab === 'signin' ? 'signup' : 'signin');
                   setError(null);
+                  setHasAcceptedLegal(false);
                 }}
               >
                 {tab === 'signin' ? 'Create an account' : 'I have an account'}

@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getFeatureIcon } from '../icons/feature-icons';
 import {
-  FEATURE_KEYS,
   FEATURE_LABELS,
   FEATURE_DEFINITIONS,
+  FEATURE_MODAL_ORDER,
   getFeatureExplainerCopy,
   getFeatureAnchorId,
   getFeatureValueType,
@@ -74,13 +74,6 @@ export default function ConstituencyModal({
   const [selectedFeatureKey, setSelectedFeatureKey] =
     useState<FeatureKey | null>(null);
   const { showErrorToast } = useToast();
-
-  const allFeatureKeys = [
-    ...FEATURE_KEYS.filter(
-      (featureKey) => featureKey !== 'med_house_price_24£',
-    ),
-    'med_house_price_24£',
-  ] as FeatureKey[];
 
   // Handle close with animation
   const handleClose = () => {
@@ -298,7 +291,7 @@ export default function ConstituencyModal({
     typeof rawConstituencyData === 'object' &&
     !Array.isArray(rawConstituencyData)
   ) {
-    allFeatureKeys.forEach((featureName) => {
+    FEATURE_MODAL_ORDER.forEach((featureName) => {
       const value = rawConstituencyData[featureName];
       if (value !== null && value !== undefined) {
         const bucket =
@@ -529,7 +522,7 @@ export default function ConstituencyModal({
             </div>
           )}
           <div className="constituency-modal-features-grid">
-            {allFeatureKeys.map((featureKey) => {
+            {FEATURE_MODAL_ORDER.map((featureKey) => {
               const resolved = featureMap.get(featureKey);
               const displayName = FEATURE_LABELS[featureKey] || featureKey;
               const isLoading = metadataLoading && !resolved;
@@ -586,6 +579,54 @@ export default function ConstituencyModal({
                 </div>
               );
             })}
+            <div className="constituency-modal-feature-item">
+              <div className="constituency-modal-feature-icon-pill constituency-modal-feature-icon-pill-more">
+                <div className="feature-icon">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden
+                  >
+                    <path
+                      d="M16.0416 16.0417V8.125H3.95831V16.0417C3.95831 16.9622 4.7045 17.7083 5.62498 17.7083H14.375C15.2955 17.7083 16.0416 16.9622 16.0416 16.0417Z"
+                      stroke="#24A890"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M16.2497 3.75L13.5258 7.74808"
+                      stroke="#24A890"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M8.125 11.4585H11.875"
+                      stroke="#24A890"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M5.48908 3.95158C5.54504 3.92361 5.59042 3.87823 5.61839 3.82227L5.99136 3.07635C6.09791 2.86322 6.40205 2.86322 6.50861 3.07635L6.88157 3.82227C6.90955 3.87823 6.95492 3.92361 7.01088 3.95158L7.75681 4.32455C7.96993 4.43111 7.96993 4.73524 7.75681 4.8418L7.01088 5.21476C6.95492 5.24274 6.90955 5.28811 6.88157 5.34407L6.50861 6.09C6.40205 6.30312 6.09791 6.30312 5.99136 6.09L5.61839 5.34407C5.59042 5.28811 5.54504 5.24274 5.48908 5.21476L4.74316 4.8418C4.53003 4.73524 4.53003 4.43111 4.74316 4.32455L5.48908 3.95158Z"
+                      fill="#24A890"
+                    />
+                    <path
+                      d="M9.88215 2.54385C9.95215 2.50887 10.0088 2.45215 10.0438 2.38221L10.5101 1.4498C10.6432 1.1834 11.0234 1.1834 11.1566 1.4498L11.6228 2.38221C11.6578 2.45215 11.7145 2.50887 11.7845 2.54385L12.7168 3.01005C12.9832 3.14325 12.9832 3.52342 12.7168 3.65662L11.7845 4.12282C11.7145 4.15779 11.6578 4.21452 11.6228 4.28446L11.1566 5.21687C11.0234 5.48327 10.6432 5.48327 10.5101 5.21687L10.0438 4.28446C10.0088 4.21452 9.95215 4.15779 9.88215 4.12282L8.94981 3.65662C8.6834 3.52342 8.6834 3.14325 8.94981 3.01005L9.88215 2.54385Z"
+                      fill="#24A890"
+                    />
+                  </svg>
+                </div>
+                <div className="feature-name label-small">More Features</div>
+              </div>
+              <div className="constituency-modal-feature-value constituency-modal-feature-value-soon">
+                <div className="feature-score label-small">Soon</div>
+              </div>
+            </div>
           </div>
           <div
             ref={explainerRef}

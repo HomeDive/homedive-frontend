@@ -55,7 +55,7 @@ export const FEATURE_DEFINITIONS = {
       'Built from cached OpenStreetMap green-space geometries and active residential postcode centroids, then summarised as the constituency median distance to the nearest accessible park, recreation ground, or public garden.',
   },
   violence_and_sexual_offences_p1k_py: {
-    label: "Women's Safety",
+    label: 'Female Safety',
     category: 'Safety & Environment',
     metricLabel: 'Rate metric',
     summary:
@@ -106,7 +106,7 @@ export const FEATURE_DEFINITIONS = {
     methodology: 'Calculated as school density per 10,000 residents.',
   },
   crimes_p1k_py: {
-    label: 'Crime Levels',
+    label: 'Safety Score',
     category: 'Safety & Environment',
     metricLabel: 'Rate metric',
     summary: 'Shows the overall volume of reported crime in the constituency.',
@@ -116,7 +116,7 @@ export const FEATURE_DEFINITIONS = {
       'Calculated from reported crimes per 1,000 residents per year.',
   },
   'med_house_price_24£': {
-    label: 'House Prices',
+    label: 'House Price',
     category: 'Home & Family',
     metricLabel: 'Price metric',
     summary: 'Shows the median house price for the constituency.',
@@ -270,6 +270,48 @@ export type FeatureKey = keyof typeof FEATURE_DEFINITIONS;
 export type FeatureValueType = 'Distance' | 'Price' | 'HomeDive Score';
 
 export const FEATURE_KEYS = Object.keys(FEATURE_DEFINITIONS) as FeatureKey[];
+
+export const FEATURE_MODAL_PINNED_KEYS: FeatureKey[] = [
+  'med_house_price_24£',
+  'distance_from_airport_km',
+  'distance_from_hospital_km',
+];
+
+export const FEATURE_MODAL_ORDERED_REMAINING_KEYS: FeatureKey[] = [
+  'crimes_p1k_py',
+  'school_outcomes%',
+  'naptan',
+  'gp_per_10k',
+  'broadband%',
+  'air_quality%',
+  'access_to_green_space',
+  'violence_and_sexual_offences_p1k_py',
+  'schools_per_10k',
+  'pharmacy_per_10k',
+  'dental_prac_per_10k',
+  'restaurant_per_10k',
+  'music_venues_p100k',
+  'cinemas_p100k',
+  'bars_per_10k',
+  'library_per_10k',
+  'museums_p100k',
+  'comm_art_gall_p100k',
+  'sports_facility_per_10k',
+  'lgbt_venues_p100k',
+  'rel_wor_per_10k',
+  'post_office_per_10k',
+  'clubs_per_10k',
+];
+
+export const FEATURE_MODAL_ORDER: FeatureKey[] = [
+  ...FEATURE_MODAL_PINNED_KEYS,
+  ...FEATURE_MODAL_ORDERED_REMAINING_KEYS,
+  ...FEATURE_KEYS.filter(
+    (featureKey) =>
+      !FEATURE_MODAL_PINNED_KEYS.includes(featureKey) &&
+      !FEATURE_MODAL_ORDERED_REMAINING_KEYS.includes(featureKey),
+  ),
+];
 
 export const FEATURE_LABELS = FEATURE_KEYS.reduce(
   (labels, featureKey) => {

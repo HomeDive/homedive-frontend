@@ -6,27 +6,94 @@ export default function Privacy() {
           <div className="flex-v-12">
             <div className="display-medium neutral-950">Privacy Policy</div>
             <div className="body-medium neutral-400">
-              Last updated: 2nd September, 2025
+              Last updated: 16th March, 2026
             </div>
           </div>
           <div className="flex-v-24 lhs is-740">
             <div className="flex-v-10 lhs">
+              <div className="label-medium neutral-950">Who We Are</div>
+              <div className="body-small neutral-800">
+                HomeDive is a UK-based neighbourhood and location search
+                platform. We help people explore and compare areas across the
+                UK, and we act as the data controller responsible for your
+                personal data. If you have any questions about how we handle
+                your data, contact us at{' '}
+                <a href="mailto:admin@homedive.co" className="mail-link">
+                  admin@homedive.co
+                </a>
+                .
+              </div>
+            </div>
+            <div className="flex-v-10 lhs">
+              <div className="label-medium neutral-950">What We Collect</div>
+              <div className="body-small neutral-800">
+                When you use HomeDive, we collect the following:
+                <ul className="legal-list">
+                  <li>
+                    Account information, including your name, email address, and
+                    subscription preferences when you register.
+                  </li>
+                  <li>
+                    Search and usage data, including the searches you perform,
+                    locations and areas you explore, filters you apply, and how
+                    you interact with the platform.
+                  </li>
+                  <li>
+                    Payment information when you purchase a subscription.
+                    Payment details are processed by our third-party payment
+                    provider and are not stored directly by us.
+                  </li>
+                  <li>
+                    Technical data, including your IP address, browser type,
+                    device type, and operating system, used to maintain security
+                    and reliability.
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="flex-v-10 lhs">
               <div className="label-medium neutral-950">
-                Data Collection and Usage
+                How We Use Your Data
               </div>
               <div className="body-small neutral-800">
-                HomeDive collects limited personal information in order to
-                provide and improve our services. This includes account details
-                such as your name, email address, and subscription preferences,
-                as well as payment information when you purchase a plan. We also
-                collect information about your interactions with the platform,
-                including searches you perform and areas you explore, to deliver
-                relevant results and enhance your user experience. In addition,
-                we may collect device and technical information, such as IP
-                address, browser type, and operating system, to ensure security
-                and reliability. All constituency and location data displayed
-                within HomeDive is derived from public and open data sources and
-                does not contain personally identifiable information.
+                We use your data to create and manage your account, deliver the
+                HomeDive service, process payments, and respond to any queries
+                you raise with us.
+                <br />
+                <br />
+                We also analyse search and usage data to improve the platform
+                and understand how it is used. We may produce aggregated and
+                anonymised data sets derived from user activity, including
+                search behaviour and location interest, from which no individual
+                user can be identified. This anonymised data may be used
+                internally, shared with, or sold to third parties including
+                property platforms, financial services providers, insurance
+                companies, market research organisations, and similar commercial
+                partners. No data shared or sold in this way can be traced back
+                to you as an individual.
+              </div>
+            </div>
+            <div className="flex-v-10 lhs">
+              <div className="label-medium neutral-950">
+                Our Lawful Basis for Processing
+              </div>
+              <div className="body-small neutral-800">
+                Under UK GDPR, we process your personal data on the following
+                bases:
+                <ul className="legal-list">
+                  <li>
+                    Contract, where processing is necessary to provide the
+                    service you have signed up for.
+                  </li>
+                  <li>
+                    Legitimate interests, for platform security, fraud
+                    prevention, and improving the service.
+                  </li>
+                  <li>
+                    Consent, where you have explicitly agreed at the point of
+                    registration to these practices as set out in this policy.
+                  </li>
+                </ul>
               </div>
             </div>
             <div className="flex-v-10 lhs">
@@ -35,82 +102,97 @@ export default function Privacy() {
               </div>
               <div className="body-small neutral-800">
                 HomeDive uses cookies and similar technologies to provide core
-                site functionality and to understand how the platform is used.
-                These technologies enable features such as session management
-                and preferences, and they also allow us to gather aggregated
-                analytics about performance and usage. We may use third-party
-                analytics providers to assist in this process. You can manage
-                your cookie preferences directly through your browser settings.
+                functionality, manage sessions, remember your preferences, and
+                gather analytics about how the platform is used. We may use
+                third-party analytics providers to assist with this. You can
+                manage cookie preferences through your browser settings, though
+                disabling certain cookies may affect how the platform functions.
               </div>
             </div>
             <div className="flex-v-10 lhs">
               <div className="label-medium neutral-950">Payment Processing</div>
               <div className="body-small neutral-800">
-                Payments for HomeDive subscriptions are processed by trusted
-                third-party providers such as Stripe. We do not store your full
-                payment details on our servers. Your payment information is
-                handled securely and in accordance with applicable industry
-                standards.
+                Payments are processed by trusted third-party providers. We do
+                not store your full payment details on our servers. Payment
+                information is handled securely and in accordance with
+                applicable industry standards.
               </div>
             </div>
             <div className="flex-v-10 lhs">
               <div className="label-medium neutral-950">Data Sharing</div>
               <div className="body-small neutral-800">
-                We do not sell or rent your personal information to third
-                parties. We may share data with carefully selected service
-                providers who assist us in operating the platform, including
-                payment processors, analytics partners, and cloud hosting
-                providers. These parties are bound by contractual obligations to
-                use your information only as necessary to support HomeDive. We
-                may also disclose personal data if required by law or in
-                response to valid legal requests.
+                We do not sell your personal data. We may share your data with
+                third-party service providers who assist in operating the
+                platform, including payment processors, analytics partners, and
+                cloud hosting providers. These parties are contractually
+                required to use your data only as necessary to support HomeDive.
+                <br />
+                <br />
+                We may also disclose personal data where required by law or in
+                response to a valid request from a regulatory authority.
+                Aggregated and anonymised data, which contains no personally
+                identifiable information, is not subject to the same
+                restrictions and may be shared or sold as described above.
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div className="label-medium neutral-950">User Rights</div>
+              <div className="label-medium neutral-950">Data Retention</div>
               <div className="body-small neutral-800">
-                You have the right to access, update, and request deletion of
-                your personal information. You may also object to certain types
-                of processing, or request that we provide your data in a
-                portable format where technically feasible. Requests can be made
-                by contacting us at{' '}
-                <a href="mailto:privacy@homedive.co" className="mail-link">
-                  privacy@homedive.co
+                We retain your personal data for as long as your account remains
+                active. If you delete your account, we will remove your personal
+                data within 30 days, except where retention is required for
+                legal or regulatory reasons. Anonymised and aggregated data is
+                retained indefinitely and is not subject to deletion requests,
+                as it cannot be linked to any individual.
+              </div>
+            </div>
+            <div className="flex-v-10 lhs">
+              <div className="label-medium neutral-950">Your Rights</div>
+              <div className="body-small neutral-800">
+                Under UK GDPR, you have the right to access the personal data we
+                hold about you, request correction of inaccurate data, request
+                deletion of your data, object to or restrict certain types of
+                processing, and request your data in a portable format where
+                technically feasible.
+                <br />
+                <br />
+                To exercise any of these rights, contact us at{' '}
+                <a href="mailto:admin@homedive.co" className="mail-link">
+                  admin@homedive.co
                 </a>
-                . We will respond to all valid requests in accordance with
-                applicable data protection laws, including the UK GDPR.
+                . We will respond within 30 days. You also have the right to
+                lodge a complaint with the Information Commissioner's Office at
+                ico.org.uk.
               </div>
             </div>
             <div className="flex-v-10 lhs">
               <div className="label-medium neutral-950">Security</div>
               <div className="body-small neutral-800">
-                We take the security of your data seriously and implement
-                reasonable technical and organisational measures to protect it.
-                While we work to safeguard your information, no system is
-                completely secure, and we cannot guarantee absolute protection
-                against unauthorised access or use.
+                We implement reasonable technical and organisational measures to
+                protect your data. No system is completely secure, and we cannot
+                guarantee absolute protection against unauthorised access. We
+                will notify you in accordance with our legal obligations in the
+                event of a data breach.
               </div>
             </div>
             <div className="flex-v-10 lhs">
               <div className="label-medium neutral-950">
-                Changes to this Policy
+                Changes to This Policy
               </div>
               <div className="body-small neutral-800">
-                We may update this Privacy Policy from time to time to reflect
-                changes in our practices, technology, or legal requirements. If
-                material updates are made, we will notify you by email or
-                through a notice on our platform. Your continued use of HomeDive
-                following any update constitutes acceptance of the revised
-                policy.
+                We may update this Privacy Policy from time to time. Where
+                changes are material, we will notify you by email or via a
+                notice on the platform. Continued use of HomeDive following any
+                update constitutes acceptance of the revised policy.
               </div>
             </div>
             <div className="flex-v-10 lhs">
-              <div className="label-medium neutral-950">Contact Us</div>
+              <div className="label-medium neutral-950">Contact</div>
               <div className="body-small neutral-800">
-                If you have any questions or concerns about this Privacy Policy
-                or our data practices, please contact us at{' '}
-                <a href="mailto:privacy@homedive.co" className="mail-link">
-                  privacy@homedive.co
+                For any questions or requests relating to this Privacy Policy,
+                contact us at{' '}
+                <a href="mailto:admin@homedive.co" className="mail-link">
+                  admin@homedive.co
                 </a>
                 .
               </div>
