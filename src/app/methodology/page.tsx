@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import '../../styles/components/our-story.css';
 import {
   FEATURE_DEFINITIONS,
   FEATURE_MODAL_ORDER,
@@ -82,27 +81,37 @@ export default function MethodologyPage() {
           <div className="methodology-flex">
             <div className="flex-v-16 methodology-intro">
               <div className="flex-v-16">
-                <div className="methodology-intro-media">
-                  <div className="our-story-img-wrapper">
-                    <div className="our-story-img-frame is-left">
-                      <img
-                        src="/assets/hen-img.png"
-                        alt="Hen"
-                        className="our-story-img"
-                      />
+                <div className="methodology-header-wrapper">
+                  <div className="methodology-header-inside" aria-hidden="true">
+                    <div className="flex-h-4">
+                      <div className="flex-v-4">
+                        <div className="method-img-block method-img-block-79">
+                          79
+                        </div>
+                        <div className="method-img-block method-img-block-93">
+                          93
+                        </div>
+                        <div className="method-img-block method-img-block-36">
+                          36
+                        </div>
+                      </div>
+                      <div className="flex-v-4">
+                        <div className="method-img-block method-img-block-98">
+                          98
+                        </div>
+                        <div className="method-img-block method-img-block-14">
+                          14
+                        </div>
+                        <div className="method-img-block method-img-block-45">
+                          45
+                        </div>
+                      </div>
                     </div>
-                    <div className="our-story-logo-wrapper">
+                    <div className="method-img-wrap">
                       <img
-                        src="/assets/our-story-icon.svg"
-                        alt="HomeDive Logo"
-                        className="our-story-logo-icon"
-                      />
-                    </div>
-                    <div className="our-story-img-frame is-right">
-                      <img
-                        src="/assets/jack-img.png"
-                        alt="Jack"
-                        className="our-story-img"
+                        src="/HQ-images/E14001081_HQ.webp"
+                        alt="Battersea"
+                        className="method-img-wrap-image"
                       />
                     </div>
                   </div>
@@ -128,8 +137,48 @@ export default function MethodologyPage() {
             <div className="methodology-divider" aria-hidden="true" />
 
             <div className="flex-v-16 methodology-feature-section methodology-feature-section--left">
-              <div className="display-small neutral-950 methodology-section-heading">
-                Feature Explanations
+              <div className="flex-v-10 lhs methodology-section-heading-row">
+                <div className="method-icon-wrap" aria-hidden="true">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M3.75 5.75V15.25C3.75 16.3546 4.64543 17.25 5.75 17.25H19.25"
+                      stroke="#5D5D5D"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M18 19V15.5L20.25 17.25L18 19Z"
+                      stroke="#5D5D5D"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M8.25 7.25H16.75"
+                      stroke="#5D5D5D"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M8.25 12.25H13.25"
+                      stroke="#5D5D5D"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <div className="display-x-small neutral-950 methodology-section-heading">
+                  Feature Explanations
+                </div>
               </div>
               <div className="methodology-feature-list">
                 {FEATURE_MODAL_ORDER.map((featureKey) => {
@@ -142,53 +191,16 @@ export default function MethodologyPage() {
                       id={anchorId}
                       className="methodology-feature-row"
                     >
-                      <div className="methodology-feature-heading-row">
-                        <a
-                          href={`#${anchorId}`}
-                          className="methodology-feature-anchor"
-                          aria-label={`Link to ${definition.label}`}
-                        >
+                      <div className="flex-v-10 lhs methodology-feature-content">
+                        <div className="flex-h-16 lhs methodology-feature-heading-row">
                           <h2 className="heading-small neutral-950 methodology-feature-title">
                             {definition.label}
                           </h2>
-                          <svg
-                            className="methodology-feature-anchor-icon"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            aria-hidden
-                          >
-                            <path
-                              d="M6.00008 10L10.0001 6"
-                              stroke="currentColor"
-                              strokeWidth="1.25"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <path
-                              d="M6.66675 4H11.3334V8.66667"
-                              stroke="currentColor"
-                              strokeWidth="1.25"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <path
-                              d="M10 12H5.33333C4.59695 12 4 11.403 4 10.6667V6"
-                              stroke="currentColor"
-                              strokeWidth="1.25"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </a>
-                        <div className="label-x-small methodology-feature-type">
-                          {definition.metricLabel}
+                          <div className="label-x-small methodology-feature-type">
+                            {definition.metricLabel}
+                          </div>
                         </div>
-                      </div>
-                      <div className="methodology-feature-copy">
-                        <p className="body-small neutral-800">
+                        <p className="body-small neutral-600 methodology-feature-description">
                           {FEATURE_EXPLANATIONS[featureKey]}
                         </p>
                       </div>
