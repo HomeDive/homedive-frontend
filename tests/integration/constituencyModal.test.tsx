@@ -217,7 +217,7 @@ describe('ConstituencyModal integration', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Show explainer for House Prices',
+        name: 'Show explainer for House Price',
       }),
     );
 
@@ -226,7 +226,7 @@ describe('ConstituencyModal integration', () => {
       screen.getByText(/Displayed as a raw price in pounds\./),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Open methodology for House Prices' }),
+      screen.getByRole('link', { name: 'Open methodology for House Price' }),
     ).toHaveAttribute('href', '/methodology#feature-med-house-price-24');
   });
 

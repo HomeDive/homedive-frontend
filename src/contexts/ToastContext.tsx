@@ -11,7 +11,7 @@ import { SavedResult } from './SavedItemsContext';
 
 interface ToastState {
   id: string;
-  type: 'save' | 'unsave' | 'error';
+  type: 'save' | 'unsave' | 'error' | 'success';
   result?: SavedResult;
   onUndo?: () => void;
   message?: string;
@@ -25,6 +25,7 @@ interface ToastContextType {
     onUndo?: () => void,
   ) => void;
   showErrorToast: (message: string) => void;
+  showSuccessToast: (message: string) => void;
   toasts: ToastState[];
   removeToast: (id: string) => void;
   forceExitToast: (id: string) => void;
@@ -39,17 +40,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     result: SavedResult;
     onUndo?: () => void;
   } | null>(null);
-  const pendingErrorRef = useRef<string | null>(null);
+  const pendingMessageRef = useRef<{
+    type: 'error' | 'success';
+    message: string;
+  } | null>(null);
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => {
       const filtered = prev.filter((t) => t.id !== id);
       if (filtered.length === 0) {
-        if (pendingErrorRef.current) {
-          const message = pendingErrorRef.current;
-          pendingErrorRef.current = null;
-          const newId = `error-${Date.now()}-${Math.random()}`;
-          return [{ id: newId, type: 'error' as const, message }];
+        if (pendingMessageRef.current) {
+          const pending = pendingMessageRef.current;
+          pendingMessageRef.current = null;
+          const newId = `${pending.type}-${Date.now()}-${Math.random()}`;
+          return [{ id: newId, type: pending.type, message: pending.message }];
         }
         if (pendingToastRef.current) {
           const pending = pendingToastRef.current;
@@ -94,7 +98,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => {
       if (prev.length > 0) {
         const updated = prev.map((t) => ({ ...t, shouldExit: true }));
-        pendingErrorRef.current = message;
+        pendingMessageRef.current = { type: 'error', message };
         return updated;
       }
       const id = `error-${Date.now()}-${Math.random()}`;
@@ -102,9 +106,28 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const showSuccessToast = useCallback((message: string) => {
+    setToasts((prev) => {
+      if (prev.length > 0) {
+        const updated = prev.map((t) => ({ ...t, shouldExit: true }));
+        pendingMessageRef.current = { type: 'success', message };
+        return updated;
+      }
+      const id = `success-${Date.now()}-${Math.random()}`;
+      return [{ id, type: 'success', message }];
+    });
+  }, []);
+
   return (
     <ToastContext.Provider
-      value={{ showToast, showErrorToast, toasts, removeToast, forceExitToast }}
+      value={{
+        showToast,
+        showErrorToast,
+        showSuccessToast,
+        toasts,
+        removeToast,
+        forceExitToast,
+      }}
     >
       {children}
     </ToastContext.Provider>

@@ -22,7 +22,7 @@
   flex-direction: column;
   align-items: flex-start;
   border-radius: 6px;
-  background: #FFF;
+  background: #fff;
   box-shadow:
     0 0 0 0.735px rgba(0, 0, 0, 0.02),
     0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04),
@@ -36,7 +36,7 @@
   gap: 12px;
   align-self: stretch;
   border-radius: 4px;
-  background: var(--neutral-50, #F6F6F6);
+  background: var(--neutral-50, #f6f6f6);
 }
 
 .method-img-block {
@@ -47,10 +47,7 @@
   align-items: center;
   justify-content: center;
   color: var(--neutral-0, #ffffff);
-  font-family:
-    'SF Pro Text',
-    'SF Pro Display',
-    sans-serif;
+  font-family: 'SF Pro Text', 'SF Pro Display', sans-serif;
   font-size: 8px;
   font-style: normal;
   font-weight: 500;
@@ -59,27 +56,27 @@
 }
 
 .method-img-block-79 {
-  background: #1B8675;
+  background: #1b8675;
 }
 
 .method-img-block-93 {
-  background: #19564E;
+  background: #19564e;
 }
 
 .method-img-block-36 {
-  background: #6D6D6D;
+  background: #6d6d6d;
 }
 
 .method-img-block-98 {
-  background: #19564E;
+  background: #19564e;
 }
 
 .method-img-block-14 {
-  background: #C0392B;
+  background: #c0392b;
 }
 
 .method-img-block-45 {
-  background: #40C4AA;
+  background: #40c4aa;
 }
 
 .method-img-wrap {
@@ -91,7 +88,7 @@
   justify-content: center;
   align-items: center;
   border-radius: 5px;
-  background: #FFF;
+  background: #fff;
   box-shadow:
     0 0 0 0.735px rgba(0, 0, 0, 0.02),
     0 1.47px 4.41px 0 rgba(0, 0, 0, 0.04),
@@ -181,8 +178,8 @@
   justify-content: center;
   align-items: center;
   border-radius: 6px;
-  border: 1px solid var(--neutral-100, #E7E7E7);
-  background: var(--neutral-50, #F6F6F6);
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-50, #f6f6f6);
   flex-shrink: 0;
 }
 
@@ -192,8 +189,8 @@
   justify-content: center;
   align-items: center;
   border-radius: 999px;
-  background: var(--brand-500, #24A890);
-  color: var(--brand-50, #F1FCF8);
+  background: var(--brand-500, #24a890);
+  color: var(--brand-50, #f1fcf8);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;

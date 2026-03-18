@@ -9,12 +9,20 @@ const {
   mockForceClose,
   mockUseAuth,
   mockUseLoginModal,
+  mockResetPasswordForEmail,
+  mockUpdateUser,
+  mockSupabaseSignOut,
+  mockShowSuccessToast,
 } = vi.hoisted(() => ({
   mockSignIn: vi.fn(),
   mockSignUp: vi.fn(),
   mockForceClose: vi.fn(),
   mockUseAuth: vi.fn(),
   mockUseLoginModal: vi.fn(),
+  mockResetPasswordForEmail: vi.fn(),
+  mockUpdateUser: vi.fn(),
+  mockSupabaseSignOut: vi.fn(),
+  mockShowSuccessToast: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -29,11 +37,32 @@ vi.mock('@/contexts/LoginModalContext', () => ({
   useLoginModal: () => mockUseLoginModal(),
 }));
 
+vi.mock('@/contexts/ToastContext', () => ({
+  useToast: () => ({
+    showSuccessToast: mockShowSuccessToast,
+  }),
+}));
+
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({
+    auth: {
+      resetPasswordForEmail: mockResetPasswordForEmail,
+      updateUser: mockUpdateUser,
+      signOut: mockSupabaseSignOut,
+    },
+  }),
+}));
+
 describe('LoginModal integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSignIn.mockResolvedValue({ error: null });
     mockSignUp.mockResolvedValue({ error: null });
+    mockResetPasswordForEmail.mockResolvedValue({ error: null });
+    mockUpdateUser.mockResolvedValue({ error: null });
+    mockSupabaseSignOut.mockResolvedValue({ error: null });
+    mockShowSuccessToast.mockReset();
+    window.location.hash = '';
     mockUseAuth.mockReturnValue({
       signIn: mockSignIn,
       signUp: mockSignUp,
@@ -146,5 +175,64 @@ describe('LoginModal integration', () => {
         'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.',
       ),
     ).not.toBeInTheDocument();
+  });
+
+  it('requests a password reset email from the sign in tab', async () => {
+    render(<LoginModal isOpen onClose={() => undefined} initialTab="signin" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }));
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'jack@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+
+    await waitFor(() => {
+      expect(mockResetPasswordForEmail).toHaveBeenCalledWith(
+        'jack@example.com',
+        {
+          redirectTo: window.location.origin,
+        },
+      );
+    });
+    expect(
+      screen.getByText('Check your email for a password reset link.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows an error when forgot password is clicked without an email', async () => {
+    render(<LoginModal isOpen onClose={() => undefined} initialTab="signin" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+
+    expect(
+      await screen.findByText('Please enter your email.'),
+    ).toBeInTheDocument();
+    expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  it('resets password from a recovery link and returns to sign in', async () => {
+    window.location.hash = '#type=recovery&access_token=test-token';
+    render(<LoginModal isOpen onClose={() => undefined} initialTab="signin" />);
+
+    expect(await screen.findByText('Reset your password')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'Password1!' },
+    });
+    fireEvent.change(screen.getByLabelText('Confirm new password'), {
+      target: { value: 'Password1!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reset password' }));
+
+    await waitFor(() => {
+      expect(mockUpdateUser).toHaveBeenCalledWith({
+        password: 'Password1!',
+      });
+      expect(mockShowSuccessToast).toHaveBeenCalledWith(
+        'Password changed successfully',
+      );
+      expect(mockSupabaseSignOut).toHaveBeenCalled();
+    });
+    expect(screen.getByText('Sign in to HomeDive')).toBeInTheDocument();
   });
 });

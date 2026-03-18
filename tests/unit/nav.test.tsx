@@ -9,7 +9,10 @@ const mocks = vi.hoisted(() => ({
   closeLogin: vi.fn(),
   signOut: vi.fn(),
   showErrorToast: vi.fn(),
+  showSuccessToast: vi.fn(),
   loggerError: vi.fn(),
+  signInWithPassword: vi.fn(),
+  updateUser: vi.fn(),
 }));
 
 let authState = {
@@ -69,6 +72,7 @@ vi.mock('@/contexts/SavedItemsContext', () => ({
 vi.mock('@/contexts/ToastContext', () => ({
   useToast: () => ({
     showErrorToast: mocks.showErrorToast,
+    showSuccessToast: mocks.showSuccessToast,
   }),
 }));
 
@@ -85,6 +89,15 @@ vi.mock('@/components/ui/LoginModal', () => ({
   default: () => null,
 }));
 
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({
+    auth: {
+      signInWithPassword: mocks.signInWithPassword,
+      updateUser: mocks.updateUser,
+    },
+  }),
+}));
+
 describe('Nav', () => {
   beforeEach(() => {
     authState = {
@@ -99,7 +112,12 @@ describe('Nav', () => {
     mocks.closeLogin.mockReset();
     mocks.signOut.mockReset();
     mocks.showErrorToast.mockReset();
+    mocks.showSuccessToast.mockReset();
     mocks.loggerError.mockReset();
+    mocks.signInWithPassword.mockReset();
+    mocks.updateUser.mockReset();
+    mocks.signInWithPassword.mockResolvedValue({ error: null });
+    mocks.updateUser.mockResolvedValue({ error: null });
     vi.stubGlobal('fetch', vi.fn());
   });
 
@@ -201,5 +219,75 @@ describe('Nav', () => {
       ).not.toBeInTheDocument();
     });
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('updates password from the profile modal', async () => {
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Change password',
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('Current password'), {
+      target: { value: 'CurrentPassword1!' },
+    });
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'NewPassword1!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update password' }));
+
+    await waitFor(() => {
+      expect(mocks.signInWithPassword).toHaveBeenCalledWith({
+        email: 'jack@example.com',
+        password: 'CurrentPassword1!',
+      });
+      expect(mocks.updateUser).toHaveBeenCalledWith({
+        password: 'NewPassword1!',
+      });
+    });
+
+    expect(mocks.showSuccessToast).toHaveBeenCalledWith(
+      'Password changed successfully',
+    );
+    expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument();
+  });
+
+  it('shows an error toast when current password is incorrect', async () => {
+    mocks.signInWithPassword.mockResolvedValueOnce({
+      error: { message: 'failure' },
+    });
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Change password',
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('Current password'), {
+      target: { value: 'wrong-password' },
+    });
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'NewPassword1!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update password' }));
+
+    await waitFor(() => {
+      expect(mocks.showErrorToast).toHaveBeenCalledWith(
+        'Current password is incorrect',
+      );
+    });
+    expect(
+      screen.getByRole('button', {
+        name: 'Update password',
+      }),
+    ).toBeInTheDocument();
   });
 });

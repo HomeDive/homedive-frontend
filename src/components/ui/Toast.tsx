@@ -3,7 +3,7 @@
 import { useEffect, useState, useImperativeHandle, forwardRef } from 'react';
 
 interface ToastProps {
-  type: 'save' | 'unsave' | 'error';
+  type: 'save' | 'unsave' | 'error' | 'success';
   result?: {
     constituencyName: string;
     constituency_code: string;
@@ -133,6 +133,35 @@ export const Toast = forwardRef<ToastHandle, ToastProps>(
             <span className="label-small" style={{ color: '#710E21' }}>
               {message}
             </span>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === 'success') {
+      return (
+        <div
+          className={`success-toast ${isVisible && !isExiting ? 'visible' : ''} ${
+            isExiting ? 'exiting' : ''
+          }`}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+            >
+              <path
+                d="M6.66675 9.99984L9.16675 12.4998L13.3334 8.33317M17.7084 9.99984C17.7084 14.257 14.2573 17.7082 10.0001 17.7082C5.74289 17.7082 2.29175 14.257 2.29175 9.99984C2.29175 5.74264 5.74289 2.2915 10.0001 2.2915C14.2573 2.2915 17.7084 5.74264 17.7084 9.99984Z"
+                stroke="#24A890"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="label-small brand-800">{message}</span>
           </div>
         </div>
       );

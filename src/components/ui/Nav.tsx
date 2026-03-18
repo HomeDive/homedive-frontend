@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { pillWidths } from '../../lib/constants';
@@ -11,6 +11,7 @@ import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useSavedItems } from '@/contexts/SavedItemsContext';
 import { useToast } from '@/contexts/ToastContext';
 import { logger } from '@/lib/logger';
+import { createClient } from '@/lib/supabase/client';
 import LoginModal from './LoginModal';
 
 const STRIPE_MANAGEMENT_PORTAL_API_PATH = '/api/stripe/management-portal';
@@ -25,7 +26,8 @@ export default function Nav() {
   const { user, userLevel, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const { savedItems } = useSavedItems();
-  const { showErrorToast } = useToast();
+  const { showErrorToast, showSuccessToast } = useToast();
+  const supabase = useMemo(() => createClient(), []);
   const isSignedIn = !!user;
   const canManageSubscription = userLevel === 'tier_c' || userLevel === 'admin';
   const [initialModalTab, setInitialModalTab] = useState<'signin' | 'signup'>(
@@ -35,6 +37,10 @@ export default function Nav() {
   const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
   const [isOpeningManagementPortal, setIsOpeningManagementPortal] =
     useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [profileModalPosition, setProfileModalPosition] = useState<{
     top: number;
@@ -107,6 +113,10 @@ export default function Nav() {
     setIsProfileModalOpen(false);
     setIsProfileModalClosing(false);
     setProfileModalPosition(null);
+    setIsChangingPassword(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setIsUpdatingPassword(false);
   };
 
   const closeProfileModal = () => {
@@ -120,6 +130,44 @@ export default function Nav() {
   const handleSignOut = async () => {
     closeProfileModalImmediately();
     await signOut();
+  };
+
+  const handleChangePasswordSubmit = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
+    e.preventDefault();
+    if (!user?.email || isUpdatingPassword) {
+      return;
+    }
+    if (!currentPassword || !newPassword) {
+      showErrorToast('Enter your current and new password');
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword,
+    });
+    if (signInError) {
+      setIsUpdatingPassword(false);
+      showErrorToast('Current password is incorrect');
+      return;
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+    setIsUpdatingPassword(false);
+    if (updateError) {
+      showErrorToast('Unable to update password');
+      return;
+    }
+
+    setCurrentPassword('');
+    setNewPassword('');
+    setIsChangingPassword(false);
+    showSuccessToast('Password changed successfully');
   };
 
   // Define the main navigation routes
@@ -210,6 +258,20 @@ export default function Nav() {
   }, [activeRoute]);
 
   useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.slice(1));
+    const queryParams = new URLSearchParams(window.location.search);
+    const hasRecoveryHint =
+      hashParams.get('type') === 'recovery' ||
+      queryParams.get('type') === 'recovery' ||
+      hashParams.has('access_token') ||
+      queryParams.has('access_token');
+    if (!isSignedIn && hasRecoveryHint) {
+      setInitialModalTab('signin');
+      openLogin(true);
+    }
+  }, [isSignedIn, openLogin]);
+
+  useEffect(() => {
     if (!isSignedIn) {
       if (profileModalCloseTimeoutRef.current !== null) {
         window.clearTimeout(profileModalCloseTimeoutRef.current);
@@ -218,6 +280,10 @@ export default function Nav() {
       setIsProfileModalOpen(false);
       setIsProfileModalClosing(false);
       setProfileModalPosition(null);
+      setIsChangingPassword(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setIsUpdatingPassword(false);
     }
   }, [isSignedIn]);
 
@@ -368,6 +434,84 @@ export default function Nav() {
                     Copied!
                   </span>
                 </button>
+                {isChangingPassword ? (
+                  <form
+                    className="flex-v-10 full-width lhs"
+                    onSubmit={(e) => {
+                      void handleChangePasswordSubmit(e);
+                    }}
+                  >
+                    <div className="flex-v-6 lhs full-width">
+                      <label
+                        htmlFor="profile-current-password"
+                        className="label-small neutral-800"
+                      >
+                        Current password
+                      </label>
+                      <input
+                        id="profile-current-password"
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className="profile-password-input"
+                        autoComplete="current-password"
+                        disabled={isUpdatingPassword}
+                      />
+                    </div>
+                    <div className="flex-v-6 lhs full-width">
+                      <label
+                        htmlFor="profile-new-password"
+                        className="label-small neutral-800"
+                      >
+                        New password
+                      </label>
+                      <input
+                        id="profile-new-password"
+                        type="password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="profile-password-input"
+                        autoComplete="new-password"
+                        disabled={isUpdatingPassword}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="signout-button"
+                      disabled={isUpdatingPassword}
+                    >
+                      <span className="label-small neutral-950">
+                        {isUpdatingPassword
+                          ? 'Updating password...'
+                          : 'Update password'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="signout-button"
+                      onClick={() => {
+                        setIsChangingPassword(false);
+                        setCurrentPassword('');
+                        setNewPassword('');
+                        setIsUpdatingPassword(false);
+                      }}
+                    >
+                      <span className="label-small neutral-950">Cancel</span>
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    className="signout-button"
+                    onClick={() => {
+                      setIsChangingPassword(true);
+                    }}
+                  >
+                    <span className="label-small neutral-950">
+                      Change password
+                    </span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="signout-button"
