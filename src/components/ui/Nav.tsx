@@ -272,6 +272,24 @@ export default function Nav() {
   }, [isSignedIn, openLogin]);
 
   useEffect(() => {
+    const handleOpenSignupModal = () => {
+      setInitialModalTab('signup');
+      openLogin();
+    };
+
+    window.addEventListener(
+      'homedive:open-signup-modal',
+      handleOpenSignupModal,
+    );
+    return () => {
+      window.removeEventListener(
+        'homedive:open-signup-modal',
+        handleOpenSignupModal,
+      );
+    };
+  }, [openLogin]);
+
+  useEffect(() => {
     if (!isSignedIn) {
       if (profileModalCloseTimeoutRef.current !== null) {
         window.clearTimeout(profileModalCloseTimeoutRef.current);

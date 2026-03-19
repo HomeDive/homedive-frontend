@@ -41,7 +41,9 @@ test('search flow works with mocked backend APIs', async ({ page }) => {
     .locator('textarea.search-input')
     .fill('Find affordable constituencies near airports');
   await page.locator('.submit-search-button').click();
-  await page.getByText('Try a search, no account needed').waitFor();
+  await page
+    .getByText('Or explore one of our curated searches below.')
+    .waitFor();
   await page.getByRole('link', { name: 'Social Butterfly' }).click();
 
   await expect(page).toHaveURL(/\/search\/search-e2e-1$/);
