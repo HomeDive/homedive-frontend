@@ -418,6 +418,29 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isPersonaModalOpen) {
+        setIsPersonaModalOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isPersonaModalOpen]);
+
+  useEffect(() => {
+    const handleClosePersonaModal = () => setIsPersonaModalOpen(false);
+    window.addEventListener(
+      'homedive:close-persona-modal',
+      handleClosePersonaModal,
+    );
+    return () =>
+      window.removeEventListener(
+        'homedive:close-persona-modal',
+        handleClosePersonaModal,
+      );
+  }, []);
+
   // Typing animation effect
   useEffect(() => {
     if (!isPlaceholderTyping || isInputFocused) return;
