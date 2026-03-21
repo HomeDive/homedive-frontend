@@ -30,7 +30,7 @@ const PERSONA_QUERIES = {
   countryBumpkin:
     'Ready to retire somewhere quieter with clean air, green space and good broadband',
   calmSeeker:
-    'I want somewhere with low crime, easy pharmacy access and a hospital close by',
+    'I want somewhere with high safety levels, easy pharmacy access and a hospital close by',
   cultureVulture:
     'Looking for somewhere with museums, galleries, restaurants and a buzzing food scene',
 } as const;
@@ -681,7 +681,7 @@ export default function Home() {
                 </svg>
                 <span className="label-small neutral-800">
                   Try searching for specific features like 'good schools' or
-                  'low crime areas.'
+                  'high safety levels.'
                 </span>
               </div>
             </div>

@@ -18,7 +18,7 @@ describe('Compare page integration', () => {
           ok: true,
           json: async () => ({
             metadata: {
-              'air_quality%': {
+              air_quality: {
                 raw: 55,
                 bucket: 'Good',
                 homediveScore: 64,
@@ -38,7 +38,7 @@ describe('Compare page integration', () => {
           ok: true,
           json: async () => ({
             metadata: {
-              'air_quality%': {
+              air_quality: {
                 raw: 24,
                 bucket: 'Average',
                 homediveScore: 28,

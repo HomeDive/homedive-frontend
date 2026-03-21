@@ -16,7 +16,7 @@ describe('useExtractFeatures', () => {
         return {
           ok: true,
           json: async () => ({
-            extractedFeatures: { extracted_features: ['school_outcomes%'] },
+            extractedFeatures: { extracted_features: ['school_outcomes'] },
           }),
         } as Response;
       }),

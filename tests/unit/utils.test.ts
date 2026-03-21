@@ -50,7 +50,7 @@ describe('utils', () => {
               bucket: 'Average',
             },
             {
-              featureKey: 'air_quality%',
+              featureKey: 'air_quality',
               raw: 55,
               bucket: 'Good',
               homediveScore: 64,

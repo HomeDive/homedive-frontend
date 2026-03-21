@@ -19,9 +19,9 @@ export const pillWidths = {
 
 // Placeholder examples for search input
 export const placeholderExamples = [
-  "I'm looking for a detached house somewhere leafy and quiet. I'd like the crime levels to be super low and to be within 1 hour of a major airport. Our budget is about £400k, but could stretch to £450k for the perfect area.",
+  "I'm looking for a detached house somewhere leafy and quiet. I'd like the safety levels to be really high and to be within 1 hour of a major airport. Our budget is about £400k, but could stretch to £450k for the perfect area.",
   "I need somewhere with excellent schools and good transport links to central London. Air quality is really important to us, and we'd prefer an area that feels safe for evening walks.",
-  'I travel frequently for work so need to be within reasonable distance of an airport. Also looking for good broadband speeds and green space for weekend runs. Crime levels should be low.',
+  'I travel frequently for work so need to be within reasonable distance of an airport. Also looking for good broadband speeds and green space for weekend runs. Safety levels should be high.',
 ];
 
 // Loading text for search animation

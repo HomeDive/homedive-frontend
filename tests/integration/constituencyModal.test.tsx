@@ -31,7 +31,7 @@ const constituencyWithRequestedFeature = {
   displayName: 'Test & Place',
   features: [
     {
-      name: 'air_quality%',
+      name: 'air_quality',
       displayName: 'Air Quality',
       displayValue: '55.0',
       bucket: 'Good',
@@ -146,7 +146,7 @@ describe('ConstituencyModal integration', () => {
           json: async () => ({
             metadata: {
               constituency_code: 'E14001334',
-              'air_quality%': {
+              air_quality: {
                 raw: 55,
                 bucket: 'Good',
                 homediveScore: 64,

@@ -65,7 +65,7 @@ export const FEATURE_DEFINITIONS = {
     methodology:
       'Calculated from reported violent and sexual offences per 1,000 residents per year.',
   },
-  'broadband%': {
+  broadband: {
     label: 'Broadband Coverage',
     category: 'Connections',
     metricLabel: 'Coverage metric',
@@ -76,7 +76,7 @@ export const FEATURE_DEFINITIONS = {
     methodology:
       'Based on the share of properties with good broadband coverage in the constituency.',
   },
-  'air_quality%': {
+  air_quality: {
     label: 'Clean Air',
     category: 'Safety & Environment',
     metricLabel: 'Environmental score',
@@ -86,7 +86,7 @@ export const FEATURE_DEFINITIONS = {
     methodology:
       'Built from the air quality dataset used in the HomeDive data pipeline and aggregated to constituency level.',
   },
-  'school_outcomes%': {
+  school_outcomes: {
     label: 'School Performance',
     category: 'Home & Family',
     metricLabel: 'Performance score',
@@ -105,15 +105,15 @@ export const FEATURE_DEFINITIONS = {
     readingHint: 'Higher values mean more schools per 10,000 residents.',
     methodology: 'Calculated as school density per 10,000 residents.',
   },
-  crimes_p1k_py: {
-    label: 'Safety Score',
+  safety_level: {
+    label: 'Safety Level',
     category: 'Safety & Environment',
-    metricLabel: 'Rate metric',
-    summary: 'Shows the overall volume of reported crime in the constituency.',
-    readingHint:
-      'Lower values mean fewer reported crimes per 1,000 people each year.',
+    metricLabel: 'Relative score',
+    summary:
+      'Shows an overall safety level derived from police-recorded crime rates in the constituency.',
+    readingHint: 'Higher values mean a stronger overall safety level.',
     methodology:
-      'Calculated from reported crimes per 1,000 residents per year.',
+      'Built from reported crimes per 1,000 residents per year, then rescaled so higher values indicate safer constituencies.',
   },
   'med_house_price_24£': {
     label: 'House Price',
@@ -278,12 +278,12 @@ export const FEATURE_MODAL_PINNED_KEYS: FeatureKey[] = [
 ];
 
 export const FEATURE_MODAL_ORDERED_REMAINING_KEYS: FeatureKey[] = [
-  'crimes_p1k_py',
-  'school_outcomes%',
+  'safety_level',
+  'school_outcomes',
   'naptan',
   'gp_per_10k',
-  'broadband%',
-  'air_quality%',
+  'broadband',
+  'air_quality',
   'access_to_green_space',
   'violence_and_sexual_offences_p1k_py',
   'schools_per_10k',

@@ -1,13 +1,13 @@
 const MOCK_EXTRACT_FEATURES_CACHE: Record<string, Record<string, unknown>> = {
   'Green space and good air quality': {
-    extracted_features: ['access_to_green_space', 'air_quality%'],
+    extracted_features: ['access_to_green_space', 'air_quality'],
   },
 };
 
 const DEFAULT_EXTRACT_FEATURES: Record<string, unknown> = {
   extracted_features: [
     'clubs_per_10k',
-    'air_quality%',
+    'air_quality',
     'music_venues_p100k',
     'cinemas_p100k',
   ],
@@ -42,7 +42,7 @@ const MOCK_SEARCH_CACHE: Record<
       'E14001586',
       'E14001186',
     ],
-    extracted_features_key_list: ['access_to_green_space', 'air_quality%'],
+    extracted_features_key_list: ['access_to_green_space', 'air_quality'],
   },
 };
 
@@ -123,7 +123,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 0.93,
           bucket: 'Poor',
         },
@@ -148,7 +148,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 4.72,
           bucket: 'Poor',
         },
@@ -173,7 +173,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 9.52,
           bucket: 'Poor',
         },
@@ -198,7 +198,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 66.57,
           bucket: 'Outstanding',
         },
@@ -223,7 +223,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 2.59,
           bucket: 'Poor',
         },
@@ -248,7 +248,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 6.71,
           bucket: 'Poor',
         },
@@ -273,7 +273,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Great',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 65.27,
           bucket: 'Outstanding',
         },
@@ -298,7 +298,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 71.1,
           bucket: 'Outstanding',
         },
@@ -323,7 +323,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Outstanding',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 78.65,
           bucket: 'Outstanding',
         },
@@ -348,7 +348,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
           bucket: 'Great',
         },
         {
-          featureKey: 'air_quality%',
+          featureKey: 'air_quality',
           raw: 55.36,
           bucket: 'Great',
         },
@@ -367,7 +367,7 @@ export const DEFAULT_SEARCH_RESPONSE = {
   ],
   extractedFeatures: [
     'clubs_per_10k',
-    'air_quality%',
+    'air_quality',
     'music_venues_p100k',
     'cinemas_p100k',
   ],
@@ -382,11 +382,11 @@ const MOCK_METADATA_DEFAULTS: Record<
   distance_from_hospital_km: { raw: 8.5, bucket: 'Outstanding' },
   access_to_green_space: { raw: 350, bucket: 'Great' },
   violence_and_sexual_offences_p1k_py: { raw: 0.8, bucket: 'Good' },
-  'broadband%': { raw: 78, bucket: 'Great' },
-  'air_quality%': { raw: 55, bucket: 'Good' },
-  'school_outcomes%': { raw: 68, bucket: 'Good' },
+  broadband: { raw: 78, bucket: 'Great' },
+  air_quality: { raw: 55, bucket: 'Good' },
+  school_outcomes: { raw: 68, bucket: 'Good' },
   schools_per_10k: { raw: 2.1, bucket: 'Good' },
-  crimes_p1k_py: { raw: 45, bucket: 'Good' },
+  safety_level: { raw: 64, bucket: 'Good' },
   'med_house_price_24£': { raw: 385000, bucket: 'Great' },
   comm_art_gall_p100k: { raw: 1.2, bucket: 'Good' },
   cinemas_p100k: { raw: 2.5, bucket: 'Good' },

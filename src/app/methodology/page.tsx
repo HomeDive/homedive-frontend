@@ -29,16 +29,16 @@ const FEATURE_EXPLANATIONS: Record<FeatureKey, string> = {
     'Accessible green spaces are fetched from OpenStreetMap through a cached whole-GB Overpass query, using mapped parks, recreation grounds, and public gardens that are not marked as private. HomeDive builds constituency-ready polygons from those geometries, measures the straight-line distance from active residential postcode centroids to the nearest mapped green-space polygon, and stores the constituency median distance in metres. Lower values mean residents are, on average, closer to green space.',
   violence_and_sexual_offences_p1k_py:
     'This combines police-recorded sexual offences and violence categories into a constituency-level rate per 1,000 residents. England and Wales are built from geocoded incidents spatially joined to constituencies; Scotland and Northern Ireland are apportioned from local authority/policing district totals into constituencies using population or postcode-share splits. Lower values indicate fewer recorded offences per 1,000 residents.',
-  'broadband%':
+  broadband:
     'Broadband quality is a composite index built from seven fixed-line coverage and under-service indicators at constituency level. HomeDive standardises those inputs, extracts the first principal component (PCA), then rescales to 0-100. Higher values reflect stronger overall broadband availability and fewer premises below key speed thresholds.',
-  'air_quality%':
+  air_quality:
     'Air quality combines PM2.5, NO2, and O3 gridded measurements. Each pollutant is spatially joined to constituencies and averaged, then HomeDive applies standardisation plus single-component PCA and rescales to 0-100. The score is inverted so higher values represent cleaner air conditions.',
-  'school_outcomes%':
+  school_outcomes:
     'School performance is derived from KS2, KS4, and KS5 attainment measures for 2023-24 at constituency level. HomeDive merges those indicators where all required values are present, standardises them, and builds a single PCA-based index rescaled to 0-100. Higher values indicate stronger combined outcomes across those stages.',
   schools_per_10k:
     'School density is calculated from the schools register after mapping each school postcode to a constituency code. HomeDive counts schools per constituency and normalises by constituency population to produce schools per 10,000 residents. Higher values indicate denser school provision relative to population.',
-  crimes_p1k_py:
-    'Overall crime uses police-recorded totals converted into constituency rates per 1,000 residents. England and Wales use spatially joined geocoded incidents, while Scotland and Northern Ireland are apportioned from area-level totals into constituencies using population or postcode-share intersections. Lower values indicate fewer recorded crimes per 1,000 residents.',
+  safety_level:
+    'Safety level starts with police-recorded crime totals converted into constituency rates per 1,000 residents. England and Wales use spatially joined geocoded incidents, while Scotland and Northern Ireland are apportioned from area-level totals into constituencies using population or postcode-share intersections. HomeDive then rescales those rates so higher values indicate safer constituencies relative to the rest of the UK.',
   'med_house_price_24£':
     'House prices are built from the latest month in the UK House Price Index extract, then mapped from local authority level into constituencies. England, Wales, and Scotland use Output Area population-weighted LAD-to-constituency apportionment, while Northern Ireland uses postcode-share apportionment. The published value is the resulting constituency-level weighted average price, rounded to pounds.',
   comm_art_gall_p100k:

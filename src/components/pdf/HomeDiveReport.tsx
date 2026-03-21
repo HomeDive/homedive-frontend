@@ -58,16 +58,16 @@ Font.register({
 
 /* ───── Key features to show in comparison (curated subset) ───── */
 const KEY_FEATURES: FeatureKey[] = [
-  'crimes_p1k_py',
+  'safety_level',
   'naptan',
   'access_to_green_space',
-  'air_quality%',
-  'school_outcomes%',
+  'air_quality',
+  'school_outcomes',
   'gp_per_10k',
   'med_house_price_24£',
   'violence_and_sexual_offences_p1k_py',
   'restaurant_per_10k',
-  'broadband%',
+  'broadband',
   'distance_from_hospital_km',
   'sports_facility_per_10k',
 ];

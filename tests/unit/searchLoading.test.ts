@@ -9,22 +9,22 @@ describe('searchLoading', () => {
     expect(
       getDisplayFeatureKeys({
         extracted_features: [
-          'air_quality%',
+          'air_quality',
           'access_to_green_space',
           'extracted_location_preference',
         ],
         extracted_location_preference: [51.5, -0.12],
       }),
-    ).toEqual(['air_quality%', 'access_to_green_space']);
+    ).toEqual(['air_quality', 'access_to_green_space']);
   });
 
   it('caps the displayed feature keys at four items', () => {
     expect(
       getDisplayFeatureKeys({
         extracted_features: [
-          'air_quality%',
+          'air_quality',
           'access_to_green_space',
-          'broadband%',
+          'broadband',
           'schools_per_10k',
           'cinemas_p100k',
         ],
@@ -35,7 +35,7 @@ describe('searchLoading', () => {
   it('computes a minimum loading timeline even for one feature', () => {
     expect(
       getRequiredLoadingTimelineMs({
-        extracted_features: ['air_quality%'],
+        extracted_features: ['air_quality'],
       }),
     ).toBe(1700);
   });
