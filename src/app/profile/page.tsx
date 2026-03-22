@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -8,9 +9,10 @@ import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
 const STRIPE_MANAGEMENT_PORTAL_API_PATH = '/api/stripe/management-portal';
+const DELETE_PROFILE_API_PATH = '/api/user/profile';
 
 export default function ProfilePage() {
-  const { user, loading, userLevel } = useAuth();
+  const { user, loading, userLevel, signOut } = useAuth();
   const { openLogin } = useLoginModal();
   const { showErrorToast, showSuccessToast } = useToast();
   const supabase = useMemo(() => createClient(), []);
@@ -20,6 +22,9 @@ export default function ProfilePage() {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [isOpeningManagementPortal, setIsOpeningManagementPortal] =
     useState(false);
+  const [isDeleteProfileModalOpen, setIsDeleteProfileModalOpen] =
+    useState(false);
+  const [isDeletingProfile, setIsDeletingProfile] = useState(false);
   const hasCheckedAuthRef = useRef(false);
 
   const canManageSubscription = userLevel === 'tier_c' || userLevel === 'admin';
@@ -67,6 +72,79 @@ export default function ProfilePage() {
       setIsOpeningManagementPortal(false);
     }
   };
+
+  const closeDeleteProfileModal = useCallback(() => {
+    if (isDeletingProfile) {
+      return;
+    }
+    setIsDeleteProfileModalOpen(false);
+  }, [isDeletingProfile]);
+
+  const handleDeleteAccountClick = () => {
+    setIsDeleteProfileModalOpen(true);
+  };
+
+  const handleDeleteProfileConfirm = async () => {
+    if (isDeletingProfile) {
+      return;
+    }
+
+    setIsDeletingProfile(true);
+
+    try {
+      const response = await fetch(DELETE_PROFILE_API_PATH, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+
+      if (response.status === 401) {
+        setIsDeleteProfileModalOpen(false);
+        openLogin();
+        return;
+      }
+
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          payload?.detail ??
+            payload?.error ??
+            'Profile deletion request failed',
+        );
+      }
+
+      setIsDeleteProfileModalOpen(false);
+      try {
+        await signOut();
+      } catch (error) {
+        logger.warn('Failed to sign out after profile deletion', error);
+      }
+      window.location.assign('/');
+    } catch (error) {
+      logger.error('Failed to delete profile', error);
+      showErrorToast(
+        error instanceof Error
+          ? error.message
+          : 'Unable to delete your profile right now',
+      );
+    } finally {
+      setIsDeletingProfile(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (
+        event.key === 'Escape' &&
+        isDeleteProfileModalOpen &&
+        !isDeletingProfile
+      ) {
+        closeDeleteProfileModal();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isDeleteProfileModalOpen, isDeletingProfile, closeDeleteProfileModal]);
 
   const handleChangePasswordSubmit = async (
     e: React.FormEvent<HTMLFormElement>,
@@ -256,19 +334,80 @@ export default function ProfilePage() {
                 </p>
                 <button
                   type="button"
-                  className="profile-danger-delete-button"
-                  disabled
-                  aria-disabled="true"
+                  className="signout-button profile-delete-button full-width"
+                  onClick={handleDeleteAccountClick}
                 >
-                  <span className="label-small neutral-950">
-                    Delete account
-                  </span>
+                  <span className="label-small">Delete account</span>
                 </button>
               </div>
             </div>
           </div>
         </div>
       </section>
+      {isDeleteProfileModalOpen
+        ? createPortal(
+            <div
+              className="profile-delete-modal-backdrop"
+              onClick={() => {
+                closeDeleteProfileModal();
+              }}
+            >
+              <div
+                className="profile-delete-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-profile-title"
+                aria-describedby="delete-profile-description"
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+              >
+                <div className="flex-v-8 lhs full-width">
+                  <h2
+                    id="delete-profile-title"
+                    className="label-medium neutral-950"
+                  >
+                    Delete profile?
+                  </h2>
+                  <p
+                    id="delete-profile-description"
+                    className="body-small neutral-600"
+                  >
+                    Are you sure you want to delete your profile? This
+                    permanently removes your account and search history.
+                  </p>
+                </div>
+                <div className="profile-delete-modal-actions">
+                  <button
+                    type="button"
+                    className="signout-button"
+                    onClick={() => {
+                      closeDeleteProfileModal();
+                    }}
+                    disabled={isDeletingProfile}
+                  >
+                    <span className="label-small neutral-950">
+                      Keep profile
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="signout-button profile-delete-button profile-delete-confirm-button"
+                    onClick={() => {
+                      void handleDeleteProfileConfirm();
+                    }}
+                    disabled={isDeletingProfile}
+                  >
+                    <span className="label-small">
+                      {isDeletingProfile ? 'Deleting...' : 'Delete profile'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

@@ -190,27 +190,6 @@
     0 0 0 1px rgba(223, 28, 65, 0.16);
 }
 
-.profile-danger-delete-button {
-  display: flex;
-  padding: 6px 12px;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  align-self: stretch;
-  border-radius: 6px;
-  background: #fff;
-  border: none;
-  cursor: not-allowed;
-  box-shadow:
-    0 1px 2px 0 rgba(150, 19, 44, 0.12),
-    0 0 0 1px rgba(223, 28, 65, 0.28);
-  transition: box-shadow 300ms cubic-bezier(0.6, 0.6, 0, 1);
-}
-
-.profile-danger-delete-button:disabled {
-  opacity: 0.85;
-}
-
 .profile-modal-header {
   display: flex;
   width: 100%;
