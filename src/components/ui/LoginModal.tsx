@@ -4,16 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
-import { useToast } from '@/contexts/ToastContext';
+import {
+  buildPasswordResetRedirectUrl,
+  SIGNUP_PASSWORD_PATTERN,
+  SIGNUP_PASSWORD_REGEX,
+  SIGNUP_PASSWORD_REQUIREMENTS,
+} from '@/lib/auth';
 import { createClient } from '@/lib/supabase/client';
 
 type Tab = 'signin' | 'signup';
-
-const SIGNUP_PASSWORD_PATTERN =
-  '(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}';
-const SIGNUP_PASSWORD_REGEX = new RegExp(`^${SIGNUP_PASSWORD_PATTERN}$`);
-const SIGNUP_PASSWORD_REQUIREMENTS =
-  'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -33,7 +32,6 @@ export default function LoginModal({
   const closeTimeoutRef = useRef<number | null>(null);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [isForgotPasswordView, setIsForgotPasswordView] = useState(false);
-  const [isResetPasswordView, setIsResetPasswordView] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorEntering, setErrorEntering] = useState(false);
@@ -45,13 +43,9 @@ export default function LoginModal({
   const [forgotPasswordMessage, setForgotPasswordMessage] = useState<
     string | null
   >(null);
-  const [resetPassword, setResetPassword] = useState('');
-  const [resetPasswordConfirmation, setResetPasswordConfirmation] =
-    useState('');
   const [hasAcceptedLegal, setHasAcceptedLegal] = useState(false);
   const { signIn, signUp, user } = useAuth();
   const { canClose, forceClose } = useLoginModal();
-  const { showSuccessToast } = useToast();
   const pathname = usePathname();
   const supabase = useMemo(() => createClient(), []);
   const prevPathnameRef = useRef(pathname);
@@ -112,11 +106,8 @@ export default function LoginModal({
     setNickname('');
     setEmail('');
     setForgotPasswordMessage(null);
-    setResetPassword('');
-    setResetPasswordConfirmation('');
     setHasAcceptedLegal(false);
     setIsForgotPasswordView(false);
-    setIsResetPasswordView(false);
   }, [initialTab, isOpen]);
 
   // Close and reset modal when route changes
@@ -129,33 +120,10 @@ export default function LoginModal({
       setSubmitting(false);
       setIsClosing(false);
       setIsForgotPasswordView(false);
-      setIsResetPasswordView(false);
       forceClose();
     }
     prevPathnameRef.current = pathname;
   }, [pathname, isOpen, initialTab, forceClose]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const hashParams = new URLSearchParams(window.location.hash.slice(1));
-    const queryParams = new URLSearchParams(window.location.search);
-    const hasRecoveryHint =
-      hashParams.get('type') === 'recovery' ||
-      queryParams.get('type') === 'recovery' ||
-      hashParams.has('access_token') ||
-      queryParams.has('access_token');
-    if (hasRecoveryHint) {
-      setIsResetPasswordView(true);
-      setIsForgotPasswordView(false);
-      setError(null);
-      setErrorVisible(false);
-      setErrorEntering(false);
-      setErrorPulse(false);
-      setForgotPasswordMessage(null);
-    }
-  }, [isOpen]);
 
   const handleClose = () => {
     // Allow closing if user is logged in (even if canClose was false)
@@ -249,7 +217,7 @@ export default function LoginModal({
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(
       trimmedEmail,
       {
-        redirectTo: window.location.origin,
+        redirectTo: buildPasswordResetRedirectUrl(),
       },
     );
     setSubmitting(false);
@@ -266,57 +234,14 @@ export default function LoginModal({
     setForgotPasswordMessage('Check your email for a password reset link.');
   };
 
-  const handleResetPasswordSubmit = async (
-    e: React.FormEvent<HTMLFormElement>,
-  ) => {
-    e.preventDefault();
-    if (!resetPassword || !resetPasswordConfirmation) {
-      showError('Please enter and confirm your new password.');
-      return;
-    }
-    if (resetPassword !== resetPasswordConfirmation) {
-      showError('Passwords do not match.');
-      return;
-    }
-    if (!SIGNUP_PASSWORD_REGEX.test(resetPassword)) {
-      showError(SIGNUP_PASSWORD_REQUIREMENTS);
-      return;
-    }
-
-    setSubmitting(true);
-    const { error: updateError } = await supabase.auth.updateUser({
-      password: resetPassword,
-    });
-    setSubmitting(false);
-
-    if (updateError) {
-      showError(updateError.message);
-      return;
-    }
-
-    showSuccessToast('Password changed successfully');
-    await supabase.auth.signOut();
-    setIsResetPasswordView(false);
-    setIsForgotPasswordView(false);
-    setResetPassword('');
-    setResetPasswordConfirmation('');
-    setError(null);
-    setErrorVisible(false);
-    setErrorEntering(false);
-    setErrorPulse(false);
-    setTab('signin');
-  };
-
   if (!isOpen) return null;
   const isSignupAgreementUnchecked = tab === 'signup' && !hasAcceptedLegal;
   const isSubmitDisabled = submitting || isSignupAgreementUnchecked;
-  const title = isResetPasswordView
+  const title = isForgotPasswordView
     ? 'Reset your password'
-    : isForgotPasswordView
-      ? 'Reset your password'
-      : tab === 'signin'
-        ? 'Sign in to HomeDive'
-        : 'Sign up to HomeDive';
+    : tab === 'signin'
+      ? 'Sign in to HomeDive'
+      : 'Sign up to HomeDive';
 
   return (
     <div
@@ -349,119 +274,62 @@ export default function LoginModal({
             className="login-modal-form flex-v-32 lhs"
             noValidate
             onSubmit={
-              isResetPasswordView
-                ? handleResetPasswordSubmit
-                : isForgotPasswordView
-                  ? handleForgotPasswordSubmit
-                  : handleSubmit
+              isForgotPasswordView ? handleForgotPasswordSubmit : handleSubmit
             }
           >
             <div className="flex-v-16">
-              {tab === 'signup' &&
-                !isForgotPasswordView &&
-                !isResetPasswordView && (
-                  <div className="flex-v-6 lhs">
-                    <label
-                      htmlFor="login-nickname"
-                      className="label-medium neutral-800"
-                    >
-                      Nickname
-                    </label>
-                    <input
-                      id="login-nickname"
-                      name="nickname"
-                      type="text"
-                      autoComplete="nickname"
-                      className="login-modal-input"
-                      placeholder="What shall we call you?"
-                      value={nickname}
-                      onChange={(e) => setNickname(e.target.value)}
-                      disabled={submitting}
-                    />
-                  </div>
-                )}
+              {tab === 'signup' && !isForgotPasswordView && (
+                <div className="flex-v-6 lhs">
+                  <label
+                    htmlFor="login-nickname"
+                    className="label-medium neutral-800"
+                  >
+                    Nickname
+                  </label>
+                  <input
+                    id="login-nickname"
+                    name="nickname"
+                    type="text"
+                    autoComplete="nickname"
+                    className="login-modal-input"
+                    placeholder="What shall we call you?"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    disabled={submitting}
+                  />
+                </div>
+              )}
               {isForgotPasswordView && (
                 <span className="body-small neutral-600">
                   Enter your account email and we&apos;ll send you a reset link.
                 </span>
               )}
-              {!isResetPasswordView && (
-                <div className="flex-v-6 lhs">
-                  <label
-                    htmlFor="login-email"
-                    className="label-medium neutral-800"
-                  >
-                    Email
-                  </label>
-                  <input
-                    id="login-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    className="login-modal-input"
-                    placeholder="hen@homedive.com"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (forgotPasswordMessage) {
-                        setForgotPasswordMessage(null);
-                      }
-                    }}
-                    disabled={submitting}
-                  />
-                </div>
-              )}
-              {isResetPasswordView && (
-                <>
-                  <div className="flex-v-6 lhs">
-                    <label
-                      htmlFor="reset-password"
-                      className="label-medium neutral-800"
-                    >
-                      New password
-                    </label>
-                    <input
-                      id="reset-password"
-                      name="reset-password"
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                      className="login-modal-input"
-                      placeholder="••••••••••••"
-                      value={resetPassword}
-                      onChange={(e) => setResetPassword(e.target.value)}
-                      disabled={submitting}
-                    />
-                    <span className="body-x-small neutral-300">
-                      8+ chars: uppercase, lowercase, number, symbol.
-                    </span>
-                  </div>
-                  <div className="flex-v-6 lhs">
-                    <label
-                      htmlFor="reset-password-confirmation"
-                      className="label-medium neutral-800"
-                    >
-                      Confirm new password
-                    </label>
-                    <input
-                      id="reset-password-confirmation"
-                      name="reset-password-confirmation"
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                      className="login-modal-input"
-                      placeholder="••••••••••••"
-                      value={resetPasswordConfirmation}
-                      onChange={(e) =>
-                        setResetPasswordConfirmation(e.target.value)
-                      }
-                      disabled={submitting}
-                    />
-                  </div>
-                </>
-              )}
-              {!isForgotPasswordView && !isResetPasswordView && (
+              <div className="flex-v-6 lhs">
+                <label
+                  htmlFor="login-email"
+                  className="label-medium neutral-800"
+                >
+                  Email
+                </label>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className="login-modal-input"
+                  placeholder="hen@homedive.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (forgotPasswordMessage) {
+                      setForgotPasswordMessage(null);
+                    }
+                  }}
+                  disabled={submitting}
+                />
+              </div>
+              {!isForgotPasswordView && (
                 <div className="flex-v-6 lhs">
                   <label
                     htmlFor="login-password"
@@ -503,60 +371,56 @@ export default function LoginModal({
                   )}
                 </div>
               )}
-              {tab === 'signup' &&
-                !isForgotPasswordView &&
-                !isResetPasswordView && (
-                  <div className="login-signup-agreement-row">
-                    <input
-                      id="signup-legal-consent"
-                      type="checkbox"
-                      className="login-signup-agreement-checkbox"
-                      checked={hasAcceptedLegal}
-                      onChange={(e) => setHasAcceptedLegal(e.target.checked)}
-                      disabled={submitting}
-                    />
-                    <label
-                      htmlFor="signup-legal-consent"
-                      className="login-signup-agreement-label login-signup-agreement-copy neutral-500"
-                    >
-                      I agree to the{' '}
-                      <a
-                        href="/terms"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mail-link"
-                      >
-                        Terms
-                      </a>{' '}
-                      &amp;{' '}
-                      <a
-                        href="/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mail-link"
-                      >
-                        Privacy Policy
-                      </a>
-                      .
-                    </label>
-                  </div>
-                )}
-              {tab === 'signin' &&
-                !isForgotPasswordView &&
-                !isResetPasswordView && (
-                  <button
-                    type="button"
-                    className="forgot-link label-small neutral-400"
-                    onClick={() => {
-                      setIsForgotPasswordView(true);
-                      setError(null);
-                      setForgotPasswordMessage(null);
-                    }}
+              {tab === 'signup' && !isForgotPasswordView && (
+                <div className="login-signup-agreement-row">
+                  <input
+                    id="signup-legal-consent"
+                    type="checkbox"
+                    className="login-signup-agreement-checkbox"
+                    checked={hasAcceptedLegal}
+                    onChange={(e) => setHasAcceptedLegal(e.target.checked)}
                     disabled={submitting}
+                  />
+                  <label
+                    htmlFor="signup-legal-consent"
+                    className="login-signup-agreement-label login-signup-agreement-copy neutral-500"
                   >
-                    Forgot password?
-                  </button>
-                )}
+                    I agree to the{' '}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mail-link"
+                    >
+                      Terms
+                    </a>{' '}
+                    &amp;{' '}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mail-link"
+                    >
+                      Privacy Policy
+                    </a>
+                    .
+                  </label>
+                </div>
+              )}
+              {tab === 'signin' && !isForgotPasswordView && (
+                <button
+                  type="button"
+                  className="forgot-link label-small neutral-400"
+                  onClick={() => {
+                    setIsForgotPasswordView(true);
+                    setError(null);
+                    setForgotPasswordMessage(null);
+                  }}
+                  disabled={submitting}
+                >
+                  Forgot password?
+                </button>
+              )}
               {isForgotPasswordView && forgotPasswordMessage && (
                 <span className="body-small neutral-600">
                   {forgotPasswordMessage}
@@ -572,28 +436,13 @@ export default function LoginModal({
                 <div className="login-submit-glow"></div>
                 {submitting
                   ? 'Please wait…'
-                  : isResetPasswordView
-                    ? 'Reset password'
-                    : isForgotPasswordView
-                      ? 'Send reset link'
-                      : tab === 'signin'
-                        ? 'Sign in'
-                        : 'Sign up'}
+                  : isForgotPasswordView
+                    ? 'Send reset link'
+                    : tab === 'signin'
+                      ? 'Sign in'
+                      : 'Sign up'}
               </button>
-              {isResetPasswordView ? (
-                <button
-                  type="button"
-                  className="login-modal-create-account label-medium"
-                  onClick={() => {
-                    setIsResetPasswordView(false);
-                    setResetPassword('');
-                    setResetPasswordConfirmation('');
-                    setError(null);
-                  }}
-                >
-                  Back to sign in
-                </button>
-              ) : isForgotPasswordView ? (
+              {isForgotPasswordView ? (
                 <button
                   type="button"
                   className="login-modal-create-account label-medium"

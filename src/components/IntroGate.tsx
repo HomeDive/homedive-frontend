@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { PASSWORD_RESET_PATH } from '@/lib/auth';
 import { setIntroAnimationSeen } from '@/lib/cache';
 
 export default function IntroGate({
@@ -11,6 +13,8 @@ export default function IntroGate({
   children: React.ReactNode;
 }) {
   const [seen, setSeen] = useState(hasSeen);
+  const pathname = usePathname();
+  const shouldSkipIntro = pathname === PASSWORD_RESET_PATH;
 
   const markSeen = useCallback(() => {
     setSeen(true);
@@ -20,6 +24,10 @@ export default function IntroGate({
       setIntroAnimationSeen();
     } catch {}
   }, []);
+
+  if (shouldSkipIntro) {
+    return <>{children}</>;
+  }
 
   return (
     <>

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Nav from '@/components/ui/Nav';
+import { PASSWORD_RESET_PATH } from '@/lib/auth';
 
 const mocks = vi.hoisted(() => ({
   openLogin: vi.fn(),
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   updateUser: vi.fn(),
 }));
 
+let pathnameState = '/';
 let authState = {
   user: {
     email: 'jack@example.com',
@@ -25,7 +27,7 @@ let authState = {
 };
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => pathnameState,
 }));
 
 vi.mock('next/image', () => ({
@@ -100,6 +102,8 @@ vi.mock('@/lib/supabase/client', () => ({
 
 describe('Nav', () => {
   beforeEach(() => {
+    pathnameState = '/';
+    window.history.pushState({}, '', '/');
     authState = {
       user: {
         email: 'jack@example.com',
@@ -149,6 +153,46 @@ describe('Nav', () => {
       expect(
         screen.queryByRole('button', { name: 'Manage Subscription' }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  it('does not open the login modal on the dedicated reset-password page', async () => {
+    pathnameState = PASSWORD_RESET_PATH;
+    authState.user = null;
+    window.history.pushState({}, '', `${PASSWORD_RESET_PATH}?type=recovery`);
+
+    render(<Nav />);
+
+    await waitFor(() => {
+      expect(mocks.openLogin).not.toHaveBeenCalled();
+    });
+  });
+
+  it('redirects legacy recovery links to the dedicated reset-password page', async () => {
+    authState.user = null;
+    window.history.pushState({}, '', '/?type=recovery');
+
+    const originalLocation = window.location;
+    const replaceSpy = vi.fn();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        ...originalLocation,
+        replace: replaceSpy,
+      },
+    });
+
+    render(<Nav />);
+
+    await waitFor(() => {
+      expect(replaceSpy).toHaveBeenCalledWith(
+        `${PASSWORD_RESET_PATH}?type=recovery`,
+      );
+    });
+
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: originalLocation,
     });
   });
 

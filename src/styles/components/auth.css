@@ -425,6 +425,31 @@
   align-items: center;
 }
 
+.password-reset-page {
+  min-height: calc(100vh - 220px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 72px 20px 96px;
+  background:
+    radial-gradient(circle at top, rgba(36, 168, 144, 0.08), transparent 38%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, #f9f9f9 100%);
+}
+
+.password-reset-card {
+  animation-delay: 0ms;
+}
+
+.password-reset-status {
+  width: 300px;
+}
+
+.password-reset-error {
+  margin-top: 0;
+}
+
 /* Login Error Div */
 .login-error-div {
   display: flex;

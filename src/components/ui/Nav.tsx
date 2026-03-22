@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useSavedItems } from '@/contexts/SavedItemsContext';
 import { useToast } from '@/contexts/ToastContext';
+import { PASSWORD_RESET_PATH } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 import LoginModal from './LoginModal';
@@ -258,18 +259,24 @@ export default function Nav() {
   }, [activeRoute]);
 
   useEffect(() => {
+    if (pathname === PASSWORD_RESET_PATH) {
+      return;
+    }
     const hashParams = new URLSearchParams(window.location.hash.slice(1));
     const queryParams = new URLSearchParams(window.location.search);
     const hasRecoveryHint =
       hashParams.get('type') === 'recovery' ||
       queryParams.get('type') === 'recovery' ||
+      hashParams.has('code') ||
+      queryParams.has('code') ||
       hashParams.has('access_token') ||
       queryParams.has('access_token');
-    if (!isSignedIn && hasRecoveryHint) {
-      setInitialModalTab('signin');
-      openLogin(true);
+    if (hasRecoveryHint) {
+      window.location.replace(
+        `${PASSWORD_RESET_PATH}${window.location.search}${window.location.hash}`,
+      );
     }
-  }, [isSignedIn, openLogin]);
+  }, [pathname]);
 
   useEffect(() => {
     const handleOpenSignupModal = () => {

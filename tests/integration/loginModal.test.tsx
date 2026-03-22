@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LoginModal from '@/components/ui/LoginModal';
+import { PASSWORD_RESET_PATH } from '@/lib/auth';
 
 const {
   mockSignIn,
@@ -10,9 +11,6 @@ const {
   mockUseAuth,
   mockUseLoginModal,
   mockResetPasswordForEmail,
-  mockUpdateUser,
-  mockSupabaseSignOut,
-  mockShowSuccessToast,
 } = vi.hoisted(() => ({
   mockSignIn: vi.fn(),
   mockSignUp: vi.fn(),
@@ -20,9 +18,6 @@ const {
   mockUseAuth: vi.fn(),
   mockUseLoginModal: vi.fn(),
   mockResetPasswordForEmail: vi.fn(),
-  mockUpdateUser: vi.fn(),
-  mockSupabaseSignOut: vi.fn(),
-  mockShowSuccessToast: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -37,18 +32,10 @@ vi.mock('@/contexts/LoginModalContext', () => ({
   useLoginModal: () => mockUseLoginModal(),
 }));
 
-vi.mock('@/contexts/ToastContext', () => ({
-  useToast: () => ({
-    showSuccessToast: mockShowSuccessToast,
-  }),
-}));
-
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     auth: {
       resetPasswordForEmail: mockResetPasswordForEmail,
-      updateUser: mockUpdateUser,
-      signOut: mockSupabaseSignOut,
     },
   }),
 }));
@@ -59,9 +46,6 @@ describe('LoginModal integration', () => {
     mockSignIn.mockResolvedValue({ error: null });
     mockSignUp.mockResolvedValue({ error: null });
     mockResetPasswordForEmail.mockResolvedValue({ error: null });
-    mockUpdateUser.mockResolvedValue({ error: null });
-    mockSupabaseSignOut.mockResolvedValue({ error: null });
-    mockShowSuccessToast.mockReset();
     window.location.hash = '';
     mockUseAuth.mockReturnValue({
       signIn: mockSignIn,
@@ -190,7 +174,10 @@ describe('LoginModal integration', () => {
       expect(mockResetPasswordForEmail).toHaveBeenCalledWith(
         'jack@example.com',
         {
-          redirectTo: window.location.origin,
+          redirectTo: new URL(
+            PASSWORD_RESET_PATH,
+            window.location.origin,
+          ).toString(),
         },
       );
     });
@@ -209,30 +196,5 @@ describe('LoginModal integration', () => {
       await screen.findByText('Please enter your email.'),
     ).toBeInTheDocument();
     expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
-  });
-
-  it('resets password from a recovery link and returns to sign in', async () => {
-    window.location.hash = '#type=recovery&access_token=test-token';
-    render(<LoginModal isOpen onClose={() => undefined} initialTab="signin" />);
-
-    expect(await screen.findByText('Reset your password')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('New password'), {
-      target: { value: 'Password1!' },
-    });
-    fireEvent.change(screen.getByLabelText('Confirm new password'), {
-      target: { value: 'Password1!' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Reset password' }));
-
-    await waitFor(() => {
-      expect(mockUpdateUser).toHaveBeenCalledWith({
-        password: 'Password1!',
-      });
-      expect(mockShowSuccessToast).toHaveBeenCalledWith(
-        'Password changed successfully',
-      );
-      expect(mockSupabaseSignOut).toHaveBeenCalled();
-    });
-    expect(screen.getByText('Sign in to HomeDive')).toBeInTheDocument();
   });
 });

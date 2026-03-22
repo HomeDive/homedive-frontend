@@ -13,12 +13,14 @@ import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
 type UserLevel = 'tier_b' | 'tier_c' | 'admin';
+const PASSWORD_RECOVERY_STORAGE_KEY = 'hd_password_recovery';
 
 type AuthContextType = {
   user: User | null;
   session: Session | null;
   userLevel: UserLevel | null;
   loading: boolean;
+  isPasswordRecovery: boolean;
   signIn: (
     email: string,
     password: string,
@@ -28,6 +30,7 @@ type AuthContextType = {
     password: string,
     nickname?: string,
   ) => Promise<{ error: AuthError | null }>;
+  clearPasswordRecovery: () => void;
   signOut: () => Promise<void>;
 };
 
@@ -38,7 +41,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [userLevel, setUserLevel] = useState<UserLevel | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const supabase = useMemo(() => createClient(), []);
+
+  const syncPasswordRecoveryState = useCallback((nextState: boolean) => {
+    setIsPasswordRecovery(nextState);
+    try {
+      if (nextState) {
+        window.sessionStorage.setItem(PASSWORD_RECOVERY_STORAGE_KEY, '1');
+        return;
+      }
+      window.sessionStorage.removeItem(PASSWORD_RECOVERY_STORAGE_KEY);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      setIsPasswordRecovery(
+        window.sessionStorage.getItem(PASSWORD_RECOVERY_STORAGE_KEY) === '1',
+      );
+    } catch {}
+  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -88,6 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(s);
       setUser(s?.user ?? null);
       if (!s?.access_token) {
+        syncPasswordRecoveryState(false);
         setUserLevel(null);
         setLoading(false);
         return;
@@ -100,9 +124,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, s) => {
+    } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       setUser(s?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') {
+        syncPasswordRecoveryState(true);
+      } else if (event === 'SIGNED_OUT') {
+        syncPasswordRecoveryState(false);
+      }
       if (!s?.access_token) {
         setUserLevel(null);
         return;
@@ -114,7 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isActive = false;
       subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [supabase, syncPasswordRecoveryState]);
 
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -146,9 +175,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   }, [supabase]);
 
+  const clearPasswordRecovery = useCallback(() => {
+    syncPasswordRecoveryState(false);
+  }, [syncPasswordRecoveryState]);
+
   const value = useMemo(
-    () => ({ user, session, userLevel, loading, signIn, signUp, signOut }),
-    [user, session, userLevel, loading, signIn, signUp, signOut],
+    () => ({
+      user,
+      session,
+      userLevel,
+      loading,
+      isPasswordRecovery,
+      signIn,
+      signUp,
+      clearPasswordRecovery,
+      signOut,
+    }),
+    [
+      user,
+      session,
+      userLevel,
+      loading,
+      isPasswordRecovery,
+      signIn,
+      signUp,
+      clearPasswordRecovery,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
