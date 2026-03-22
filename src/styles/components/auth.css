@@ -279,6 +279,61 @@
     0 1px 5px -4px rgba(19, 19, 22, 0.9);
 }
 
+.signout-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.profile-delete-button {
+  color: #b42318;
+}
+
+.profile-delete-button:hover {
+  background: rgba(180, 35, 24, 0.05);
+}
+
+.profile-delete-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10003;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(247, 248, 250, 0.82);
+  backdrop-filter: blur(8px);
+  animation: fadeIn 200ms ease;
+}
+
+.profile-delete-modal {
+  display: flex;
+  width: 100%;
+  max-width: 396px;
+  padding: 24px;
+  flex-direction: column;
+  gap: 24px;
+  border-radius: 24px;
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: #fff;
+  box-shadow:
+    0 48px 96px -48px rgba(22, 34, 51, 0.45),
+    0 20px 32px -24px rgba(22, 34, 51, 0.28),
+    0 1px 5px -4px rgba(19, 19, 22, 0.7);
+}
+
+.profile-delete-modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.profile-delete-modal-actions > * {
+  flex: 1 1 0;
+}
+
+.profile-delete-confirm-button {
+  background: rgba(180, 35, 24, 0.08);
+}
+
 .profile-password-input {
   width: 100%;
   height: 32px;

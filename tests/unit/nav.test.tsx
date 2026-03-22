@@ -334,4 +334,102 @@ describe('Nav', () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it('opens a confirmation modal before deleting a profile', async () => {
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Delete profile' }),
+    );
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Delete profile?' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Are you sure you want to delete your profile? This permanently removes your account and search history.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('deletes the profile after confirmation', async () => {
+    const originalLocation = window.location;
+    const assignSpy = vi.fn();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        ...originalLocation,
+        assign: assignSpy,
+      },
+    });
+    const fetchSpy = vi.mocked(fetch);
+    fetchSpy.mockResolvedValue(
+      new Response(null, {
+        status: 204,
+      }),
+    );
+
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Delete profile' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Delete profile' }),
+    );
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith('/api/user/profile', {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+    });
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+    expect(assignSpy).toHaveBeenCalledWith('/');
+
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: originalLocation,
+    });
+  });
+
+  it('shows a toast when profile deletion fails', async () => {
+    const fetchSpy = vi.mocked(fetch);
+    fetchSpy.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          detail: 'Cancel your subscription before deleting your profile',
+        }),
+        {
+          status: 409,
+          headers: { 'content-type': 'application/json' },
+        },
+      ),
+    );
+
+    const { container } = render(<Nav />);
+
+    fireEvent.click(
+      container.querySelector('.user-profile-block') as HTMLElement,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Delete profile' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Delete profile' }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.showErrorToast).toHaveBeenCalledWith(
+        'Cancel your subscription before deleting your profile',
+      );
+    });
+    expect(mocks.signOut).not.toHaveBeenCalled();
+  });
 });
