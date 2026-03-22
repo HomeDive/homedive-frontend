@@ -72,6 +72,16 @@
   max-width: 740px;
 }
 
+/* Profile page: align hero + cards to the same 740px column */
+.profile-page-shell {
+  width: 100%;
+  max-width: 740px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 60px;
+}
+
 /* Padding Utilities */
 .side-padding-8 {
   padding-left: 8px;

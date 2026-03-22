@@ -2,21 +2,15 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { pillWidths } from '../../lib/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useSavedItems } from '@/contexts/SavedItemsContext';
-import { useToast } from '@/contexts/ToastContext';
 import { PASSWORD_RESET_PATH } from '@/lib/auth';
-import { logger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/client';
 import LoginModal from './LoginModal';
-
-const STRIPE_MANAGEMENT_PORTAL_API_PATH = '/api/stripe/management-portal';
-const DELETE_PROFILE_API_PATH = '/api/user/profile';
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
@@ -25,86 +19,19 @@ export default function Nav() {
   const profileBlockRef = useRef<HTMLDivElement>(null);
   const profileModalCloseTimeoutRef = useRef<number | null>(null);
   const pathname = usePathname();
-  const { user, userLevel, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { isLoginOpen, openLogin, closeLogin } = useLoginModal();
   const { savedItems } = useSavedItems();
-  const { showErrorToast, showSuccessToast } = useToast();
-  const supabase = useMemo(() => createClient(), []);
   const isSignedIn = !!user;
-  const canManageSubscription = userLevel === 'tier_c' || userLevel === 'admin';
   const [initialModalTab, setInitialModalTab] = useState<'signin' | 'signup'>(
     'signin',
   );
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isProfileModalClosing, setIsProfileModalClosing] = useState(false);
-  const [isOpeningManagementPortal, setIsOpeningManagementPortal] =
-    useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [isDeleteProfileModalOpen, setIsDeleteProfileModalOpen] =
-    useState(false);
-  const [isDeletingProfile, setIsDeletingProfile] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
   const [profileModalPosition, setProfileModalPosition] = useState<{
     top: number;
     left: number;
   } | null>(null);
-
-  const handleCopyInvitationLink = async () => {
-    try {
-      const name =
-        user?.user_metadata?.full_name || user?.user_metadata?.nickname;
-      const message = name
-        ? `${name} is inviting you to HomeDive! Visit homedive.co to sign up, for free.`
-        : `You've been invited to HomeDive! Visit homedive.co to sign up, for free.`;
-      await navigator.clipboard.writeText(message);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2000);
-    } catch (err) {
-      logger.warn('Failed to copy invitation link', err);
-      showErrorToast('Could not copy invitation link');
-    }
-  };
-
-  const handleManageSubscriptionClick = async () => {
-    if (isOpeningManagementPortal) {
-      return;
-    }
-
-    setIsOpeningManagementPortal(true);
-
-    try {
-      const response = await fetch(STRIPE_MANAGEMENT_PORTAL_API_PATH, {
-        method: 'POST',
-        credentials: 'include',
-      });
-
-      if (response.status === 401) {
-        closeProfileModal();
-        openLogin();
-        return;
-      }
-
-      const payload = await response.json().catch(() => null);
-
-      if (!response.ok || !payload?.url) {
-        throw new Error(
-          payload?.error ??
-            payload?.detail ??
-            'Stripe management portal request failed',
-        );
-      }
-
-      window.location.assign(payload.url);
-    } catch (error) {
-      logger.error('Failed to open Stripe management portal', error);
-      showErrorToast('Unable to open billing right now');
-    } finally {
-      setIsOpeningManagementPortal(false);
-    }
-  };
 
   const clearProfileModalCloseTimeout = () => {
     if (profileModalCloseTimeoutRef.current !== null) {
@@ -118,10 +45,6 @@ export default function Nav() {
     setIsProfileModalOpen(false);
     setIsProfileModalClosing(false);
     setProfileModalPosition(null);
-    setIsChangingPassword(false);
-    setCurrentPassword('');
-    setNewPassword('');
-    setIsUpdatingPassword(false);
   };
 
   const closeProfileModal = () => {
@@ -135,104 +58,6 @@ export default function Nav() {
   const handleSignOut = async () => {
     closeProfileModalImmediately();
     await signOut();
-  };
-
-  const closeDeleteProfileModal = () => {
-    if (isDeletingProfile) {
-      return;
-    }
-    setIsDeleteProfileModalOpen(false);
-  };
-
-  const handleDeleteProfileClick = () => {
-    closeProfileModalImmediately();
-    setIsDeleteProfileModalOpen(true);
-  };
-
-  const handleDeleteProfileConfirm = async () => {
-    if (isDeletingProfile) {
-      return;
-    }
-
-    setIsDeletingProfile(true);
-
-    try {
-      const response = await fetch(DELETE_PROFILE_API_PATH, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-
-      if (response.status === 401) {
-        setIsDeleteProfileModalOpen(false);
-        openLogin();
-        return;
-      }
-
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(
-          payload?.detail ??
-            payload?.error ??
-            'Profile deletion request failed',
-        );
-      }
-
-      setIsDeleteProfileModalOpen(false);
-      closeProfileModalImmediately();
-      try {
-        await signOut();
-      } catch (error) {
-        logger.warn('Failed to sign out after profile deletion', error);
-      }
-      window.location.assign('/');
-    } catch (error) {
-      logger.error('Failed to delete profile', error);
-      showErrorToast(
-        error instanceof Error
-          ? error.message
-          : 'Unable to delete your profile right now',
-      );
-    } finally {
-      setIsDeletingProfile(false);
-    }
-  };
-
-  const handleChangePasswordSubmit = async (
-    e: React.FormEvent<HTMLFormElement>,
-  ) => {
-    e.preventDefault();
-    if (!user?.email || isUpdatingPassword) {
-      return;
-    }
-    if (!currentPassword || !newPassword) {
-      showErrorToast('Enter your current and new password');
-      return;
-    }
-
-    setIsUpdatingPassword(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: user.email,
-      password: currentPassword,
-    });
-    if (signInError) {
-      setIsUpdatingPassword(false);
-      showErrorToast('Current password is incorrect');
-      return;
-    }
-
-    const { error: updateError } = await supabase.auth.updateUser({
-      password: newPassword,
-    });
-    setIsUpdatingPassword(false);
-    if (updateError) {
-      showErrorToast('Unable to update password');
-      return;
-    }
-
-    setCurrentPassword('');
-    setNewPassword('');
-    setIsChangingPassword(false);
-    showSuccessToast('Password changed successfully');
   };
 
   // Define the main navigation routes
@@ -369,12 +194,6 @@ export default function Nav() {
       setIsProfileModalOpen(false);
       setIsProfileModalClosing(false);
       setProfileModalPosition(null);
-      setIsChangingPassword(false);
-      setIsDeleteProfileModalOpen(false);
-      setIsDeletingProfile(false);
-      setCurrentPassword('');
-      setNewPassword('');
-      setIsUpdatingPassword(false);
     }
   }, [isSignedIn]);
 
@@ -421,21 +240,6 @@ export default function Nav() {
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isProfileModalOpen, isProfileModalClosing]);
-
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (
-        event.key === 'Escape' &&
-        isDeleteProfileModalOpen &&
-        !isDeletingProfile
-      ) {
-        closeDeleteProfileModal();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isDeleteProfileModalOpen, isDeletingProfile]);
 
   useEffect(() => {
     if (!isProfileModalOpen) {
@@ -512,112 +316,17 @@ export default function Nav() {
                 </div>
               </div>
               <div className="flex-v-12 full-width">
-                {canManageSubscription ? (
-                  <button
-                    type="button"
-                    className="signout-button"
-                    onClick={handleManageSubscriptionClick}
-                    disabled={isOpeningManagementPortal}
-                  >
-                    <span className="label-small neutral-950">
-                      Manage Subscription
-                    </span>
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className="invitation-link"
-                  onClick={handleCopyInvitationLink}
+                <Link
+                  href="/profile"
+                  className="signout-button"
+                  onClick={() => {
+                    closeProfileModalImmediately();
+                  }}
                 >
-                  <span
-                    className={`invitation-link-text label-small neutral-0 ${linkCopied ? 'hidden' : ''}`}
-                  >
-                    Invitation Link
+                  <span className="label-small neutral-950">
+                    Profile Settings
                   </span>
-                  <span
-                    className={`invitation-link-text invitation-link-copied label-small neutral-0 ${linkCopied ? 'visible' : ''}`}
-                  >
-                    Copied!
-                  </span>
-                </button>
-                {isChangingPassword ? (
-                  <form
-                    className="flex-v-10 full-width lhs"
-                    onSubmit={(e) => {
-                      void handleChangePasswordSubmit(e);
-                    }}
-                  >
-                    <div className="flex-v-6 lhs full-width">
-                      <label
-                        htmlFor="profile-current-password"
-                        className="label-small neutral-800"
-                      >
-                        Current password
-                      </label>
-                      <input
-                        id="profile-current-password"
-                        type="password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        className="profile-password-input"
-                        autoComplete="current-password"
-                        disabled={isUpdatingPassword}
-                      />
-                    </div>
-                    <div className="flex-v-6 lhs full-width">
-                      <label
-                        htmlFor="profile-new-password"
-                        className="label-small neutral-800"
-                      >
-                        New password
-                      </label>
-                      <input
-                        id="profile-new-password"
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="profile-password-input"
-                        autoComplete="new-password"
-                        disabled={isUpdatingPassword}
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="signout-button"
-                      disabled={isUpdatingPassword}
-                    >
-                      <span className="label-small neutral-950">
-                        {isUpdatingPassword
-                          ? 'Updating password...'
-                          : 'Update password'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className="signout-button"
-                      onClick={() => {
-                        setIsChangingPassword(false);
-                        setCurrentPassword('');
-                        setNewPassword('');
-                        setIsUpdatingPassword(false);
-                      }}
-                    >
-                      <span className="label-small neutral-950">Cancel</span>
-                    </button>
-                  </form>
-                ) : (
-                  <button
-                    type="button"
-                    className="signout-button"
-                    onClick={() => {
-                      setIsChangingPassword(true);
-                    }}
-                  >
-                    <span className="label-small neutral-950">
-                      Change password
-                    </span>
-                  </button>
-                )}
+                </Link>
                 <button
                   type="button"
                   className="signout-button"
@@ -627,82 +336,12 @@ export default function Nav() {
                 >
                   <span className="label-small neutral-950">Sign out</span>
                 </button>
-                <button
-                  type="button"
-                  className="signout-button profile-delete-button"
-                  onClick={handleDeleteProfileClick}
-                >
-                  <span className="label-small">Delete profile</span>
-                </button>
               </div>
             </div>
           </div>,
           document.body,
         )
       : null;
-
-  const deleteProfileModal = isDeleteProfileModalOpen
-    ? createPortal(
-        <div
-          className="profile-delete-modal-backdrop"
-          onClick={() => {
-            closeDeleteProfileModal();
-          }}
-        >
-          <div
-            className="profile-delete-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-profile-title"
-            aria-describedby="delete-profile-description"
-            onClick={(event) => {
-              event.stopPropagation();
-            }}
-          >
-            <div className="flex-v-8 lhs full-width">
-              <h2
-                id="delete-profile-title"
-                className="label-medium neutral-950"
-              >
-                Delete profile?
-              </h2>
-              <p
-                id="delete-profile-description"
-                className="body-small neutral-600"
-              >
-                Are you sure you want to delete your profile? This permanently
-                removes your account and search history.
-              </p>
-            </div>
-            <div className="profile-delete-modal-actions">
-              <button
-                type="button"
-                className="signout-button"
-                onClick={() => {
-                  closeDeleteProfileModal();
-                }}
-                disabled={isDeletingProfile}
-              >
-                <span className="label-small neutral-950">Keep profile</span>
-              </button>
-              <button
-                type="button"
-                className="signout-button profile-delete-button profile-delete-confirm-button"
-                onClick={() => {
-                  void handleDeleteProfileConfirm();
-                }}
-                disabled={isDeletingProfile}
-              >
-                <span className="label-small">
-                  {isDeletingProfile ? 'Deleting...' : 'Delete profile'}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )
-    : null;
 
   return (
     <nav className="nav">
@@ -903,7 +542,6 @@ export default function Nav() {
         </div>
       </div>
       {profileModal}
-      {deleteProfileModal}
       <LoginModal
         isOpen={isLoginOpen}
         onClose={closeLogin}
