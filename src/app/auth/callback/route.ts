@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     return redirectWithError('oauth_missing_code');
   }
 
-  let response = NextResponse.redirect(new URL('/', appOrigin));
+  const response = NextResponse.redirect(new URL('/', appOrigin));
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,7 +29,9 @@ export async function GET(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(
+          cookiesToSet: { name: string; value: string; options?: object }[],
+        ) {
           cookiesToSet.forEach(({ name, value, options }) => {
             response.cookies.set(name, value, options);
           });

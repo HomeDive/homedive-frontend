@@ -1,3 +1,4 @@
+export const AUTH_CONFIRM_PATH = '/auth/confirm';
 export const PASSWORD_RESET_PATH = '/reset-password';
 
 export const SIGNUP_PASSWORD_PATTERN =
@@ -8,8 +9,40 @@ export const SIGNUP_PASSWORD_REGEX = new RegExp(`^${SIGNUP_PASSWORD_PATTERN}$`);
 export const SIGNUP_PASSWORD_REQUIREMENTS =
   'Password must be at least 8 characters and include lowercase and uppercase letters, a digit and a symbol.';
 
+const LOOPBACK_HOSTNAMES = new Set(['0.0.0.0', '127.0.0.1', '::1', '[::1]']);
+
+function normaliseAuthRedirectPath(path: string) {
+  return path.startsWith('/') ? path : '/';
+}
+
+export function normaliseAuthRedirectOrigin(origin: string) {
+  const redirectOrigin = new URL(origin);
+
+  if (LOOPBACK_HOSTNAMES.has(redirectOrigin.hostname)) {
+    redirectOrigin.hostname = 'localhost';
+  }
+
+  return redirectOrigin.origin;
+}
+
+function buildAuthRedirectUrl(
+  path: string,
+  origin: string = window.location.origin,
+) {
+  return new URL(path, normaliseAuthRedirectOrigin(origin)).toString();
+}
+
 export function buildPasswordResetRedirectUrl(
   origin: string = window.location.origin,
 ) {
-  return new URL(PASSWORD_RESET_PATH, origin).toString();
+  return buildAuthRedirectUrl(PASSWORD_RESET_PATH, origin);
+}
+
+export function buildEmailVerificationRedirectUrl(
+  origin: string = window.location.origin,
+) {
+  return buildAuthRedirectUrl(
+    normaliseAuthRedirectPath(AUTH_CONFIRM_PATH),
+    origin,
+  );
 }

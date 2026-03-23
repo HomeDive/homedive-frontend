@@ -43,8 +43,14 @@ vi.mock('@/lib/supabase/client', () => ({
 describe('LoginModal integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockSignIn.mockResolvedValue({ error: null });
-    mockSignUp.mockResolvedValue({ error: null });
+    mockSignIn.mockResolvedValue({
+      error: null,
+      requiresEmailVerification: false,
+    });
+    mockSignUp.mockResolvedValue({
+      error: null,
+      requiresEmailVerification: false,
+    });
     mockResetPasswordForEmail.mockResolvedValue({ error: null });
     window.location.hash = '';
     mockUseAuth.mockReturnValue({
@@ -138,6 +144,37 @@ describe('LoginModal integration', () => {
         'Jack',
       );
     });
+  });
+
+  it('keeps the modal open and shows a verification message after signup', async () => {
+    mockSignUp.mockResolvedValue({
+      error: null,
+      requiresEmailVerification: true,
+    });
+
+    render(<LoginModal isOpen onClose={() => undefined} initialTab="signup" />);
+
+    fireEvent.change(screen.getByLabelText('Nickname'), {
+      target: { value: 'Jack' },
+    });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'jack@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'Password1!' },
+    });
+    fireEvent.click(
+      screen.getByLabelText(
+        'I agree to the Terms & Privacy Policy.',
+      ) as HTMLInputElement,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+
+    expect(
+      await screen.findByText(
+        'Please check your email to verify your account.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('does not enforce the signup policy on sign in', async () => {

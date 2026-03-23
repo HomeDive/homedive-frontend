@@ -7,7 +7,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm run dev -- -p 3001',
+    command: 'npx next dev -H 0.0.0.0 -p 3001',
     url: 'http://127.0.0.1:3001',
     reuseExistingServer: true,
   },

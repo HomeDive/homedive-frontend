@@ -9,10 +9,15 @@ import {
   useMemo,
 } from 'react';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
+import { buildEmailVerificationRedirectUrl } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
 type UserLevel = 'tier_b' | 'tier_c' | 'admin';
+type AuthActionResult = {
+  error: AuthError | null;
+  requiresEmailVerification: boolean;
+};
 const PASSWORD_RECOVERY_STORAGE_KEY = 'hd_password_recovery';
 
 type AuthContextType = {
@@ -21,15 +26,12 @@ type AuthContextType = {
   userLevel: UserLevel | null;
   loading: boolean;
   isPasswordRecovery: boolean;
-  signIn: (
-    email: string,
-    password: string,
-  ) => Promise<{ error: AuthError | null }>;
+  signIn: (email: string, password: string) => Promise<AuthActionResult>;
   signUp: (
     email: string,
     password: string,
     nickname?: string,
-  ) => Promise<{ error: AuthError | null }>;
+  ) => Promise<AuthActionResult>;
   clearPasswordRecovery: () => void;
   signOut: () => Promise<void>;
 };
@@ -151,22 +153,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         password,
       });
-      return { error };
+      return { error, requiresEmailVerification: false };
     },
     [supabase],
   );
 
   const signUp = useCallback(
     async (email: string, password: string, nickname?: string) => {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: buildEmailVerificationRedirectUrl(),
           data: { full_name: nickname?.trim() ?? '' },
         },
       });
-      return { error };
+      return {
+        error,
+        requiresEmailVerification: !error && data.session === null,
+      };
     },
     [supabase],
   );

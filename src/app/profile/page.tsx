@@ -26,11 +26,17 @@ export default function ProfilePage() {
     useState(false);
   const [isDeletingProfile, setIsDeletingProfile] = useState(false);
   const hasCheckedAuthRef = useRef(false);
+  const isRedirectingAfterDeleteRef = useRef(false);
 
   const canManageSubscription = userLevel === 'tier_c' || userLevel === 'admin';
 
   useEffect(() => {
-    if (!loading && !user && !hasCheckedAuthRef.current) {
+    if (
+      !loading &&
+      !user &&
+      !hasCheckedAuthRef.current &&
+      !isRedirectingAfterDeleteRef.current
+    ) {
       hasCheckedAuthRef.current = true;
       openLogin(false);
     }
@@ -113,6 +119,7 @@ export default function ProfilePage() {
       }
 
       setIsDeleteProfileModalOpen(false);
+      isRedirectingAfterDeleteRef.current = true;
       try {
         await signOut();
       } catch (error) {
