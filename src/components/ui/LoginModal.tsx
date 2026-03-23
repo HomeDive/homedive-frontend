@@ -234,6 +234,21 @@ export default function LoginModal({
     setForgotPasswordMessage('Check your email for a password reset link.');
   };
 
+  const handleGoogleSignIn = async () => {
+    setSubmitting(true);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: 'http://localhost:3000/auth/callback',
+      },
+    });
+    setSubmitting(false);
+
+    if (oauthError) {
+      showError(oauthError.message);
+    }
+  };
+
   if (!isOpen) return null;
   const isSignupAgreementUnchecked = tab === 'signup' && !hasAcceptedLegal;
   const isSubmitDisabled = submitting || isSignupAgreementUnchecked;
@@ -277,7 +292,48 @@ export default function LoginModal({
               isForgotPasswordView ? handleForgotPasswordSubmit : handleSubmit
             }
           >
-            <div className="flex-v-16">
+            <div className="flex-v-16 full-width">
+              {!isForgotPasswordView ? (
+                <div className="flex-v-12 full-width">
+                  <button
+                    type="button"
+                    className="login-modal-submit label-medium"
+                    onClick={() => {
+                      void handleGoogleSignIn();
+                    }}
+                    disabled={submitting}
+                  >
+                    <div className="login-submit-glow"></div>
+                    Continue with Google
+                  </button>
+                  <div className="flex-h-12 full-width">
+                    <svg
+                      width="100%"
+                      height="1"
+                      viewBox="0 0 100 1"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="full-width"
+                      aria-hidden="true"
+                    >
+                      <line x1="0" y1="0.5" x2="100" y2="0.5" stroke="#E7E7E7" />
+                    </svg>
+                    <span className="body-small neutral-400">or</span>
+                    <svg
+                      width="100%"
+                      height="1"
+                      viewBox="0 0 100 1"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="full-width"
+                      aria-hidden="true"
+                    >
+                      <line x1="0" y1="0.5" x2="100" y2="0.5" stroke="#E7E7E7" />
+                    </svg>
+                  </div>
+                </div>
+              ) : null}
+              <div className="flex-v-16">
               {tab === 'signup' && !isForgotPasswordView && (
                 <div className="flex-v-6 lhs">
                   <label
@@ -426,6 +482,7 @@ export default function LoginModal({
                   {forgotPasswordMessage}
                 </span>
               )}
+              </div>
             </div>
             <div className="flex-v-12 full-width">
               <button

@@ -68,6 +68,14 @@ export default function Terms() {
                 our Privacy Policy, which forms part of your agreement with us.
                 By using HomeDive, you consent to the data practices described
                 in both these Terms and our Privacy Policy.
+                <br />
+                <br />
+                If you choose to create an account or sign in using Google, we
+                receive certain information from Google as part of that
+                authentication process, including your name and email address.
+                This information is used solely to create and manage your
+                HomeDive account. We do not receive your Google password or
+                access to any other Google account data.
               </div>
             </div>
             <div className="flex-v-10 lhs">
