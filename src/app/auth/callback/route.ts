@@ -1,13 +1,11 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { normaliseAuthRedirectOrigin } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
-  const appOrigin =
-    process.env.NODE_ENV === 'development'
-      ? 'http://localhost:3000'
-      : 'https://homedive.co';
+  const appOrigin = normaliseAuthRedirectOrigin(requestUrl.origin);
 
   const redirectWithError = (message: string) => {
     const url = new URL('/', appOrigin);

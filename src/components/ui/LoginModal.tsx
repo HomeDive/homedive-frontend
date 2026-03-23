@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import {
+  buildOAuthCallbackRedirectUrl,
   buildPasswordResetRedirectUrl,
   SIGNUP_PASSWORD_PATTERN,
   SIGNUP_PASSWORD_REGEX,
@@ -258,7 +259,7 @@ export default function LoginModal({
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: 'http://localhost:3000/auth/callback',
+        redirectTo: buildOAuthCallbackRedirectUrl(),
       },
     });
     setSubmitting(false);

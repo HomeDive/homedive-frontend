@@ -1,3 +1,4 @@
+export const AUTH_CALLBACK_PATH = '/auth/callback';
 export const AUTH_CONFIRM_PATH = '/auth/confirm';
 export const PASSWORD_RESET_PATH = '/reset-password';
 
@@ -36,6 +37,12 @@ export function buildPasswordResetRedirectUrl(
   origin: string = window.location.origin,
 ) {
   return buildAuthRedirectUrl(PASSWORD_RESET_PATH, origin);
+}
+
+export function buildOAuthCallbackRedirectUrl(
+  origin: string = window.location.origin,
+) {
+  return buildAuthRedirectUrl(AUTH_CALLBACK_PATH, origin);
 }
 
 export function buildEmailVerificationRedirectUrl(
