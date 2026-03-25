@@ -219,7 +219,7 @@ describe('LoginModal integration', () => {
       );
     });
     expect(
-      screen.getByText('Check your email for a password reset link.'),
+      await screen.findByText('Check your email for a password reset link.'),
     ).toBeInTheDocument();
   });
 
