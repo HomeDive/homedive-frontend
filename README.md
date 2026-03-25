@@ -1,61 +1,55 @@
 # HomeDive Frontend
 
-Frontend application for the HomeDive platform, built with Next.js.
+Next.js frontend for HomeDive. In normal development it is run from the platform root in containerised mode with the backend, tileserver, and ollama.
 
-## Local development
+## Preferred workflow
 
-From the platform root, start the full containerised stack with:
+From the platform root:
 
-```bash
+```sh
+./scripts/setup.sh
+./scripts/build_data.sh
 ./scripts/run.sh
 ```
 
-If you only need frontend dependencies locally inside this repo:
+The frontend is available at `http://localhost:3000`.
 
-```bash
+`./scripts/run.sh` wires the frontend to the backend and tileserver containers. If you disable the backend container, it falls back to `http://host.docker.internal:8000` unless `FRONTEND_API_BASE_URL` is already set.
+
+## Repo-local development
+
+For focused frontend work inside this repo:
+
+```sh
 npm install
-```
-
-Run the development server:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open `http://localhost:3000`.
 
-## Docker
+`./scripts/setup.sh` creates `.env.local` from `.env.example` if it does not already exist.
 
-Build the image:
+The frontend does not read data artefacts directly. It talks to backend APIs and tileserver endpoints via environment-based URLs.
 
-```bash
-docker build -t homedive .
-```
+## Checks
 
-Run the container:
+Repo-local commands:
 
-```bash
-docker run -p 3000:3000 --rm homedive
-```
-
-## Data dependencies
-
-Tile and constituency data are produced in `services/data`. Build those artefacts from the platform root before running flows that depend on them.
-
-## Tests and checks
-
-```bash
+```sh
 npm run lint
 npm run format:check
 npm run test:unit
 npm run test:integration
 npm run test:e2e
+npm run test:coverage
 ```
 
-## Utility scripts
+For the shared containerised path, prefer `./scripts/test.sh` from the platform root.
 
-Rename HQ images using:
+## Utility script
 
-```bash
+Rename HQ images with:
+
+```sh
 python3 scripts/rename_images.py
 ```
