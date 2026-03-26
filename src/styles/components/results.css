@@ -955,8 +955,10 @@
   align-items: center;
   gap: 5px;
   border-radius: 6px;
-  border: 1px solid var(--neutral-0, #fff);
-  background: var(--neutral-950, #0a0a0a);
+  border: 1px solid #fff;
+  background: rgba(17, 17, 17, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
@@ -974,7 +976,7 @@
 }
 
 .saved-card:hover .download-report-button:hover {
-  background: var(--neutral-900, #3d3d3d);
+  background: rgba(17, 17, 17, 0.5);
 }
 
 .saved-card:hover .download-report-button:active {
@@ -1481,7 +1483,7 @@
   min-height: 164px;
   padding: 20px 24px 16px 24px;
   flex-shrink: 0;
-  border-radius: 20px;
+  border-radius: 10px;
   border: 1px solid var(--neutral-100, #e7e7e7);
   background: var(--neutral-50, #f6f6f6);
 }
@@ -1526,7 +1528,7 @@
 }
 
 .constituency-modal-explainer-copy {
-  max-width: 620px;
+  max-width: 632px;
   line-height: 1.65;
 }
 
@@ -1646,7 +1648,7 @@
 }
 
 .constituency-modal-feature-value-soon {
-  background: linear-gradient(108deg, #06c8a5 1.84%, #009bc6 100%);
+  background: var(--neutral-950, #0a0a0a);
 }
 
 .constituency-modal-value-spinner {
