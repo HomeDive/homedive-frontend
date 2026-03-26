@@ -689,9 +689,27 @@ export default function ConstituencyModal({
                 </div>
               )}
             {!selectedFeatureKey && (
-              <p className="constituency-modal-explainer-empty body-small neutral-600">
-                Click on a score to learn more about it.
-              </p>
+              <div className="constituency-modal-explainer-empty flex-h-6">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden
+                >
+                  <path
+                    d="M8.25 2.0625V3.375M12.6802 3.81994L11.6971 4.80294M4.80286 11.6971L3.81986 12.6802M3.375 8.25H2.0625M4.80286 4.80286L3.81986 3.81986M10.5992 15.7492L7.78882 8.0988C7.67715 7.79467 7.9776 7.50157 8.27887 7.62082L15.7798 10.5899C16.0712 10.7053 16.1009 11.1061 15.8296 11.2631L13.024 12.8874C12.9673 12.9202 12.9202 12.9673 12.8874 13.024L11.2757 15.8078C11.1165 16.0828 10.7088 16.0475 10.5992 15.7492Z"
+                    stroke="#24A890"
+                    strokeWidth="1.125"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="label-small neutral-600">
+                  Click on a score to learn more about it.
+                </span>
+              </div>
             )}
           </div>
         </div>

@@ -1375,8 +1375,10 @@
 
 .constituency-modal-feature-icon-pill.is-selected {
   background: var(--neutral-0, #ffffff);
-  border-color: var(--brand-400, #40c4aa);
-  box-shadow: 0 0 0 2px rgba(64, 196, 170, 0.14);
+  box-shadow:
+    0 0 0 1px #24a890,
+    0 0 0 2px #fff,
+    0 0 0 3px rgba(36, 168, 144, 0.32);
 }
 
 .constituency-modal-feature-icon-pill .feature-name {
@@ -1421,7 +1423,7 @@
   .constituency-modal-feature-icon-pill,
 .constituency-modal-feature-item:focus-within
   .constituency-modal-feature-value {
-  transform: translateY(-1px);
+  transform: none;
 }
 
 .constituency-modal-feature-value:focus-visible {
@@ -1490,6 +1492,8 @@
 
 .constituency-modal-explainer.is-empty {
   justify-content: center;
+  width: 100%;
+  min-height: 0;
 }
 
 .constituency-modal-explainer-heading-row {
@@ -1560,8 +1564,16 @@
 }
 
 .explainer-square .feature-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 20px;
   height: 20px;
+}
+
+.explainer-square .feature-icon svg {
+  transform: scale(0.80);
+  transform-origin: center;
 }
 
 .explainer-score-badge {
