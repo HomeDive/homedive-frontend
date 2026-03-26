@@ -1471,23 +1471,24 @@
 }
 
 .constituency-modal-explainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
   width: 100%;
   min-height: 164px;
-  padding: 20px 24px;
+  padding: 20px 24px 16px 24px;
+  flex-shrink: 0;
   border-radius: 20px;
   border: 1px solid var(--neutral-100, #e7e7e7);
   background: var(--neutral-50, #f6f6f6);
 }
 
 .constituency-modal-explainer.has-selection {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  justify-content: flex-start;
 }
 
 .constituency-modal-explainer.is-empty {
-  display: flex;
-  align-items: center;
   justify-content: center;
 }
 
@@ -1521,8 +1522,56 @@
 }
 
 .constituency-modal-explainer-copy {
-  max-width: 640px;
+  max-width: 620px;
   line-height: 1.65;
+}
+
+.explainer-top {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.explainer-title-flex {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.explainer-square {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-0, #fff);
+  box-shadow:
+    0 128px 36px 0 rgba(135, 135, 135, 0),
+    0 82px 33px 0 rgba(135, 135, 135, 0.01),
+    0 46px 28px 0 rgba(135, 135, 135, 0.03),
+    0 20px 20px 0 rgba(135, 135, 135, 0.05),
+    0 5px 11px 0 rgba(135, 135, 135, 0.06);
+  flex-shrink: 0;
+}
+
+.explainer-square .feature-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.explainer-score-badge {
+  display: flex;
+  padding: 4px 10px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--brand-500, #24a890);
+  flex-shrink: 0;
 }
 
 .constituency-modal-explainer-link {
@@ -1545,19 +1594,43 @@
 .constituency-modal-explainer-link-row {
   display: flex;
   width: 100%;
-  justify-content: center;
-  margin-top: auto;
+  justify-content: flex-start;
 }
 
-.constituency-modal-explainer-link:hover {
-  border-color: var(--brand-200, #b3ebdf);
-  color: var(--brand-700, #196c5f);
-  background: var(--neutral-50, #f6f6f6);
+.explainer-methodology-badge {
+  display: flex;
+  padding: 4px 8px;
+  align-items: center;
+  gap: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--neutral-100, #e7e7e7);
+  background: var(--neutral-0, #fff);
+  box-shadow:
+    0 128px 36px 0 rgba(135, 135, 135, 0),
+    0 82px 33px 0 rgba(135, 135, 135, 0.01),
+    0 46px 28px 0 rgba(135, 135, 135, 0.03),
+    0 20px 20px 0 rgba(135, 135, 135, 0.05),
+    0 5px 11px 0 rgba(135, 135, 135, 0.06);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 150ms ease;
 }
 
-.constituency-modal-explainer-link:focus-visible {
+.explainer-methodology-badge svg {
+  transition: transform 150ms ease;
+}
+
+.explainer-methodology-badge:hover {
+  border-color: var(--neutral-200, #dadada);
+}
+
+.explainer-methodology-badge:hover svg {
+  transform: translate(1px, -1px);
+}
+
+.explainer-methodology-badge:focus-visible {
   outline: 2px solid var(--brand-300, #7dd9c8);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .constituency-modal-feature-value-soon {
