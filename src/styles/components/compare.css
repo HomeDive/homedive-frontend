@@ -341,7 +341,6 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  transition: transform 150ms ease;
 }
 
 .compare-feature-left {
@@ -354,7 +353,7 @@
 
 .compare-feature-left:hover,
 .compare-feature-right:hover {
-  transform: translateY(-1px);
+  transform: none;
 }
 
 /* Divider line fills the space between left and right */
@@ -376,14 +375,15 @@
   background: var(--neutral-50, #f6f6f6);
   color: inherit;
   text-decoration: none;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+  transition: background-color 150ms ease;
 }
 
 .compare-feature-icon-pill:hover {
   background: var(--neutral-0, #ffffff);
-  border-color: var(--brand-300, #7dd9c8);
+}
+
+.compare-feature-comparison-row:hover .compare-feature-icon-pill {
+  background: var(--neutral-0, #ffffff);
 }
 
 .compare-feature-icon-pill .feature-name {

@@ -59,8 +59,10 @@ interface TooltipState {
 
 interface PinImageOptions {
   fillColour: string;
-  strokeColour: string;
 }
+
+const RESULT_PIN_SVG_PATH =
+  'M16 1C24.2843 1 31 7.71572 31 16C31 20.6998 28.9006 25.1425 26.3252 28.8311C24.0683 32.0636 21.4203 34.7532 19.416 36.5781L18.5996 37.3066C17.143 38.5788 15.0399 38.6186 13.543 37.4258L13.4004 37.3066C11.344 35.5109 8.25409 32.5253 5.6748 28.8311C3.09942 25.1425 1 20.6998 1 16C1 7.71572 7.71572 1 16 1ZM16 8.75C11.9959 8.75 8.75 11.9959 8.75 16C8.75 20.0041 11.9959 23.25 16 23.25C20.0041 23.25 23.25 20.0041 23.25 16C23.25 11.9959 20.0041 8.75 16 8.75Z';
 
 function getMapHeight(height?: string): string {
   if (height) {
@@ -270,10 +272,10 @@ function ensureConstituencyLayers(
   });
 }
 
-function createPinImage(options: PinImageOptions): ImageData | null {
+function createSvgPinImage(fillColour: string): ImageData | null {
   const pixelRatio = 2;
-  const width = 44;
-  const height = 52;
+  const width = 32;
+  const height = 40;
   const canvas = document.createElement('canvas');
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
@@ -284,27 +286,13 @@ function createPinImage(options: PinImageOptions): ImageData | null {
   }
 
   context.scale(pixelRatio, pixelRatio);
-  context.lineCap = 'round';
+  context.fillStyle = fillColour;
+  const pinPath = new Path2D(RESULT_PIN_SVG_PATH);
+  context.strokeStyle = '#ffffff';
+  context.lineWidth = 2;
   context.lineJoin = 'round';
-  context.strokeStyle = options.strokeColour;
-  context.fillStyle = options.fillColour;
-
-  context.lineWidth = 3;
-  context.beginPath();
-  context.arc(22, 15, 12, 0, Math.PI * 2);
-  context.fill();
-  context.stroke();
-
-  context.lineWidth = 3;
-  context.beginPath();
-  context.moveTo(22, 27);
-  context.lineTo(22, 42);
-  context.stroke();
-
-  context.beginPath();
-  context.arc(22, 44.5, 2.75, 0, Math.PI * 2);
-  context.fill();
-  context.stroke();
+  context.fill(pinPath, 'evenodd');
+  context.stroke(pinPath);
 
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
@@ -318,7 +306,23 @@ function ensureResultPinImage(
     return;
   }
 
-  const image = createPinImage(options);
+  const image = createSvgPinImage(options.fillColour);
+  if (!image) {
+    return;
+  }
+
+  map.addImage(imageId, image, { pixelRatio: 2 });
+}
+
+function ensureClusterPinImage(map: mapboxgl.Map, imageId: string): void {
+  if (map.hasImage(imageId)) {
+    return;
+  }
+
+  const theme = getComputedStyle(document.documentElement);
+  const clusterPinFill =
+    theme.getPropertyValue('--brand-700').trim() || '#1b8675';
+  const image = createSvgPinImage(clusterPinFill);
   if (!image) {
     return;
   }
@@ -329,27 +333,18 @@ function ensureResultPinImage(
 function ensureResultPinLayers(map: mapboxgl.Map): void {
   const theme = getComputedStyle(document.documentElement);
   const topLayerId = getTopLayerId(map);
-  const pinStrokeColour =
-    theme.getPropertyValue('--neutral-0').trim() || '#ffffff';
   const defaultPinFill =
-    theme.getPropertyValue('--brand-500').trim() || '#24a890';
+    theme.getPropertyValue('--brand-500').trim() || '#1b8675';
   const selectedPinFill =
-    theme.getPropertyValue('--neutral-950').trim() || '#3d3d3d';
-  const clusterPinFill =
-    theme.getPropertyValue('--brand-700').trim() || '#196c5f';
+    theme.getPropertyValue('--brand-800').trim() || '#19564e';
 
   ensureResultPinImage(map, RESULT_PIN_IMAGE_ID, {
     fillColour: defaultPinFill,
-    strokeColour: pinStrokeColour,
   });
   ensureResultPinImage(map, RESULT_PIN_SELECTED_IMAGE_ID, {
     fillColour: selectedPinFill,
-    strokeColour: pinStrokeColour,
   });
-  ensureResultPinImage(map, RESULT_PIN_CLUSTER_IMAGE_ID, {
-    fillColour: clusterPinFill,
-    strokeColour: pinStrokeColour,
-  });
+  ensureClusterPinImage(map, RESULT_PIN_CLUSTER_IMAGE_ID);
 
   if (!map.getSource(RESULT_PIN_SOURCE_ID)) {
     map.addSource(RESULT_PIN_SOURCE_ID, {
@@ -396,13 +391,13 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
         layout: {
           'text-field': ['get', 'point_count_abbreviated'],
           'text-size': 12,
-          'text-offset': [0, -3.05],
+          'text-offset': [0, -2.35],
           'text-anchor': 'center',
           'text-allow-overlap': true,
           'text-ignore-placement': true,
         },
         paint: {
-          'text-color': pinStrokeColour,
+          'text-color': '#ffffff',
         },
       },
       topLayerId,
