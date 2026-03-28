@@ -1,5 +1,11 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ConstituencyModal from '@/components/ui/ConstituencyModal';
 import { ToastProvider } from '@/contexts/ToastContext';
@@ -52,7 +58,7 @@ describe('ConstituencyModal integration', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows explainer guidance until a distance feature is selected', async () => {
+  it('shows explainer guidance until a feature is selected', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -96,7 +102,11 @@ describe('ConstituencyModal integration', () => {
     expect(
       screen.queryByText('Click on a score to learn more about it.'),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Distance')).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Feature explainer')).getByText(
+        'Nearest Airport',
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(/Displayed as a raw distance in kilometres\./),
     ).toBeInTheDocument();
@@ -186,7 +196,7 @@ describe('ConstituencyModal integration', () => {
     ).toHaveAttribute('href', '/methodology#feature-air-quality');
   });
 
-  it('labels house prices as Price in the explainer', async () => {
+  it('uses the feature label in the house price explainer', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -221,7 +231,11 @@ describe('ConstituencyModal integration', () => {
       }),
     );
 
-    expect(screen.getByText('Price')).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Feature explainer')).getByText(
+        'House Price',
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(/Displayed as a raw price in pounds\./),
     ).toBeInTheDocument();

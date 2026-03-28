@@ -2,16 +2,11 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  env: {
+    MAX_SEARCH_LENGTH_CHARS: process.env.MAX_SEARCH_LENGTH_CHARS ?? '1000',
+  },
   eslint: {
     ignoreDuringBuilds: true,
-  },
-  compiler: {
-    removeConsole:
-      process.env.NODE_ENV === 'production'
-        ? {
-            exclude: ['error', 'warn'], // Keep error and warn, remove log, info, debug
-          }
-        : false,
   },
 };
 

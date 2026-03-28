@@ -10,6 +10,8 @@ import {
   getSearchResult,
   setExtractCache,
 } from '@/lib/cache';
+import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/constants';
+import { SEARCH_QUERY_TOO_LONG_ERROR } from '@/lib/searchQuery';
 
 describe('searchFlow integration', () => {
   beforeEach(() => {
@@ -88,5 +90,30 @@ describe('searchFlow integration', () => {
     ).rejects.toThrow('Forbidden');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(getExtractInFlight()).toBeNull();
+  });
+
+  it('rejects overlong extract queries before calling the API', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    await expect(
+      getExtractedFeaturesForQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH + 1)),
+    ).rejects.toThrow(SEARCH_QUERY_TOO_LONG_ERROR);
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(getExtractInFlight()).toBeNull();
+  });
+
+  it('rejects overlong search queries before calling the API', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    await expect(
+      executeSearchRequest('a'.repeat(SEARCH_QUERY_MAX_LENGTH + 1), {
+        extracted_features: [],
+      }),
+    ).rejects.toThrow(SEARCH_QUERY_TOO_LONG_ERROR);
+
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

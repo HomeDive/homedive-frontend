@@ -641,7 +641,9 @@ export default function ConstituencyModal({
                     <div className="explainer-title-flex">
                       <div className="explainer-square" aria-hidden>
                         <div className="feature-icon">
-                          {selectedFeatureKey ? getFeatureIcon(selectedFeatureKey) : null}
+                          {selectedFeatureKey
+                            ? getFeatureIcon(selectedFeatureKey)
+                            : null}
                         </div>
                       </div>
                       <h3 className="constituency-modal-explainer-title label-medium neutral-950">
@@ -649,7 +651,9 @@ export default function ConstituencyModal({
                       </h3>
                     </div>
                     <div className="explainer-score-badge">
-                      <span className="label-x-small brand-0">HomeDive Score</span>
+                      <span className="label-x-small brand-0">
+                        HomeDive Score
+                      </span>
                     </div>
                   </div>
                   <p className="constituency-modal-explainer-copy body-small neutral-600">

@@ -117,6 +117,10 @@ export const allLQImageNames = [
 
 // API paths
 export const SEARCHES_API_PATH = '/searches';
+export const SEARCH_QUERY_MAX_LENGTH = Number.parseInt(
+  process.env.MAX_SEARCH_LENGTH_CHARS ?? '1000',
+  10,
+);
 
 // Search history item type
 export type SearchHistoryItem = {

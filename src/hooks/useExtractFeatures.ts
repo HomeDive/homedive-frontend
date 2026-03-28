@@ -5,6 +5,7 @@ import {
   fetchExtractFeatures,
   getExtractedFeaturesForQuery,
 } from '@/lib/searchFlow';
+import { normaliseSearchQuery } from '@/lib/searchQuery';
 import {
   setExtractCache,
   setExtractInFlight,
@@ -39,7 +40,12 @@ export function useExtractFeatures(
     if (extractDebounceRef.current) clearTimeout(extractDebounceRef.current);
     extractDebounceRef.current = setTimeout(() => {
       extractDebounceRef.current = null;
-      const query = currentQueryRef.current?.trim() ?? '';
+      let query = '';
+      try {
+        query = normaliseSearchQuery(currentQueryRef.current ?? '');
+      } catch {
+        return;
+      }
       if (!query) return;
 
       const promise = fetchExtractFeatures(query);

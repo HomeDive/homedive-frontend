@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { allLQImageNames, placeholderExamples } from '../lib/constants';
+import {
+  allLQImageNames,
+  placeholderExamples,
+  SEARCH_QUERY_MAX_LENGTH,
+} from '../lib/constants';
 import { getImagePath, getRandomShuffleImages } from '../lib/utils';
 import { SearchLoadingOverlay } from '../components/ui/SearchLoadingOverlay';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,6 +24,7 @@ import {
   clearPendingSearchQuery,
   setSearchLoadingImages,
 } from '../lib/cache';
+import { canSubmitSearchQuery } from '../lib/searchQuery';
 import { logger } from '../lib/logger';
 
 const PERSONA_QUERIES = {
@@ -46,7 +51,7 @@ export default function Home() {
   const [shuffledImages, setShuffledImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isClearing, setIsClearing] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
+  const [, setIsTyping] = useState(false);
   const [placeholderText, setPlaceholderText] = useState('');
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isPlaceholderTyping, setIsPlaceholderTyping] = useState(true);
@@ -55,6 +60,7 @@ export default function Home() {
   const [isPersonaPreviewActive, setIsPersonaPreviewActive] = useState(false);
   const [isPersonaPreviewVisible, setIsPersonaPreviewVisible] = useState(false);
   const [isPersonaModalOpen, setIsPersonaModalOpen] = useState(false);
+  const [searchInputValue, setSearchInputValue] = useState('');
 
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
   const [isSearchLoading, setIsSearchLoading] = useState(false);
@@ -91,6 +97,7 @@ export default function Home() {
     if (searchInputRef.current) {
       searchInputRef.current.value = pendingQuery;
     }
+    setSearchInputValue(pendingQuery);
     setIsTyping(pendingQuery.trim() !== '');
 
     if (user) {
@@ -98,6 +105,11 @@ export default function Home() {
       setIsPersonaModalOpen(false);
     }
   }, [user]);
+
+  const canSubmitSearch =
+    canSubmitSearchQuery(searchInputValue) &&
+    !isPreparingSearch &&
+    !isSearchLoading;
 
   // Check for error parameter in URL (e.g. from expired search cache)
   useEffect(() => {
@@ -214,6 +226,7 @@ export default function Home() {
           searchInputRef.current.value = '';
           searchInputRef.current.focus(); // Keep the input focused
         }
+        setSearchInputValue('');
         setIsClearing(false);
         setIsTyping(false); // Reset typing state when cleared
       }, 400); // Match animation duration
@@ -284,7 +297,9 @@ export default function Home() {
   }, [showErrorToast]);
 
   const submitSearchQuery = async (query: string) => {
-    if (!query || isPreparingSearch || isSearchLoading) return;
+    if (!canSubmitSearchQuery(query) || isPreparingSearch || isSearchLoading) {
+      return;
+    }
     const loadingStartedAtMs = Date.now();
     const loadingImages = getRandomShuffleImages();
     setShuffleImages(loadingImages);
@@ -308,8 +323,8 @@ export default function Home() {
   };
 
   const handleSubmitSearch = async () => {
-    const query = searchInputRef.current?.value?.trim() ?? '';
-    if (!query) {
+    const query = searchInputRef.current?.value ?? '';
+    if (!canSubmitSearchQuery(query)) {
       return;
     }
 
@@ -338,6 +353,7 @@ export default function Home() {
     if (searchInputRef.current) {
       searchInputRef.current.value = query;
     }
+    setSearchInputValue(query);
 
     if (personaPreviewTimeoutRef.current !== null) {
       window.clearTimeout(personaPreviewTimeoutRef.current);
@@ -359,6 +375,7 @@ export default function Home() {
     if (searchInputRef.current) {
       searchInputRef.current.value = '';
     }
+    setSearchInputValue('');
 
     // Restart placeholder cycle from the next example.
     setPlaceholderText('');
@@ -380,6 +397,7 @@ export default function Home() {
     if (searchInputRef.current) {
       searchInputRef.current.value = query;
     }
+    setSearchInputValue(query);
     setIsTyping(true);
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem(HOME_PENDING_QUERY_STORAGE_KEY);
@@ -388,8 +406,10 @@ export default function Home() {
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setIsTyping(e.target.value.trim() !== '');
-    extractQueryRef.current = e.target.value;
+    const nextValue = e.target.value;
+    setSearchInputValue(nextValue);
+    setIsTyping(nextValue.trim() !== '');
+    extractQueryRef.current = nextValue;
     scheduleDebouncedExtract();
   };
 
@@ -412,7 +432,7 @@ export default function Home() {
     // Command+Enter (Mac) or Ctrl+Enter (Windows/Linux) to submit search
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
-      if (isTyping) {
+      if (canSubmitSearch) {
         handleSubmitSearch();
       }
     }
@@ -613,6 +633,7 @@ export default function Home() {
                     isPersonaPreviewVisible ? 'persona-preview-visible' : ''
                   }`}
                   rows={4}
+                  maxLength={SEARCH_QUERY_MAX_LENGTH}
                   readOnly={isPersonaPreviewActive}
                   onChange={handleInputChange}
                   onFocus={handleInputFocus}
@@ -629,14 +650,11 @@ export default function Home() {
                   </div>
                   <div
                     className={`submit-search-button ${
-                      isTyping ? 'active' : ''
+                      canSubmitSearch ? 'active' : ''
                     } ${isPreparingSearch || isSearchLoading ? 'loading' : ''}`}
-                    onClick={
-                      isPreparingSearch || isSearchLoading
-                        ? undefined
-                        : handleSubmitSearch
-                    }
+                    onClick={canSubmitSearch ? handleSubmitSearch : undefined}
                     aria-busy={isPreparingSearch || isSearchLoading}
+                    aria-disabled={!canSubmitSearch}
                   >
                     <span className="submit-search-button-icon">
                       <svg

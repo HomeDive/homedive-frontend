@@ -6,6 +6,7 @@ import {
   clearExtractInFlight,
   setSearchResult,
 } from '@/lib/cache';
+import { normaliseSearchQuery } from '@/lib/searchQuery';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -42,10 +43,15 @@ function getResponseErrorMessage(
 export function fetchExtractFeatures(
   query: string,
 ): Promise<{ extractedFeatures: Record<string, unknown> }> {
+  const normalisedQuery = normaliseSearchQuery(query);
+  if (!normalisedQuery) {
+    throw new Error('Query is empty');
+  }
+
   return fetch('/api/extract-features', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userQuery: query }),
+    body: JSON.stringify({ userQuery: normalisedQuery }),
   }).then(async (response) => {
     const payload = await getResponsePayload(response);
 
@@ -68,23 +74,24 @@ export function fetchExtractFeatures(
 export async function getExtractedFeaturesForQuery(
   query: string,
 ): Promise<Record<string, unknown>> {
-  const trimmed = query.trim();
-  if (!trimmed) return {};
+  const normalisedQuery = normaliseSearchQuery(query);
+  if (!normalisedQuery) return {};
 
   const cached = getExtractCache();
-  if (cached && cached.query === trimmed) return cached.extractedFeatures;
+  if (cached && cached.query === normalisedQuery)
+    return cached.extractedFeatures;
 
   const inFlight = getExtractInFlight();
-  if (inFlight && inFlight.query === trimmed) {
+  if (inFlight && inFlight.query === normalisedQuery) {
     const { extractedFeatures } = await inFlight.promise;
     return extractedFeatures;
   }
 
-  const promise = fetchExtractFeatures(trimmed);
-  setExtractInFlight(trimmed, promise);
+  const promise = fetchExtractFeatures(normalisedQuery);
+  setExtractInFlight(normalisedQuery, promise);
   try {
     const result = await promise;
-    setExtractCache(trimmed, result.extractedFeatures);
+    setExtractCache(normalisedQuery, result.extractedFeatures);
     return result.extractedFeatures;
   } finally {
     clearExtractInFlight();
@@ -109,13 +116,13 @@ export async function executeSearchRequest(
   query: string,
   extractedFeatures: Record<string, unknown>,
 ): Promise<SearchRequestResult> {
-  const trimmed = query.trim();
-  if (!trimmed) throw new Error('Query is empty');
+  const normalisedQuery = normaliseSearchQuery(query);
+  if (!normalisedQuery) throw new Error('Query is empty');
 
   const response = await fetch('/api/search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userQuery: trimmed, extractedFeatures }),
+    body: JSON.stringify({ userQuery: normalisedQuery, extractedFeatures }),
   });
 
   if (!response.ok) throw new Error(`Search failed: ${response.status}`);

@@ -8,10 +8,12 @@ import ConstituencyListItem from '@/components/ui/ConstituencyListItem';
 import Map from '@/components/ui/Map';
 import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
 import { useExtractFeatures } from '@/hooks/useExtractFeatures';
+import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/constants';
 import {
   getNextActiveConstituencyCode,
   isEditableEventTarget,
 } from '@/lib/resultNavigation';
+import { canSubmitSearchQuery } from '@/lib/searchQuery';
 import { delay, getRequiredLoadingTimelineMs } from '@/lib/searchLoading';
 import { logger } from '@/lib/logger';
 import { processSearchResults } from '../../../lib/utils';
@@ -59,6 +61,12 @@ export default function SearchResults() {
     searchInputValueRef.current = searchInputValue;
   }, [searchInputValue]);
 
+  const canSubmitSearch =
+    canSubmitSearchQuery(searchInputValue) &&
+    !isPreparingSearch &&
+    !isLoading &&
+    !isSearchLoading;
+
   const { getExtractedFeaturesForQuery, scheduleDebouncedExtract } =
     useExtractFeatures(3000, searchInputValueRef);
 
@@ -100,7 +108,9 @@ export default function SearchResults() {
     const processedData = processSearchResults(data);
     setSearchResults(processedData.results);
     setResultsSummary(processedData.resultsSummary);
-    if (typeof data.userQuery === 'string') setSearchInputValue(data.userQuery);
+    if (typeof data.userQuery === 'string') {
+      setSearchInputValue(data.userQuery);
+    }
     setIsLoading(false);
     return true;
   };
@@ -328,8 +338,15 @@ export default function SearchResults() {
   ]);
 
   const handleSubmitSearch = useCallback(async () => {
-    const query = searchInputValue.trim();
-    if (!query || isPreparingSearch || isLoading || isSearchLoading) return;
+    const query = searchInputValue;
+    if (
+      !canSubmitSearchQuery(query) ||
+      isPreparingSearch ||
+      isLoading ||
+      isSearchLoading
+    ) {
+      return;
+    }
     const loadingStartedAtMs = Date.now();
     const loadingImages = getRandomShuffleImages();
     setShuffleImages(loadingImages);
@@ -371,10 +388,10 @@ export default function SearchResults() {
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        if (searchInputValue.trim()) handleSubmitSearch();
+        if (canSubmitSearch) handleSubmitSearch();
       }
     },
-    [searchInputValue, handleSubmitSearch],
+    [canSubmitSearch, handleSubmitSearch],
   );
 
   if (!searchId) return null;
@@ -457,6 +474,7 @@ export default function SearchResults() {
                   <textarea
                     className="search-input"
                     rows={4}
+                    maxLength={SEARCH_QUERY_MAX_LENGTH}
                     value={searchInputValue}
                     onChange={handleSearchInputChange}
                     onKeyDown={handleSearchKeyDown}
@@ -465,14 +483,13 @@ export default function SearchResults() {
                   <div className="search-bottom">
                     <div
                       className={`submit-search-button ${
-                        searchInputValue.trim() ? 'active' : ''
-                      } ${isPreparingSearch || isLoading ? 'loading' : ''}`}
-                      onClick={
-                        isPreparingSearch || isLoading
-                          ? undefined
-                          : handleSubmitSearch
+                        canSubmitSearch ? 'active' : ''
+                      } ${isPreparingSearch || isLoading || isSearchLoading ? 'loading' : ''}`}
+                      onClick={canSubmitSearch ? handleSubmitSearch : undefined}
+                      aria-busy={
+                        isPreparingSearch || isLoading || isSearchLoading
                       }
-                      aria-busy={isPreparingSearch || isLoading}
+                      aria-disabled={!canSubmitSearch}
                     >
                       <span className="submit-search-button-icon">
                         <svg
