@@ -347,15 +347,7 @@ export default function Nav() {
     <nav className="nav">
       <div className="nav-container">
         <div className="nav-pill-wrapper" ref={pillWrapperRef}>
-          <Link
-            href="/"
-            className="nav-pill"
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent('homedive:close-persona-modal'),
-              )
-            }
-          >
+          <Link href="/" className="nav-pill">
             <svg
               width="24"
               height="24"
@@ -443,15 +435,7 @@ export default function Nav() {
           <div className="background-pill" ref={backgroundPillRef} />
         </div>
         <div className="nav-flex">
-          <Link
-            href="/"
-            className="nav-logo-link"
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent('homedive:close-persona-modal'),
-              )
-            }
-          >
+          <Link href="/" className="nav-logo-link">
             <Image
               src="/logo/wordmark.svg"
               alt="HomeDive"

@@ -628,7 +628,7 @@
 }
 
 .login-modal-submit:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .login-submit-glow {
@@ -769,7 +769,7 @@
 }
 
 .login-modal-create-account:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .login-modal-toggle {

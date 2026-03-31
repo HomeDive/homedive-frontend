@@ -127,6 +127,19 @@ export const SEARCH_QUERY_MAX_LENGTH = Number.parseInt(
   10,
 );
 
+export const PERSONA_QUERIES = {
+  socialButterfly:
+    'I want to rent somewhere with great bars, live music and good transport links',
+  newNester:
+    "We're expecting and need somewhere safe with good schools and green space nearby",
+  countryBumpkin:
+    'Ready to retire somewhere quieter with clean air, green space and good broadband',
+  calmSeeker:
+    'I want somewhere with high safety levels, easy pharmacy access and a hospital close by',
+  cultureVulture:
+    'Looking for somewhere with museums, galleries, restaurants and a buzzing food scene',
+} as const;
+
 // Search history item type
 export type SearchHistoryItem = {
   searchId?: string;

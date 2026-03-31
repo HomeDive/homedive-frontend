@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+const SOCIAL_BUTTERFLY_QUERY =
+  'I want to rent somewhere with great bars, live music and good transport links';
+
 test('search flow works with mocked backend APIs', async ({ page }) => {
   await page.route('**/api/extract-features', async (route) => {
     await route.fulfill({
@@ -37,15 +40,14 @@ test('search flow works with mocked backend APIs', async ({ page }) => {
   });
 
   await page.goto('/');
+  await page.getByText('Need inspiration?').click();
   await page
-    .locator('textarea.search-input')
-    .fill('Find affordable constituencies near airports');
-  await page.locator('.submit-search-button').click();
-  await page
-    .getByText('Or explore one of our curated searches below.')
+    .getByText('Explore one of our curated searches below. Feel free to edit!')
     .waitFor();
   await page.getByRole('link', { name: 'Social Butterfly' }).click();
 
-  await expect(page).toHaveURL(/\/search\/search-e2e-1$/);
-  await expect(page.getByText('Mock summary')).toBeVisible();
+  await expect(page.locator('textarea.search-input')).toHaveValue(
+    SOCIAL_BUTTERFLY_QUERY,
+  );
+  await expect(page.locator('.submit-search-button.active')).toBeVisible();
 });
