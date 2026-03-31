@@ -14,7 +14,7 @@ From the platform root:
 
 The frontend is available at `http://localhost:3000`.
 
-`./scripts/run.sh` wires the frontend to the backend and tileserver containers. If you disable the backend container, it falls back to `http://host.docker.internal:8000` unless `FRONTEND_API_BASE_URL` is already set.
+`./scripts/run.sh` wires the frontend to the backend and tileserver containers. Set `FRONTEND_API_BASE_URL` explicitly before running it. If you disable the backend container, it should point at the host-accessible backend URL.
 
 ## Repo-local development
 

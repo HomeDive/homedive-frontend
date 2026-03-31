@@ -14,6 +14,7 @@ import {
   createEmptyResultPinFeatureCollection,
   splitResultPinFeatureCollection,
 } from '@/lib/mapPins';
+import { requireEnv } from '@/lib/requiredEnv';
 
 const DEFAULT_FILL_LAYER_ID = 'default-fill';
 const RESULT_FILL_LAYER_ID = 'result-fill';
@@ -28,6 +29,10 @@ const RESULT_PIN_CLUSTER_COUNT_LAYER_ID = 'result-pin-cluster-count';
 const RESULT_PIN_IMAGE_ID = 'result-pin-image';
 const RESULT_PIN_CLUSTER_IMAGE_ID = 'result-pin-cluster-image';
 const RESULT_PIN_SELECTED_IMAGE_ID = 'result-pin-selected-image';
+const mapboxToken = requireEnv(
+  'NEXT_PUBLIC_MAPBOX_TOKEN',
+  process.env.NEXT_PUBLIC_MAPBOX_TOKEN,
+);
 const EMPTY_FILTER: mapboxgl.ExpressionSpecification = ['literal', false];
 const FIT_BOUNDS_OPTIONS = {
   padding: { top: 88, bottom: 88, left: 88, right: 88 },
@@ -684,10 +689,7 @@ export default function Map({
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
-    mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
-    if (!mapboxgl.accessToken) {
-      return;
-    }
+    mapboxgl.accessToken = mapboxToken;
 
     const mapContainer = mapContainerRef.current;
     applyContainerHeight(mapContainer, heightRef.current);

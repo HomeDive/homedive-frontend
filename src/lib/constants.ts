@@ -3,6 +3,7 @@ import {
   CONSTITUENCY_NAME_TO_CODE,
 } from '@/data/constituencies';
 import { FEATURE_LABELS } from './features';
+import { requireEnv } from './requiredEnv';
 export { CONSTITUENCY_CODE_TO_NAME, CONSTITUENCY_NAME_TO_CODE };
 export { FEATURE_LABELS };
 
@@ -117,8 +118,12 @@ export const allLQImageNames = [
 
 // API paths
 export const SEARCHES_API_PATH = '/searches';
+const maxSearchLengthChars = requireEnv(
+  'MAX_SEARCH_LENGTH_CHARS',
+  process.env.MAX_SEARCH_LENGTH_CHARS,
+);
 export const SEARCH_QUERY_MAX_LENGTH = Number.parseInt(
-  process.env.MAX_SEARCH_LENGTH_CHARS ?? '1000',
+  maxSearchLengthChars,
   10,
 );
 

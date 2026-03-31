@@ -1,9 +1,15 @@
 import type { NextConfig } from 'next';
+import { requireEnv } from './src/lib/requiredEnv';
+
+const maxSearchLengthChars = requireEnv(
+  'MAX_SEARCH_LENGTH_CHARS',
+  process.env.MAX_SEARCH_LENGTH_CHARS,
+);
 
 const nextConfig: NextConfig = {
   devIndicators: false,
   env: {
-    MAX_SEARCH_LENGTH_CHARS: process.env.MAX_SEARCH_LENGTH_CHARS ?? '1000',
+    MAX_SEARCH_LENGTH_CHARS: maxSearchLengthChars,
   },
   eslint: {
     ignoreDuringBuilds: true,

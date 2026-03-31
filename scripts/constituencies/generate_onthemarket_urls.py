@@ -23,7 +23,7 @@ REQUEST_HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; HomeDiveOnTheMarketGenerator/1.0)",
     "Accept": "application/json",
 }
-REQUEST_DELAY_SECONDS = float(os.environ.get("ONTHEMARKET_REQUEST_DELAY_SECONDS", "0.02"))
+REQUEST_DELAY_SECONDS = float(os.environ["ONTHEMARKET_REQUEST_DELAY_SECONDS"])
 REQUEST_TIMEOUT_SECONDS = 20
 REQUEST_RETRIES = 3
 MAX_RESULTS_PER_QUERY = 10
