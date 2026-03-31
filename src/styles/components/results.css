@@ -103,6 +103,17 @@
   padding-right: 4px;
 }
 
+@media (max-width: 1512px) {
+  .results-top-row .results-summary-div {
+    flex: 0 0 66%;
+    width: auto;
+  }
+
+  .results-top-row .search-wrapper {
+    flex: 0 0 34%;
+  }
+}
+
 .results-top-row .search-bottom {
   bottom: 12px;
   padding: 0 12px;
