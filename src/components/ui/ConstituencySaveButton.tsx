@@ -22,6 +22,7 @@ interface ConstituencySaveButtonProps {
   iconSize?: number;
   className?: string;
   buttonRegistry?: MutableRefObject<Map<string, HTMLButtonElement>>;
+  onRequireLogin?: () => void;
 }
 
 function HeartIcon({ filled, size }: { filled: boolean; size: number }) {
@@ -49,6 +50,7 @@ export default function ConstituencySaveButton({
   iconSize = 28,
   className,
   buttonRegistry,
+  onRequireLogin,
 }: ConstituencySaveButtonProps) {
   const { saveItem, unsaveItem, isSaved, refreshSavedItems } = useSavedItems();
   const { showToast, showErrorToast } = useToast();
@@ -64,6 +66,15 @@ export default function ConstituencySaveButton({
   }, [refreshSavedItems]);
 
   const isItemSaved = isSaved(savedItemId);
+
+  const handleLoginRequired = useCallback(() => {
+    if (onRequireLogin) {
+      onRequireLogin();
+      return;
+    }
+
+    openLogin();
+  }, [onRequireLogin, openLogin]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -142,7 +153,7 @@ export default function ConstituencySaveButton({
                 triggerSavedItemsRefresh();
                 animateButton();
               } else if (undoResponse.status === 401) {
-                openLogin();
+                handleLoginRequired();
               }
             });
           } else {
@@ -154,7 +165,7 @@ export default function ConstituencySaveButton({
           } else {
             unsaveItem(savedItemId);
           }
-          openLogin();
+          handleLoginRequired();
         } else {
           if (wasSaved) {
             saveItem(result);
@@ -178,9 +189,9 @@ export default function ConstituencySaveButton({
     },
     [
       animateButton,
+      handleLoginRequired,
       isInFlight,
       isSaved,
-      openLogin,
       result,
       savedItemId,
       saveItem,

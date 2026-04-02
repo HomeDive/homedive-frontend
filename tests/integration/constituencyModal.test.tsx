@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -11,10 +12,28 @@ import ConstituencyModal from '@/components/ui/ConstituencyModal';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ToastManager } from '@/components/ui/ToastManager';
 
+const { mockOpenLogin } = vi.hoisted(() => ({
+  mockOpenLogin: vi.fn(),
+}));
+
 vi.mock('@/components/ui/ConstituencySaveButton', () => ({
-  default: ({ result }: { result: { displayName: string } }) => (
-    <button type="button">Save {result.displayName}</button>
+  default: ({
+    result,
+    onRequireLogin,
+  }: {
+    result: { displayName: string };
+    onRequireLogin?: () => void;
+  }) => (
+    <button type="button" onClick={() => onRequireLogin?.()}>
+      Save {result.displayName}
+    </button>
   ),
+}));
+
+vi.mock('@/contexts/LoginModalContext', () => ({
+  useLoginModal: () => ({
+    openLogin: mockOpenLogin,
+  }),
 }));
 
 const constituency = {
@@ -56,6 +75,7 @@ const constituencyWithPropertyLinks = {
 describe('ConstituencyModal integration', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    mockOpenLogin.mockReset();
   });
 
   it('shows explainer guidance until a feature is selected', async () => {
@@ -115,6 +135,62 @@ describe('ConstituencyModal integration', () => {
         name: 'Open methodology for Nearest Airport',
       }),
     ).toHaveAttribute('href', '/methodology#feature-distance-from-airport-km');
+  });
+
+  it('closes before opening login when save requires authentication', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return {
+          ok: true,
+          json: async () => ({
+            metadata: {
+              constituency_code: 'E14001334',
+              'med_house_price_24£': 550000,
+            },
+          }),
+        } as Response;
+      }),
+    );
+    const onClose = vi.fn();
+
+    render(
+      <ToastProvider>
+        <ToastManager />
+        <ConstituencyModal
+          isOpen
+          onClose={onClose}
+          constituency={constituency}
+        />
+      </ToastProvider>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save Test & Place' }));
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(mockOpenLogin).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(149);
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(mockOpenLogin).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(mockOpenLogin).toHaveBeenCalledTimes(1);
+    expect(onClose.mock.invocationCallOrder[0]).toBeLessThan(
+      mockOpenLogin.mock.invocationCallOrder[0],
+    );
+
+    vi.useRealTimers();
   });
 
   it('shows generic toast when metadata api fails', async () => {

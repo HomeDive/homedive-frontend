@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLoginModal } from '@/contexts/LoginModalContext';
 import { getFeatureIcon } from '../icons/feature-icons';
 import {
   FEATURE_LABELS,
@@ -67,6 +68,7 @@ export default function ConstituencyModal({
   const backdropRef = useRef<HTMLDivElement>(null);
   const explainerRef = useRef<HTMLDivElement>(null);
   const scrollAnimationFrameRef = useRef<number | null>(null);
+  const closeTimeoutRef = useRef<number | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [metadataError, setMetadataError] = useState<string | null>(null);
@@ -74,15 +76,30 @@ export default function ConstituencyModal({
   const [selectedFeatureKey, setSelectedFeatureKey] =
     useState<FeatureKey | null>(null);
   const { showErrorToast } = useToast();
+  const { openLogin } = useLoginModal();
 
-  // Handle close with animation
-  const handleClose = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setIsClosing(false);
-      onClose();
-    }, 150);
-  };
+  const handleClose = useCallback(
+    (afterClose?: () => void) => {
+      setIsClosing(true);
+      if (closeTimeoutRef.current !== null) {
+        window.clearTimeout(closeTimeoutRef.current);
+      }
+
+      closeTimeoutRef.current = window.setTimeout(() => {
+        setIsClosing(false);
+        onClose();
+        afterClose?.();
+        closeTimeoutRef.current = null;
+      }, 150);
+    },
+    [onClose],
+  );
+
+  const handleLoginRequired = useCallback(() => {
+    handleClose(() => {
+      openLogin();
+    });
+  }, [handleClose, openLogin]);
 
   // Close on Escape key
   useEffect(() => {
@@ -99,7 +116,15 @@ export default function ConstituencyModal({
       document.removeEventListener('keydown', handleEscape);
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [handleClose, isOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current !== null) {
+        window.clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Close on backdrop click
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -380,6 +405,7 @@ export default function ConstituencyModal({
                 constituency_code: constituency.constituency_code,
                 displayName: constituency.displayName,
               }}
+              onRequireLogin={handleLoginRequired}
             />
             <img
               className="constituency-modal-image"

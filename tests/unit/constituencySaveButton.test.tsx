@@ -116,4 +116,27 @@ describe('ConstituencySaveButton', () => {
       );
     });
   });
+
+  it('uses the custom login handler when saving requires authentication', async () => {
+    const onRequireLogin = vi.fn();
+    mockFetch.mockResolvedValue({ status: 401 });
+
+    render(
+      <ConstituencySaveButton
+        result={result}
+        onRequireLogin={onRequireLogin}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save constituency' }));
+
+    expect(mockSaveItem).toHaveBeenCalledWith(result);
+
+    await waitFor(() => {
+      expect(mockUnsaveItem).toHaveBeenCalledWith(result.constituency_code);
+      expect(onRequireLogin).toHaveBeenCalledTimes(1);
+    });
+
+    expect(mockOpenLogin).not.toHaveBeenCalled();
+  });
 });
