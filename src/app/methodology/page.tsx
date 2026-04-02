@@ -183,8 +183,8 @@ const SOURCE_LINKS = {
     'https://www.ons.gov.uk/peoplepopulationandcommunity/wellbeing/bulletins/accesstolocalamenitiesinenglandandwales/october2024/relateddata?page=1',
   ),
   activePlaces: source(
-    'Active Places Power downloads',
-    'https://www.activeplacespower.com/pages/downloads',
+    'Active Places Power',
+    'https://www.activeplacespower.com',
   ),
 } as const;
 
