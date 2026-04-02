@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 
 let authState = {
   user: null as { id: string } | null,
-  userLevel: null as 'tier_b' | 'tier_c' | 'admin' | null,
+  userLevel: null as 'tier_a' | 'tier_b' | 'tier_c' | 'admin' | null,
   loading: false,
 };
 
@@ -62,7 +62,7 @@ describe('Footer', () => {
   });
 
   it('requests a billing session and redirects to Stripe for signed-in users', async () => {
-    authState = { user: { id: 'user-1' }, userLevel: 'tier_b', loading: false };
+    authState = { user: { id: 'user-1' }, userLevel: 'tier_a', loading: false };
     const originalLocation = window.location;
     const assignSpy = vi.fn();
     Object.defineProperty(window, 'location', {
@@ -105,7 +105,7 @@ describe('Footer', () => {
   });
 
   it('shows an error toast when the billing session request fails', async () => {
-    authState = { user: { id: 'user-1' }, userLevel: 'tier_b', loading: false };
+    authState = { user: { id: 'user-1' }, userLevel: 'tier_a', loading: false };
     const fetchSpy = vi.mocked(fetch);
     fetchSpy.mockResolvedValue(
       new Response(JSON.stringify({ error: 'bad request' }), {

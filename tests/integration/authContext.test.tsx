@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { buildEmailVerificationRedirectUrl } from '@/lib/auth';
 
@@ -53,6 +53,10 @@ describe('AuthContext', () => {
     window.history.pushState({}, '', '/search/123?openLogin=1#signup');
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('uses the current site callback for email verification links', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -82,6 +86,38 @@ describe('AuthContext', () => {
     expect(signUpResult).toEqual({
       error: null,
       requiresEmailVerification: true,
+    });
+  });
+
+  it('accepts tier a as a valid authenticated user level', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ userLevel: 'tier_a' }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+    mockGetSession.mockResolvedValue({
+      data: {
+        session: {
+          access_token: 'token-123',
+          user: {
+            id: 'user-1',
+          },
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+    await waitFor(() => {
+      expect(result.current.userLevel).toBe('tier_a');
     });
   });
 });

@@ -13,7 +13,7 @@ import { buildEmailVerificationRedirectUrl } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
-type UserLevel = 'tier_b' | 'tier_c' | 'admin';
+type UserLevel = 'tier_a' | 'tier_b' | 'tier_c' | 'admin';
 type AuthActionResult = {
   error: AuthError | null;
   requiresEmailVerification: boolean;
@@ -90,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         if (
+          payload?.userLevel === 'tier_a' ||
           payload?.userLevel === 'tier_b' ||
           payload?.userLevel === 'tier_c' ||
           payload?.userLevel === 'admin'
