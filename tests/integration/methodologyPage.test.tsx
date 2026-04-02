@@ -50,5 +50,11 @@ describe('Methodology page integration', () => {
         name: 'DEFRA PCM air quality data',
       }),
     ).toHaveAttribute('href', 'https://uk-air.defra.gov.uk/data/pcm-data');
+
+    fireEvent.pointerDown(document.body);
+
+    expect(
+      screen.queryByRole('link', { name: 'DEFRA PCM air quality data' }),
+    ).not.toBeInTheDocument();
   });
 });
