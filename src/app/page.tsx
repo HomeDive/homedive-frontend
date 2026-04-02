@@ -119,8 +119,7 @@ export default function Home() {
     }
     setIsPreparingSearch(false);
     setIsSearchLoading(false);
-    openLogin();
-    showErrorToast('You have used all free searches. Log in to continue.');
+    openLogin(true, { showSearchLimitNotif: true });
   };
 
   // Check for error parameter in URL (e.g. from expired search cache)

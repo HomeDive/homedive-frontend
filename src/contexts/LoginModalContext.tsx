@@ -8,10 +8,15 @@ import {
   useMemo,
 } from 'react';
 
+export type OpenLoginOptions = {
+  showSearchLimitNotif?: boolean;
+};
+
 interface LoginModalContextType {
   isLoginOpen: boolean;
   canClose: boolean;
-  openLogin: (canClose?: boolean) => void;
+  searchLimitNotifVisible: boolean;
+  openLogin: (canClose?: boolean, options?: OpenLoginOptions) => void;
   closeLogin: () => void;
   forceClose: () => void;
 }
@@ -27,23 +32,44 @@ export function LoginModalProvider({
 }) {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [canClose, setCanClose] = useState(true);
+  const [searchLimitNotifVisible, setSearchLimitNotifVisible] = useState(false);
 
-  const openLogin = useCallback((allowClose: boolean = true) => {
-    setCanClose(allowClose);
-    setIsLoginOpen(true);
-  }, []);
+  const openLogin = useCallback(
+    (allowClose: boolean = true, options?: OpenLoginOptions) => {
+      setCanClose(allowClose);
+      setSearchLimitNotifVisible(options?.showSearchLimitNotif === true);
+      setIsLoginOpen(true);
+    },
+    [],
+  );
   const closeLogin = useCallback(() => {
     if (canClose) {
       setIsLoginOpen(false);
+      setSearchLimitNotifVisible(false);
     }
   }, [canClose]);
   const forceClose = useCallback(() => {
     setIsLoginOpen(false);
+    setSearchLimitNotifVisible(false);
   }, []);
 
   const value = useMemo(
-    () => ({ isLoginOpen, canClose, openLogin, closeLogin, forceClose }),
-    [isLoginOpen, canClose, openLogin, closeLogin, forceClose],
+    () => ({
+      isLoginOpen,
+      canClose,
+      searchLimitNotifVisible,
+      openLogin,
+      closeLogin,
+      forceClose,
+    }),
+    [
+      isLoginOpen,
+      canClose,
+      searchLimitNotifVisible,
+      openLogin,
+      closeLogin,
+      forceClose,
+    ],
   );
 
   return (

@@ -49,7 +49,7 @@ export default function LoginModal({
   >(null);
   const [hasAcceptedLegal, setHasAcceptedLegal] = useState(false);
   const { signIn, signUp, user } = useAuth();
-  const { canClose, forceClose } = useLoginModal();
+  const { canClose, forceClose, searchLimitNotifVisible } = useLoginModal();
   const pathname = usePathname();
   const supabase = useMemo(() => createClient(), []);
   const prevPathnameRef = useRef(pathname);
@@ -617,6 +617,17 @@ export default function LoginModal({
             </div>
           </form>
         </div>
+        {searchLimitNotifVisible ? (
+          <div className="search-limit-notif" role="status">
+            <p className="label-small neutral-600">
+              HomeDiver, you&apos;ve reached your search limit.
+            </p>
+            <p className="label-small neutral-600">
+              Sign up <span className="brand-500">for free</span> to unlock more
+              searches!
+            </p>
+          </div>
+        ) : null}
         {error && (
           <div
             className={`login-error-div ${errorEntering ? 'entering' : ''} ${errorPulse ? 'pulse' : ''}`}

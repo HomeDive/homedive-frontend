@@ -64,10 +64,15 @@ interface TooltipState {
 
 interface PinImageOptions {
   fillColour: string;
+  /** Cluster pins only — normal pins keep the transparent pin-head hole. */
+  solidWhitePinHead?: boolean;
 }
 
 const RESULT_PIN_SVG_PATH =
   'M16 1C24.2843 1 31 7.71572 31 16C31 20.6998 28.9006 25.1425 26.3252 28.8311C24.0683 32.0636 21.4203 34.7532 19.416 36.5781L18.5996 37.3066C17.143 38.5788 15.0399 38.6186 13.543 37.4258L13.4004 37.3066C11.344 35.5109 8.25409 32.5253 5.6748 28.8311C3.09942 25.1425 1 20.6998 1 16C1 7.71572 7.71572 1 16 1ZM16 8.75C11.9959 8.75 8.75 11.9959 8.75 16C8.75 20.0041 11.9959 23.25 16 23.25C20.0041 23.25 23.25 20.0041 23.25 16C23.25 11.9959 20.0041 8.75 16 8.75Z';
+
+/** Inner circle of RESULT_PIN_SVG_PATH (bounds 8.75–23.25 → r = 7.25). */
+const RESULT_PIN_HEAD_CIRCLE = { cx: 16, cy: 16, r: 7.25 } as const;
 
 function getMapHeight(height?: string): string {
   if (height) {
@@ -277,7 +282,8 @@ function ensureConstituencyLayers(
   });
 }
 
-function createSvgPinImage(fillColour: string): ImageData | null {
+function createSvgPinImage(options: PinImageOptions): ImageData | null {
+  const { fillColour, solidWhitePinHead = false } = options;
   const pixelRatio = 2;
   const width = 32;
   const height = 40;
@@ -299,6 +305,19 @@ function createSvgPinImage(fillColour: string): ImageData | null {
   context.fill(pinPath, 'evenodd');
   context.stroke(pinPath);
 
+  if (solidWhitePinHead) {
+    context.beginPath();
+    context.arc(
+      RESULT_PIN_HEAD_CIRCLE.cx,
+      RESULT_PIN_HEAD_CIRCLE.cy,
+      RESULT_PIN_HEAD_CIRCLE.r,
+      0,
+      Math.PI * 2,
+    );
+    context.fillStyle = '#ffffff';
+    context.fill();
+  }
+
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
@@ -311,7 +330,7 @@ function ensureResultPinImage(
     return;
   }
 
-  const image = createSvgPinImage(options.fillColour);
+  const image = createSvgPinImage(options);
   if (!image) {
     return;
   }
@@ -327,7 +346,10 @@ function ensureClusterPinImage(map: mapboxgl.Map, imageId: string): void {
   const theme = getComputedStyle(document.documentElement);
   const clusterPinFill =
     theme.getPropertyValue('--brand-700').trim() || '#1b8675';
-  const image = createSvgPinImage(clusterPinFill);
+  const image = createSvgPinImage({
+    fillColour: clusterPinFill,
+    solidWhitePinHead: true,
+  });
   if (!image) {
     return;
   }
@@ -342,6 +364,8 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
     theme.getPropertyValue('--brand-500').trim() || '#1b8675';
   const selectedPinFill =
     theme.getPropertyValue('--brand-800').trim() || '#19564e';
+  const clusterCountTextColour =
+    theme.getPropertyValue('--brand-900').trim() || '#194842';
 
   ensureResultPinImage(map, RESULT_PIN_IMAGE_ID, {
     fillColour: defaultPinFill,
@@ -395,14 +419,16 @@ function ensureResultPinLayers(map: mapboxgl.Map): void {
         filter: ['has', 'point_count'],
         layout: {
           'text-field': ['get', 'point_count_abbreviated'],
-          'text-size': 12,
-          'text-offset': [0, -2.35],
+          'text-font': ['DIN Offc Pro Bold', 'Arial Unicode MS Regular'],
+          'text-size': 14,
+          // Cluster point = pin tip (icon-anchor bottom). Negative y moves label up into the white head (ems).
+          'text-offset': [0, -1.7],
           'text-anchor': 'center',
           'text-allow-overlap': true,
           'text-ignore-placement': true,
         },
         paint: {
-          'text-color': '#ffffff',
+          'text-color': clusterCountTextColour,
         },
       },
       topLayerId,

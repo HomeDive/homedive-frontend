@@ -79,9 +79,8 @@ export default function SearchResults() {
   const openTierALoginGate = useCallback(() => {
     setIsPreparingSearch(false);
     setIsSearchLoading(false);
-    openLogin();
-    showErrorToast('You have used all free searches. Log in to continue.');
-  }, [openLogin, showErrorToast]);
+    openLogin(true, { showSearchLimitNotif: true });
+  }, [openLogin]);
 
   // Shared helper to validate and apply search data
   const applySearchData = (data: any) => {
