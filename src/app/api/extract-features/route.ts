@@ -1,6 +1,10 @@
 import { getMockExtractFeatures } from '@/app/api/search/mock';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
+import {
+  buildTierAProxyResponse,
+  buildTierAUpstreamContext,
+} from '@/lib/tierAProxy';
 
 export async function POST(req: Request) {
   const useMockData = process.env.ENABLE_MOCK_SEARCH === 'true';
@@ -30,11 +34,15 @@ export async function POST(req: Request) {
     } = await supabase.auth.getSession();
     const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/extract-features`;
     const body = await req.text();
+    const { upstreamHeaders, issuedGuestId } = buildTierAUpstreamContext(req, {
+      issueGuestCookie: !session?.access_token,
+    });
 
     const res = await fetch(upstreamUrl, {
       method: 'POST',
       headers: {
         'content-type': req.headers.get('content-type') ?? 'application/json',
+        ...upstreamHeaders,
         ...(session?.access_token && {
           authorization: `Bearer ${session.access_token}`,
         }),
@@ -50,11 +58,11 @@ export async function POST(req: Request) {
     }
 
     const text = await res.text();
-    return new Response(text, {
+    return buildTierAProxyResponse(text, {
       status: res.status,
-      headers: {
-        'content-type': res.headers.get('content-type') ?? 'application/json',
-      },
+      upstreamHeaders: res.headers,
+      defaultContentType: 'application/json',
+      issuedGuestId,
     });
   } catch (error) {
     logger.error('Extract-features API proxy failed', error);

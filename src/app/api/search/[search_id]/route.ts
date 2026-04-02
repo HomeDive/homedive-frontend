@@ -1,8 +1,12 @@
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
+import {
+  buildTierAProxyResponse,
+  buildTierAUpstreamContext,
+} from '@/lib/tierAProxy';
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ search_id: string }> },
 ) {
   const { search_id } = await params;
@@ -28,10 +32,12 @@ export async function GET(
       data: { session },
     } = await supabase.auth.getSession();
     const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/search/${search_id}`;
+    const { upstreamHeaders, issuedGuestId } = buildTierAUpstreamContext(req);
 
     const res = await fetch(upstreamUrl, {
       method: 'GET',
       headers: {
+        ...upstreamHeaders,
         ...(session?.access_token && {
           authorization: `Bearer ${session.access_token}`,
         }),
@@ -47,11 +53,11 @@ export async function GET(
     }
 
     const text = await res.text();
-    return new Response(text, {
+    return buildTierAProxyResponse(text, {
       status: res.status,
-      headers: {
-        'content-type': res.headers.get('content-type') ?? 'application/json',
-      },
+      upstreamHeaders: res.headers,
+      defaultContentType: 'application/json',
+      issuedGuestId,
     });
   } catch (error) {
     logger.error('Search detail API proxy failed', { search_id, error });

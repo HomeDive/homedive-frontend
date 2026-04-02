@@ -6,6 +6,8 @@ import { SearchLoadingOverlay } from '@/components/ui/SearchLoadingOverlay';
 import ConstituencyModal from '@/components/ui/ConstituencyModal';
 import ConstituencyListItem from '@/components/ui/ConstituencyListItem';
 import Map from '@/components/ui/Map';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLoginModal } from '@/contexts/LoginModalContext';
 import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
 import { useExtractFeatures } from '@/hooks/useExtractFeatures';
 import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/constants';
@@ -20,6 +22,7 @@ import { processSearchResults } from '../../../lib/utils';
 import {
   executeSearchRequest,
   cacheSearchResult,
+  isTierALoginRequiredError,
 } from '../../../lib/searchFlow';
 import {
   getSearchResult,
@@ -28,12 +31,15 @@ import {
 } from '../../../lib/cache';
 import { getRandomShuffleImages } from '../../../lib/utils';
 import { useToast } from '../../../contexts/ToastContext';
+import { isTierALoginRequired } from '@/lib/tierA';
 
 export default function SearchResults() {
   const params = useParams();
   const router = useRouter();
   const searchId = params.search_id as string;
   const { showErrorToast } = useToast();
+  const { user, loading: isAuthLoading } = useAuth();
+  const { openLogin } = useLoginModal();
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
@@ -69,6 +75,13 @@ export default function SearchResults() {
 
   const { getExtractedFeaturesForQuery, scheduleDebouncedExtract } =
     useExtractFeatures(3000, searchInputValueRef);
+
+  const openTierALoginGate = useCallback(() => {
+    setIsPreparingSearch(false);
+    setIsSearchLoading(false);
+    openLogin();
+    showErrorToast('You have used all free searches. Log in to continue.');
+  }, [openLogin, showErrorToast]);
 
   // Shared helper to validate and apply search data
   const applySearchData = (data: any) => {
@@ -146,6 +159,10 @@ export default function SearchResults() {
         cacheSearchResult(data, trimmed);
         window.location.href = `/search/${data.searchId}`;
       } catch (error) {
+        if (!user && isTierALoginRequiredError(error)) {
+          openTierALoginGate();
+          return;
+        }
         logger.error('Search failed', error);
         setIsSearchLoading(false);
         showErrorToast('Search failed. Please try again.');
@@ -347,6 +364,10 @@ export default function SearchResults() {
     ) {
       return;
     }
+    if (!isAuthLoading && !user && isTierALoginRequired()) {
+      openTierALoginGate();
+      return;
+    }
     const loadingStartedAtMs = Date.now();
     const loadingImages = getRandomShuffleImages();
     setShuffleImages(loadingImages);
@@ -362,7 +383,11 @@ export default function SearchResults() {
         loadingImages,
         loadingStartedAtMs,
       );
-    } catch {
+    } catch (error) {
+      if (!user && isTierALoginRequiredError(error)) {
+        openTierALoginGate();
+        return;
+      }
       setIsPreparingSearch(false);
       setIsSearchLoading(false);
       redirectToError();
@@ -372,8 +397,11 @@ export default function SearchResults() {
     isPreparingSearch,
     isLoading,
     isSearchLoading,
+    isAuthLoading,
     getExtractedFeaturesForQuery,
+    openTierALoginGate,
     performSearch,
+    user,
   ]);
 
   const handleSearchInputChange = useCallback(

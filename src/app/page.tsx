@@ -19,6 +19,7 @@ import {
   executeSearchRequest,
   cacheSearchResult,
   getExtractedFeaturesForQuery,
+  isTierALoginRequiredError,
 } from '../lib/searchFlow';
 import {
   getPendingSearchQuery,
@@ -27,6 +28,7 @@ import {
 } from '../lib/cache';
 import { canSubmitSearchQuery } from '../lib/searchQuery';
 import { logger } from '../lib/logger';
+import { isTierALoginRequired } from '../lib/tierA';
 
 const HOME_PENDING_QUERY_STORAGE_KEY = 'hd_pending_home_query';
 
@@ -109,6 +111,17 @@ export default function Home() {
     canSubmitSearchQuery(searchInputValue) &&
     !isPreparingSearch &&
     !isSearchLoading;
+
+  const openTierALoginGate = (query: string) => {
+    const trimmedQuery = query.trim();
+    if (typeof window !== 'undefined' && trimmedQuery) {
+      window.localStorage.setItem(HOME_PENDING_QUERY_STORAGE_KEY, trimmedQuery);
+    }
+    setIsPreparingSearch(false);
+    setIsSearchLoading(false);
+    openLogin();
+    showErrorToast('You have used all free searches. Log in to continue.');
+  };
 
   // Check for error parameter in URL (e.g. from expired search cache)
   useEffect(() => {
@@ -268,6 +281,10 @@ export default function Home() {
       cacheSearchResult(data, trimmed);
       window.location.href = `/search/${data.searchId}`;
     } catch (error) {
+      if (!user && isTierALoginRequiredError(error)) {
+        openTierALoginGate(trimmed);
+        return;
+      }
       logger.error('Search failed', error);
       setIsSearchLoading(false);
       setShowError(true);
@@ -326,7 +343,11 @@ export default function Home() {
         loadingImages,
         loadingStartedAtMs,
       );
-    } catch {
+    } catch (error) {
+      if (!user && isTierALoginRequiredError(error)) {
+        openTierALoginGate(query);
+        return;
+      }
       setIsPreparingSearch(false);
       setShowError(true);
       showErrorToast('Search failed. Please try again.');
@@ -339,11 +360,8 @@ export default function Home() {
       return;
     }
 
-    if (!isAuthLoading && !user) {
-      openLogin();
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(HOME_PENDING_QUERY_STORAGE_KEY, query);
-      }
+    if (!isAuthLoading && !user && isTierALoginRequired()) {
+      openTierALoginGate(query);
       return;
     }
 

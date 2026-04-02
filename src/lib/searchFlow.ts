@@ -7,6 +7,25 @@ import {
   setSearchResult,
 } from '@/lib/cache';
 import { normaliseSearchQuery } from '@/lib/searchQuery';
+import {
+  LOGIN_REQUIRED_HEADER,
+  markTierALoginRequired,
+  SEARCH_LIMIT_HEADER,
+  syncTierAAllowanceFromHeaders,
+} from '@/lib/tierA';
+
+export class TierALoginRequiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TierALoginRequiredError';
+  }
+}
+
+export function isTierALoginRequiredError(
+  error: unknown,
+): error is TierALoginRequiredError {
+  return error instanceof TierALoginRequiredError;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -40,6 +59,27 @@ function getResponseErrorMessage(
   return `${fallback}: ${response.status}`;
 }
 
+function maybeThrowTierALoginRequired(
+  response: Response,
+  payload: Record<string, unknown> | null,
+  fallback: string,
+): void {
+  if (response.headers.get(LOGIN_REQUIRED_HEADER) !== '1') {
+    return;
+  }
+
+  const parsedSearchLimit = Number.parseInt(
+    response.headers.get(SEARCH_LIMIT_HEADER) ?? '',
+    10,
+  );
+  markTierALoginRequired(
+    Number.isFinite(parsedSearchLimit) ? parsedSearchLimit : null,
+  );
+  throw new TierALoginRequiredError(
+    getResponseErrorMessage(response, payload, fallback),
+  );
+}
+
 export function fetchExtractFeatures(
   query: string,
 ): Promise<{ extractedFeatures: Record<string, unknown> }> {
@@ -54,8 +94,14 @@ export function fetchExtractFeatures(
     body: JSON.stringify({ userQuery: normalisedQuery }),
   }).then(async (response) => {
     const payload = await getResponsePayload(response);
+    syncTierAAllowanceFromHeaders(response.headers);
 
     if (!response.ok) {
+      maybeThrowTierALoginRequired(
+        response,
+        payload,
+        'Extract features failed',
+      );
       throw new Error(
         getResponseErrorMessage(response, payload, 'Extract features failed'),
       );
@@ -124,22 +170,31 @@ export async function executeSearchRequest(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userQuery: normalisedQuery, extractedFeatures }),
   });
+  const payload = await getResponsePayload(response);
+  syncTierAAllowanceFromHeaders(response.headers);
 
-  if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+  if (!response.ok) {
+    maybeThrowTierALoginRequired(response, payload, 'Search failed');
+    throw new Error(
+      getResponseErrorMessage(response, payload, 'Search failed'),
+    );
+  }
 
-  const data = await response.json();
+  const data = payload;
+  const results = Array.isArray(data?.results) ? data.results : null;
 
   if (
+    !data ||
     data.error ||
     !data.searchId ||
-    !data.results ||
-    data.results.length === 0 ||
+    !results ||
+    results.length === 0 ||
     !data.resultsSummary
   ) {
     throw new Error('Invalid search response');
   }
 
-  const hasInvalidResults = data.results.some(
+  const hasInvalidResults = results.some(
     (result: any) =>
       !result.constituencyCode ||
       !result.sampleFeatures ||
