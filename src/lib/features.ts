@@ -17,7 +17,7 @@ export const FEATURE_DEFINITIONS = {
   distance_from_airport_km: {
     label: 'Nearest Airport',
     category: 'Connections',
-    metricLabel: 'Distance metric',
+    metricLabel: 'Distance Metric',
     summary: 'Shows how far the constituency is from the nearest airport.',
     readingHint: 'Lower values mean the nearest airport is closer.',
     methodology:
@@ -26,7 +26,7 @@ export const FEATURE_DEFINITIONS = {
   naptan: {
     label: 'Transport Links',
     category: 'Connections',
-    metricLabel: 'Weighted density',
+    metricLabel: 'Weighted Density',
     summary:
       'Shows how much public transport infrastructure is concentrated nearby.',
     readingHint:
@@ -37,7 +37,7 @@ export const FEATURE_DEFINITIONS = {
   distance_from_hospital_km: {
     label: 'Nearest Hospital',
     category: 'Connections',
-    metricLabel: 'Distance metric',
+    metricLabel: 'Distance Metric',
     summary: 'Shows how far the constituency is from the nearest hospital.',
     readingHint: 'Lower values mean hospital access is closer.',
     methodology:
@@ -46,7 +46,7 @@ export const FEATURE_DEFINITIONS = {
   access_to_green_space: {
     label: 'Green Space Access',
     category: 'Safety & Environment',
-    metricLabel: 'Distance-based access',
+    metricLabel: 'Distance-Based Access',
     summary:
       'Shows how easy it is to reach a park, recreation ground, or public garden.',
     readingHint:
@@ -57,7 +57,7 @@ export const FEATURE_DEFINITIONS = {
   violence_and_sexual_offences_p1k_py: {
     label: 'Female Safety',
     category: 'Safety & Environment',
-    metricLabel: 'Rate metric',
+    metricLabel: 'Rate Metric',
     summary:
       'Uses reported violent and sexual offences as a proxy for how safe an area may feel for women.',
     readingHint:
@@ -68,7 +68,7 @@ export const FEATURE_DEFINITIONS = {
   broadband: {
     label: 'Broadband Coverage',
     category: 'Connections',
-    metricLabel: 'Coverage metric',
+    metricLabel: 'Coverage Metric',
     summary:
       'Shows how much of the local housing stock has good broadband coverage.',
     readingHint:
@@ -79,7 +79,7 @@ export const FEATURE_DEFINITIONS = {
   air_quality: {
     label: 'Clean Air',
     category: 'Safety & Environment',
-    metricLabel: 'Environmental score',
+    metricLabel: 'Environmental Score',
     summary:
       'Shows how clean the local air is according to the constituency air quality score.',
     readingHint: 'Higher values mean cleaner air.',
@@ -89,7 +89,7 @@ export const FEATURE_DEFINITIONS = {
   school_outcomes: {
     label: 'School Performance',
     category: 'Home & Family',
-    metricLabel: 'Performance score',
+    metricLabel: 'Performance Score',
     summary:
       'Shows how local schools perform based on published outcomes data.',
     readingHint: 'Higher values mean stronger school outcomes.',
@@ -99,7 +99,7 @@ export const FEATURE_DEFINITIONS = {
   schools_per_10k: {
     label: 'Schools Nearby',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many schools are available relative to the local population.',
     readingHint: 'Higher values mean more schools per 10,000 residents.',
@@ -108,7 +108,7 @@ export const FEATURE_DEFINITIONS = {
   safety_level: {
     label: 'Safety Level',
     category: 'Safety & Environment',
-    metricLabel: 'Relative score',
+    metricLabel: 'Relative Score',
     summary:
       'Shows an overall safety level derived from police-recorded crime rates in the constituency.',
     readingHint: 'Higher values mean a stronger overall safety level.',
@@ -118,7 +118,7 @@ export const FEATURE_DEFINITIONS = {
   'med_house_price_24£': {
     label: 'House Price',
     category: 'Home & Family',
-    metricLabel: 'Price metric',
+    metricLabel: 'Price Metric',
     summary: 'Shows the median house price for the constituency.',
     readingHint: 'Lower values mean homes are cheaper on this metric.',
     methodology:
@@ -127,7 +127,7 @@ export const FEATURE_DEFINITIONS = {
   comm_art_gall_p100k: {
     label: 'Art Galleries',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many art galleries are available relative to the local population.',
     readingHint: 'Higher values mean more galleries per 100,000 residents.',
@@ -136,7 +136,7 @@ export const FEATURE_DEFINITIONS = {
   cinemas_p100k: {
     label: 'Cinemas',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many cinemas are available relative to the local population.',
     readingHint: 'Higher values mean more cinemas per 100,000 residents.',
@@ -145,7 +145,7 @@ export const FEATURE_DEFINITIONS = {
   lgbt_venues_p100k: {
     label: 'LGBT+ Venues',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many LGBT+ venues are available relative to the local population.',
     readingHint: 'Higher values mean more LGBT+ venues per 100,000 residents.',
@@ -154,7 +154,7 @@ export const FEATURE_DEFINITIONS = {
   museums_p100k: {
     label: 'Museums',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many museums and public galleries are available relative to the local population.',
     readingHint: 'Higher values mean more museums per 100,000 residents.',
@@ -164,7 +164,7 @@ export const FEATURE_DEFINITIONS = {
   music_venues_p100k: {
     label: 'Live Music',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many live music venues are available relative to the local population.',
     readingHint:
@@ -174,7 +174,7 @@ export const FEATURE_DEFINITIONS = {
   gp_per_10k: {
     label: 'GP Access',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary: 'Shows how much primary care capacity is available locally.',
     readingHint: 'Higher values mean more GP surgeries per 10,000 residents.',
     methodology: 'Calculated as GP surgeries per 10,000 residents.',
@@ -182,7 +182,7 @@ export const FEATURE_DEFINITIONS = {
   dental_prac_per_10k: {
     label: 'Dentists',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many dental practices are available relative to the local population.',
     readingHint:
@@ -192,7 +192,7 @@ export const FEATURE_DEFINITIONS = {
   library_per_10k: {
     label: 'Libraries',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many libraries are available relative to the local population.',
     readingHint: 'Higher values mean more libraries per 10,000 residents.',
@@ -201,7 +201,7 @@ export const FEATURE_DEFINITIONS = {
   pharmacy_per_10k: {
     label: 'Pharmacies',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many pharmacies are available relative to the local population.',
     readingHint: 'Higher values mean more pharmacies per 10,000 residents.',
@@ -210,7 +210,7 @@ export const FEATURE_DEFINITIONS = {
   post_office_per_10k: {
     label: 'Post Offices',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many post offices are available relative to the local population.',
     readingHint: 'Higher values mean more post offices per 10,000 residents.',
@@ -219,7 +219,7 @@ export const FEATURE_DEFINITIONS = {
   rel_wor_per_10k: {
     label: 'Places of Worship',
     category: 'Home & Family',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many places of worship are available relative to the local population.',
     readingHint:
@@ -229,7 +229,7 @@ export const FEATURE_DEFINITIONS = {
   restaurant_per_10k: {
     label: 'Restaurants',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many restaurants are available relative to the local population.',
     readingHint: 'Higher values mean more restaurants per 10,000 residents.',
@@ -238,7 +238,7 @@ export const FEATURE_DEFINITIONS = {
   bars_per_10k: {
     label: 'Bars',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many bars are available relative to the local population.',
     readingHint: 'Higher values mean more bars per 10,000 residents.',
@@ -247,7 +247,7 @@ export const FEATURE_DEFINITIONS = {
   clubs_per_10k: {
     label: 'Clubs',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many clubs are available relative to the local population.',
     readingHint: 'Higher values mean more clubs per 10,000 residents.',
@@ -256,7 +256,7 @@ export const FEATURE_DEFINITIONS = {
   sports_facility_per_10k: {
     label: 'Sports Facilities',
     category: 'Culture & Leisure',
-    metricLabel: 'Density metric',
+    metricLabel: 'Density Metric',
     summary:
       'Shows how many sports facilities are available relative to the local population.',
     readingHint:
