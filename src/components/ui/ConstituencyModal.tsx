@@ -378,7 +378,7 @@ export default function ConstituencyModal({
       >
         <button
           className="constituency-modal-close"
-          onClick={handleClose}
+          onClick={() => handleClose()}
           aria-label="Close modal"
         >
           <svg
