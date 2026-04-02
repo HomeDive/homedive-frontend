@@ -167,7 +167,9 @@ describe('ConstituencyModal integration', () => {
     );
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save Test & Place' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Save Test & Place' }),
+      );
     });
 
     expect(onClose).not.toHaveBeenCalled();
