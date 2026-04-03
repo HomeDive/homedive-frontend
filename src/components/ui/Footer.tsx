@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useToast } from '@/contexts/ToastContext';
+import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 
 const STRIPE_CHECKOUT_SESSION_API_PATH = '/api/stripe/checkout-session';
@@ -23,10 +24,12 @@ export default function Footer() {
     }
 
     if (!user) {
+      captureAnalyticsEvent('checkout_login_prompted');
       openLogin();
       return;
     }
 
+    captureAnalyticsEvent('checkout_started');
     setIsOpeningBilling(true);
 
     try {
@@ -50,8 +53,10 @@ export default function Footer() {
         );
       }
 
+      captureAnalyticsEvent('checkout_redirected');
       window.location.assign(payload.url);
     } catch (error) {
+      captureAnalyticsError('checkout_failed', error);
       logger.error('Failed to open Stripe billing session', error);
       showErrorToast('Unable to open billing right now');
     } finally {

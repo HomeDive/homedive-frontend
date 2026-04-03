@@ -15,6 +15,7 @@ import {
   useSavedItems,
 } from '@/contexts/SavedItemsContext';
 import { useToast } from '@/contexts/ToastContext';
+import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 
 interface ConstituencySaveButtonProps {
@@ -138,6 +139,12 @@ export default function ConstituencySaveButton({
           // Keep the click lock scoped to the mutation call itself.
           // Re-sync with server in the background so follow-up clicks stay responsive.
           triggerSavedItemsRefresh();
+          captureAnalyticsEvent(
+            wasSaved ? 'constituency_unsaved' : 'constituency_saved',
+            {
+              constituency_code: code,
+            },
+          );
 
           if (wasSaved) {
             showToast('unsave', result, async () => {
@@ -167,6 +174,15 @@ export default function ConstituencySaveButton({
           }
           handleLoginRequired();
         } else {
+          captureAnalyticsError(
+            'constituency_save_failed',
+            new Error('Save mutation failed'),
+            {
+              constituency_code: code,
+              action: wasSaved ? 'unsave' : 'save',
+              status_code: response.status,
+            },
+          );
           if (wasSaved) {
             saveItem(result);
           } else {
@@ -175,6 +191,14 @@ export default function ConstituencySaveButton({
           showErrorToast('Something went wrong');
         }
       } catch {
+        captureAnalyticsError(
+          'constituency_save_failed',
+          new Error('Save mutation failed'),
+          {
+            constituency_code: code,
+            action: wasSaved ? 'unsave' : 'save',
+          },
+        );
         if (wasSaved) {
           saveItem(result);
         } else {

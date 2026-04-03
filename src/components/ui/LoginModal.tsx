@@ -12,6 +12,7 @@ import {
   SIGNUP_PASSWORD_REQUIREMENTS,
 } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/client';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 
 type Tab = 'signin' | 'signup';
 
@@ -204,6 +205,9 @@ export default function LoginModal({
     }
 
     if (tab === 'signup' && requiresEmailVerification) {
+      captureAnalyticsEvent('user_signup_verification_sent', {
+        method: 'email',
+      });
       setError(null);
       setErrorVisible(false);
       setErrorEntering(false);
@@ -215,6 +219,11 @@ export default function LoginModal({
       return;
     }
 
+    if (tab === 'signin') {
+      captureAnalyticsEvent('user_signed_in', { method: 'email' });
+    } else {
+      captureAnalyticsEvent('user_signed_up', { method: 'email' });
+    }
     setError(null);
     setErrorVisible(false);
     setErrorEntering(false);
@@ -246,6 +255,7 @@ export default function LoginModal({
       return;
     }
 
+    captureAnalyticsEvent('password_reset_requested', {});
     setError(null);
     setErrorVisible(false);
     setErrorEntering(false);
@@ -255,6 +265,7 @@ export default function LoginModal({
   };
 
   const handleGoogleSignIn = async () => {
+    captureAnalyticsEvent('user_signed_in_with_google', { tab });
     setSubmitting(true);
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',

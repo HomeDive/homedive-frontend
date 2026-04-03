@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useToast } from '@/contexts/ToastContext';
+import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
@@ -47,6 +48,7 @@ export default function ProfilePage() {
       return;
     }
 
+    captureAnalyticsEvent('billing_portal_open_requested');
     setIsOpeningManagementPortal(true);
 
     try {
@@ -70,8 +72,10 @@ export default function ProfilePage() {
         );
       }
 
+      captureAnalyticsEvent('billing_portal_redirected');
       window.location.assign(payload.url);
     } catch (error) {
+      captureAnalyticsError('billing_portal_open_failed', error);
       logger.error('Failed to open Stripe management portal', error);
       showErrorToast('Unable to open billing right now');
     } finally {
@@ -118,6 +122,7 @@ export default function ProfilePage() {
         );
       }
 
+      captureAnalyticsEvent('account_deleted', {});
       setIsDeleteProfileModalOpen(false);
       isRedirectingAfterDeleteRef.current = true;
       try {
@@ -189,6 +194,7 @@ export default function ProfilePage() {
       return;
     }
 
+    captureAnalyticsEvent('password_changed', {});
     setCurrentPassword('');
     setNewPassword('');
     setConfirmNewPassword('');

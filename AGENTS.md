@@ -20,6 +20,7 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 - Backend API base URL is configured via env (`API_BASE_URL`).
 - Tileserver base URL is configured via server env (`TILESERVER_INTERNAL_BASE_URL`).
 - Keep `.env.example` up to date with every env var the frontend uses. Keep Terraform variables and defaults aligned with those env vars wherever frontend infrastructure depends on them.
+- Read frontend env vars through `src/lib/requiredEnv.ts`; do not add new raw `process.env` reads for app config when that helper can be used.
 
 ## UI/Behavior Conventions
 

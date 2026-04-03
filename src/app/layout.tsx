@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { GoogleAnalytics } from '@next/third-parties/google';
 import './globals.css';
 import Nav from '../components/ui/Nav';
 import Footer from '../components/ui/Footer';
@@ -34,7 +33,6 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const hasSeen = !!cookieStore.get('hd_seen_intro')?.value; // true if cookie exists
-  const googleAnalyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
 
   return (
     <html lang="en">
@@ -46,9 +44,6 @@ export default async function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        {googleAnalyticsId ? (
-          <GoogleAnalytics gaId={googleAnalyticsId} />
-        ) : null}
       </head>
       <body>
         <div className="mobile-message-wrapper">

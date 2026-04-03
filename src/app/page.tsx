@@ -27,6 +27,7 @@ import {
   setSearchLoadingImages,
 } from '../lib/cache';
 import { canSubmitSearchQuery } from '../lib/searchQuery';
+import { captureAnalyticsError, captureAnalyticsEvent } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { isTierALoginRequired } from '../lib/tierA';
 
@@ -66,7 +67,7 @@ export default function Home() {
   const [shuffleImages, setShuffleImages] = useState<string[]>([]);
   const [loadingExtractedFeatures, setLoadingExtractedFeatures] =
     useState<Record<string, unknown> | null>(null);
-  const { user, loading: isAuthLoading } = useAuth();
+  const { user, userLevel, loading: isAuthLoading } = useAuth();
   const { openLogin } = useLoginModal();
   const { showErrorToast } = useToast();
 
@@ -117,6 +118,10 @@ export default function Home() {
     if (typeof window !== 'undefined' && trimmedQuery) {
       window.localStorage.setItem(HOME_PENDING_QUERY_STORAGE_KEY, trimmedQuery);
     }
+    captureAnalyticsEvent('search_limit_login_gate_opened', {
+      query_length: trimmedQuery.length,
+      user_level: userLevel ?? 'anonymous',
+    });
     setIsPreparingSearch(false);
     setIsSearchLoading(false);
     openLogin(true, { showSearchLimitNotif: true });
@@ -265,6 +270,12 @@ export default function Home() {
     const trimmed = query.trim();
     if (!trimmed) return;
 
+    captureAnalyticsEvent('search_submitted', {
+      query_length: trimmed.length,
+      extracted_feature_count: Object.keys(extractedFeatures).length,
+      is_authenticated: Boolean(user),
+      user_level: userLevel ?? 'anonymous',
+    });
     setIsSearchLoading(true);
 
     try {
@@ -278,12 +289,23 @@ export default function Home() {
       ]);
       setSearchLoadingImages(data.searchId, loadingImages);
       cacheSearchResult(data, trimmed);
+      captureAnalyticsEvent('search_completed', {
+        query_length: trimmed.length,
+        result_count: data.results.length,
+        is_authenticated: Boolean(user),
+        user_level: userLevel ?? 'anonymous',
+      });
       window.location.href = `/search/${data.searchId}`;
     } catch (error) {
       if (!user && isTierALoginRequiredError(error)) {
         openTierALoginGate(trimmed);
         return;
       }
+      captureAnalyticsError('search_failed', error, {
+        query_length: trimmed.length,
+        is_authenticated: Boolean(user),
+        user_level: userLevel ?? 'anonymous',
+      });
       logger.error('Search failed', error);
       setIsSearchLoading(false);
       setShowError(true);
@@ -321,7 +343,7 @@ export default function Home() {
 
       void runPendingSearch();
     }
-  }, [showErrorToast]);
+  }, [showErrorToast, user, userLevel]);
 
   const submitSearchQuery = async (query: string) => {
     if (!canSubmitSearchQuery(query) || isPreparingSearch || isSearchLoading) {

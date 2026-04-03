@@ -11,6 +11,7 @@ import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useSavedItems } from '@/contexts/SavedItemsContext';
 import { PASSWORD_RESET_PATH } from '@/lib/auth';
 import LoginModal from './LoginModal';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 
 export default function Nav() {
   const pillWrapperRef = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ export default function Nav() {
   };
 
   const handleSignOut = async () => {
+    captureAnalyticsEvent('user_signed_out', {});
     closeProfileModalImmediately();
     await signOut();
   };

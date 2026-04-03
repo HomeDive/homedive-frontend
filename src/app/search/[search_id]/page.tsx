@@ -32,6 +32,7 @@ import {
 import { getRandomShuffleImages } from '../../../lib/utils';
 import { useToast } from '../../../contexts/ToastContext';
 import { isTierALoginRequired } from '@/lib/tierA';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 
 export default function SearchResults() {
   const params = useParams();
@@ -587,6 +588,10 @@ export default function SearchResults() {
                 <div className="results-list-container" ref={listContainerRef}>
                   {searchResults.map((result, index) => {
                     const handleCardClick = () => {
+                      captureAnalyticsEvent('constituency_detail_viewed', {
+                        constituency_code: result.constituency_code,
+                        rank: index + 1,
+                      });
                       setActiveConstituencyCode(result.constituency_code);
                       setSelectedConstituency(result);
                       setIsModalOpen(true);

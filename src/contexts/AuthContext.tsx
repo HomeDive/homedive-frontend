@@ -9,6 +9,7 @@ import {
   useMemo,
 } from 'react';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
+import { identifyAnalyticsUser, resetAnalyticsUser } from '@/lib/analytics';
 import { buildEmailVerificationRedirectUrl } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
@@ -147,6 +148,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       subscription.unsubscribe();
     };
   }, [supabase, syncPasswordRecoveryState]);
+
+  useEffect(() => {
+    if (!user) {
+      resetAnalyticsUser();
+      return;
+    }
+
+    identifyAnalyticsUser({
+      id: user.id,
+      fullName:
+        typeof user.user_metadata?.full_name === 'string'
+          ? user.user_metadata.full_name
+          : null,
+      userLevel,
+    });
+  }, [user, userLevel]);
 
   const signIn = useCallback(
     async (email: string, password: string) => {
