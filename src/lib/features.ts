@@ -41,7 +41,7 @@ export const FEATURE_DEFINITIONS = {
     summary: 'Shows how far the constituency is from the nearest hospital.',
     readingHint: 'Lower values mean hospital access is closer.',
     methodology:
-      'Calculated as the nearest-hospital distance in kilometres for the constituency.',
+      'Built from cached OpenStreetMap hospital points using UK-wide `amenity=hospital` and `healthcare=hospital` tags, then measured as the nearest geodesic distance from the constituency centroid.',
   },
   access_to_green_space: {
     label: 'Green Space Access',

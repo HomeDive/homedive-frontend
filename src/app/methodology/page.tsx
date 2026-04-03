@@ -112,10 +112,6 @@ const SOURCE_LINKS = {
     'https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat',
   ),
   ourAirports: source('OurAirports data', 'https://ourairports.com/data'),
-  hospitals: source(
-    'UK hospitals dataset',
-    'https://www.kaggle.com/datasets/manchunhui/uk-hospitals?resource=download',
-  ),
   onsGreenSpace: source(
     'ONS access to public greenspace dataset',
     'https://www.ons.gov.uk/economy/environmentalaccounts/datasets/accesstopublicgreenspaceingreatbritain',
@@ -211,8 +207,12 @@ const FEATURE_METHOD_DETAILS: Record<FeatureKey, FeatureMethodologyDetail> = {
   },
   distance_from_hospital_km: {
     methodology:
-      'This metric uses constituency centroids and a checked-in hospitals table filtered to records classified as hospitals with valid coordinates. HomeDive calculates geodesic distance to every qualifying hospital and stores the nearest value in kilometres, so lower values indicate closer hospital access by straight-line distance rather than hospital size, capacity, or waiting-time performance.',
-    sources: [SOURCE_LINKS.hospitals],
+      'This metric uses constituency centroids and cached OpenStreetMap hospital points built from a single UK-wide Overpass query. HomeDive pulls features tagged as `amenity=hospital` or `healthcare=hospital`, converts mapped nodes, ways, and relations into point locations, deduplicates them, and stores the nearest geodesic distance in kilometres for each constituency, so lower values indicate closer hospital access by straight-line distance rather than hospital size, capacity, or waiting-time performance.',
+    sources: [
+      SOURCE_LINKS.overpass,
+      SOURCE_LINKS.osmMapFeatures,
+      SOURCE_LINKS.osmTagInfo,
+    ],
   },
   access_to_green_space: {
     methodology:
