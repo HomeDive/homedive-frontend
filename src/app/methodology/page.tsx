@@ -216,7 +216,7 @@ const FEATURE_METHOD_DETAILS: Record<FeatureKey, FeatureMethodologyDetail> = {
   },
   access_to_green_space: {
     methodology:
-      'Accessible green spaces are built from cached OpenStreetMap Overpass geometry pulls covering parks, recreation grounds, public gardens, protected green land, forests, meadows, heath, grassland, and scrub. HomeDive rebuilds polygons from ways and relations, measures the nearest green-space polygon for active residential postcode centroids, and stores the constituency median distance in metres, so lower values mean residents are, on average, closer to mapped green space.',
+      'Accessible green spaces are built from cached OpenStreetMap Overpass geometry pulls covering parks, recreation grounds, public gardens, protected green land, forests, meadows, heath, grassland, and scrub. HomeDive rebuilds polygons from ways and relations, filters out polygons smaller than 2 hectares, derives one residential sample point per Output Area and constituency slice from active residential postcodes, weights those sample points by Output Area population where census estimates are available, falls back to residential postcode counts for Northern Ireland, and stores the weighted constituency median distance in metres, so lower values mean residents are, on average, closer to mapped green space.',
     sources: [
       SOURCE_LINKS.onsGreenSpace,
       SOURCE_LINKS.londonGreenSpace,

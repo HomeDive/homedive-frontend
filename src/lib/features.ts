@@ -52,7 +52,7 @@ export const FEATURE_DEFINITIONS = {
     readingHint:
       'This raw figure is distance-based, so lower values usually mean green space is closer.',
     methodology:
-      'Built from cached OpenStreetMap green-space geometries and active residential postcode centroids, then summarised as the constituency median distance to the nearest accessible park, recreation ground, or public garden.',
+      'Built from cached OpenStreetMap green-space geometries of at least 2 hectares and Output Area sample points derived from active residential postcodes, then summarised as the population-weighted constituency median distance to the nearest accessible park, recreation ground, or public garden.',
   },
   violence_and_sexual_offences_p1k_py: {
     label: 'Female Safety',
