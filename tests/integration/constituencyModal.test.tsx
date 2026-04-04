@@ -128,6 +128,9 @@ describe('ConstituencyModal integration', () => {
       ),
     ).toBeInTheDocument();
     expect(
+      within(screen.getByLabelText('Feature explainer')).getByText('Distance'),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText(/Displayed as a raw distance in kilometres\./),
     ).toBeInTheDocument();
     expect(
@@ -315,11 +318,62 @@ describe('ConstituencyModal integration', () => {
       ),
     ).toBeInTheDocument();
     expect(
+      within(screen.getByLabelText('Feature explainer')).getByText('Price'),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText(/Displayed as a raw price in pounds\./),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Open methodology for House Price' }),
     ).toHaveAttribute('href', '/methodology#feature-med-house-price-24');
+  });
+
+  it('shows a distance badge for the nearest hospital explainer', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        return {
+          ok: true,
+          json: async () => ({
+            metadata: {
+              constituency_code: 'E14001334',
+              distance_from_hospital_km: 4.2,
+            },
+          }),
+        } as Response;
+      }),
+    );
+
+    render(
+      <ToastProvider>
+        <ToastManager />
+        <ConstituencyModal
+          isOpen
+          onClose={() => undefined}
+          constituency={constituency}
+        />
+      </ToastProvider>,
+    );
+
+    expect(await screen.findByText('4.2 km')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Show explainer for Nearest Hospital',
+      }),
+    );
+
+    expect(
+      within(screen.getByLabelText('Feature explainer')).getByText(
+        'Nearest Hospital',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Feature explainer')).getByText('Distance'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Displayed as a raw distance in kilometres\./),
+    ).toBeInTheDocument();
   });
 
   it('scrolls the modal explainer into view when a feature is selected', async () => {

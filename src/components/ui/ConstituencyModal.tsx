@@ -359,6 +359,9 @@ export default function ConstituencyModal({
   const selectedFeatureDefinition = selectedFeatureKey
     ? FEATURE_DEFINITIONS[selectedFeatureKey]
     : null;
+  const selectedFeatureValueType = selectedFeatureKey
+    ? getFeatureValueType(selectedFeatureKey)
+    : null;
   const selectedFeatureExplainerCopy = selectedFeatureKey
     ? getFeatureExplainerCopy(selectedFeatureKey)
     : null;
@@ -678,7 +681,7 @@ export default function ConstituencyModal({
                     </div>
                     <div className="explainer-score-badge">
                       <span className="label-x-small brand-0">
-                        HomeDive Score
+                        {selectedFeatureValueType}
                       </span>
                     </div>
                   </div>
