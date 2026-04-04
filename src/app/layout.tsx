@@ -11,7 +11,14 @@ import { ToastManager } from '../components/ui/ToastManager';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LoginModalProvider } from '../contexts/LoginModalContext';
 
+const metadataBaseUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : 'http://localhost:3000');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(metadataBaseUrl),
   title: 'HomeDive',
   description: 'Find your perfect neighborhood in the UK',
   icons: {
@@ -23,6 +30,22 @@ export const metadata: Metadata = {
     ],
     shortcut: '/favicon.svg',
     apple: '/favicon.svg',
+  },
+  openGraph: {
+    title: 'HomeDive',
+    description: 'Find your perfect neighborhood in the UK',
+    images: [
+      {
+        url: '/homedive-og.png',
+        alt: 'HomeDive',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'HomeDive',
+    description: 'Find your perfect neighborhood in the UK',
+    images: ['/homedive-og.png'],
   },
 };
 

@@ -171,9 +171,12 @@ describe('LoginModal integration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
     expect(
-      await screen.findByText(
-        'Please check your email to verify your account.',
-      ),
+      await screen.findByText('Thank you for creating a HomeDive account!', {
+        timeout: 3000,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Please check your email to verify your account.'),
     ).toBeInTheDocument();
   });
 

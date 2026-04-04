@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRef, useState, useEffect, useCallback } from 'react';
 import {
   useSavedItems,
@@ -265,43 +266,25 @@ export default function Saved() {
                     No saved areas yet
                   </span>
                 </div>
-                <div className="flex-h-12">
-                  <button type="button" className="new-search">
-                    <span className="label-small neutral-950">New search</span>
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M16.875 16.875L13.4387 13.4387M13.4387 13.4387C14.5321 12.3454 15.2083 10.835 15.2083 9.16667C15.2083 5.82995 12.5034 3.125 9.16667 3.125C5.82995 3.125 3.125 5.82995 3.125 9.16667C3.125 12.5034 5.82995 15.2083 9.16667 15.2083C10.835 15.2083 12.3454 14.5321 13.4387 13.4387Z"
-                        stroke="#454545"
-                        strokeWidth="1.25"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                  <button type="button" className="create-folder">
-                    <span className="label-small neutral-0">Create folder</span>
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M13.5355 10.0003H6.46449M10 13.5358V6.46468M17.7084 9.99984C17.7084 14.257 14.2572 17.7082 10 17.7082C5.74283 17.7082 2.29169 14.257 2.29169 9.99984C2.29169 5.74265 5.74283 2.2915 10 2.2915C14.2572 2.2915 17.7084 5.74265 17.7084 9.99984Z"
-                        stroke="white"
-                        strokeWidth="1.25"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
+                <Link href="/" className="new-search">
+                  <span className="label-small neutral-950">New search</span>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16.875 16.875L13.4387 13.4387M13.4387 13.4387C14.5321 12.3454 15.2083 10.835 15.2083 9.16667C15.2083 5.82995 12.5034 3.125 9.16667 3.125C5.82995 3.125 3.125 5.82995 3.125 9.16667C3.125 12.5034 5.82995 15.2083 9.16667 15.2083C10.835 15.2083 12.3454 14.5321 13.4387 13.4387Z"
+                      stroke="#454545"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Link>
               </div>
             ) : (
               <div className="saved-grid">
