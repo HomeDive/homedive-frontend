@@ -1,6 +1,6 @@
 # HomeDive Frontend
 
-Next.js frontend for HomeDive. In normal development it is run from the platform root in containerised mode with the backend, tileserver, and ollama.
+Next.js frontend for HomeDive. In normal development it is run from the platform root in containerised mode with the backend, tileserver, and redis.
 
 ## Preferred workflow
 
