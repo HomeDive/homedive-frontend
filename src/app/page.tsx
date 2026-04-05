@@ -12,6 +12,7 @@ import { getImagePath, getRandomShuffleImages } from '../lib/utils';
 import { SearchLoadingOverlay } from '../components/ui/SearchLoadingOverlay';
 import { useAuth } from '../contexts/AuthContext';
 import { useExtractFeatures } from '../hooks/useExtractFeatures';
+import { useHomeDivePlusModal } from '../contexts/HomeDivePlusModalContext';
 import { useLoginModal } from '../contexts/LoginModalContext';
 import { delay, getRequiredLoadingTimelineMs } from '../lib/searchLoading';
 import { useToast } from '../contexts/ToastContext';
@@ -19,6 +20,7 @@ import {
   executeSearchRequest,
   cacheSearchResult,
   getExtractedFeaturesForQuery,
+  isHomeDivePlusOfferError,
   isTierALoginRequiredError,
 } from '../lib/searchFlow';
 import {
@@ -69,6 +71,7 @@ export default function Home() {
     useState<Record<string, unknown> | null>(null);
   const { user, userLevel, loading: isAuthLoading } = useAuth();
   const { openLogin } = useLoginModal();
+  const { openHomeDivePlusModal } = useHomeDivePlusModal();
   const { showErrorToast } = useToast();
 
   const { scheduleDebouncedExtract, queryRef: extractQueryRef } =
@@ -301,6 +304,11 @@ export default function Home() {
         openTierALoginGate(trimmed);
         return;
       }
+      if (isHomeDivePlusOfferError(error)) {
+        setIsSearchLoading(false);
+        openHomeDivePlusModal();
+        return;
+      }
       captureAnalyticsError('search_failed', error, {
         query_length: trimmed.length,
         is_authenticated: Boolean(user),
@@ -334,7 +342,12 @@ export default function Home() {
             loadingImages,
             loadingStartedAtMs,
           );
-        } catch {
+        } catch (error) {
+          if (isHomeDivePlusOfferError(error)) {
+            setIsPreparingSearch(false);
+            openHomeDivePlusModal();
+            return;
+          }
           setIsPreparingSearch(false);
           setShowError(true);
           showErrorToast('Search failed. Please try again.');
@@ -343,7 +356,7 @@ export default function Home() {
 
       void runPendingSearch();
     }
-  }, [showErrorToast, user, userLevel]);
+  }, [showErrorToast, user, userLevel, openHomeDivePlusModal]);
 
   const submitSearchQuery = async (query: string) => {
     if (!canSubmitSearchQuery(query) || isPreparingSearch || isSearchLoading) {
@@ -367,6 +380,11 @@ export default function Home() {
     } catch (error) {
       if (!user && isTierALoginRequiredError(error)) {
         openTierALoginGate(query);
+        return;
+      }
+      if (isHomeDivePlusOfferError(error)) {
+        setIsPreparingSearch(false);
+        openHomeDivePlusModal();
         return;
       }
       setIsPreparingSearch(false);

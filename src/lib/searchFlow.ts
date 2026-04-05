@@ -11,6 +11,7 @@ import {
   LOGIN_REQUIRED_HEADER,
   markTierALoginRequired,
   SEARCH_LIMIT_HEADER,
+  SEARCH_TIER_HEADER,
   syncTierAAllowanceFromHeaders,
 } from '@/lib/tierA';
 
@@ -25,6 +26,20 @@ export function isTierALoginRequiredError(
   error: unknown,
 ): error is TierALoginRequiredError {
   return error instanceof TierALoginRequiredError;
+}
+
+/** Logged-in tier A/B hit search quota; client should show HomeDive+ upsell modal. */
+export class HomeDivePlusOfferError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'HomeDivePlusOfferError';
+  }
+}
+
+export function isHomeDivePlusOfferError(
+  error: unknown,
+): error is HomeDivePlusOfferError {
+  return error instanceof HomeDivePlusOfferError;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -80,6 +95,24 @@ function maybeThrowTierALoginRequired(
   );
 }
 
+/** Tier A (logged-in) or tier B at search limit: backend returns 403 + tier header, no login-required. */
+function maybeThrowHomeDivePlusOffer(
+  response: Response,
+  payload: Record<string, unknown> | null,
+  fallback: string,
+): void {
+  if (response.status !== 403) {
+    return;
+  }
+  const tier = response.headers.get(SEARCH_TIER_HEADER);
+  if (tier !== 'tier_a' && tier !== 'tier_b') {
+    return;
+  }
+  throw new HomeDivePlusOfferError(
+    getResponseErrorMessage(response, payload, fallback),
+  );
+}
+
 export function fetchExtractFeatures(
   query: string,
 ): Promise<{ extractedFeatures: Record<string, unknown> }> {
@@ -102,6 +135,7 @@ export function fetchExtractFeatures(
         payload,
         'Extract features failed',
       );
+      maybeThrowHomeDivePlusOffer(response, payload, 'Extract features failed');
       throw new Error(
         getResponseErrorMessage(response, payload, 'Extract features failed'),
       );
@@ -175,6 +209,7 @@ export async function executeSearchRequest(
 
   if (!response.ok) {
     maybeThrowTierALoginRequired(response, payload, 'Search failed');
+    maybeThrowHomeDivePlusOffer(response, payload, 'Search failed');
     throw new Error(
       getResponseErrorMessage(response, payload, 'Search failed'),
     );

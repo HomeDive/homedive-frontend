@@ -1,25 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 
 import { useAuth } from '@/contexts/AuthContext';
+import { useHomeDivePlusModal } from '@/contexts/HomeDivePlusModalContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
-import { useToast } from '@/contexts/ToastContext';
-import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
-import { logger } from '@/lib/logger';
-
-const STRIPE_CHECKOUT_SESSION_API_PATH = '/api/stripe/checkout-session';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 
 export default function Footer() {
   const { user, userLevel, loading } = useAuth();
   const { openLogin } = useLoginModal();
-  const { showErrorToast } = useToast();
-  const [isOpeningBilling, setIsOpeningBilling] = useState(false);
+  const { openHomeDivePlusModal, redirectToStripeCheckout } =
+    useHomeDivePlusModal();
   const showHomeDivePlus = userLevel !== 'tier_c';
 
   const handleHomeDivePlusClick = async () => {
-    if (loading || isOpeningBilling) {
+    if (loading) {
       return;
     }
 
@@ -29,39 +25,15 @@ export default function Footer() {
       return;
     }
 
-    captureAnalyticsEvent('checkout_started');
-    setIsOpeningBilling(true);
+    const showUpsellModal = userLevel === 'tier_a' || userLevel === 'tier_b';
 
-    try {
-      const response = await fetch(STRIPE_CHECKOUT_SESSION_API_PATH, {
-        method: 'POST',
-        credentials: 'include',
-      });
-
-      if (response.status === 401) {
-        openLogin();
-        return;
-      }
-
-      const payload = await response.json().catch(() => null);
-
-      if (!response.ok || !payload?.url) {
-        throw new Error(
-          payload?.error ??
-            payload?.detail ??
-            'Stripe checkout session request failed',
-        );
-      }
-
-      captureAnalyticsEvent('checkout_redirected');
-      window.location.assign(payload.url);
-    } catch (error) {
-      captureAnalyticsError('checkout_failed', error);
-      logger.error('Failed to open Stripe billing session', error);
-      showErrorToast('Unable to open billing right now');
-    } finally {
-      setIsOpeningBilling(false);
+    if (showUpsellModal) {
+      openHomeDivePlusModal();
+      return;
     }
+
+    captureAnalyticsEvent('checkout_started');
+    await redirectToStripeCheckout();
   };
 
   return (
@@ -77,7 +49,7 @@ export default function Footer() {
                 type="button"
                 className="footer-link"
                 onClick={handleHomeDivePlusClick}
-                disabled={loading || isOpeningBilling}
+                disabled={loading}
               >
                 <svg
                   width="18"

@@ -10,6 +10,7 @@ import { ToastProvider } from '../contexts/ToastContext';
 import { ToastManager } from '../components/ui/ToastManager';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LoginModalProvider } from '../contexts/LoginModalContext';
+import { HomeDivePlusModalProvider } from '../contexts/HomeDivePlusModalContext';
 
 const metadataBaseUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -112,11 +113,13 @@ export default async function RootLayout({
             <SavedItemsProviderWrapper>
               <ToastProvider>
                 <LoginModalProvider>
-                  <IntroGate hasSeen={hasSeen}>
-                    <Nav />
-                    <div className="page-content-padded">{children}</div>
-                    <Footer />
-                  </IntroGate>
+                  <HomeDivePlusModalProvider>
+                    <IntroGate hasSeen={hasSeen}>
+                      <Nav />
+                      <div className="page-content-padded">{children}</div>
+                      <Footer />
+                    </IntroGate>
+                  </HomeDivePlusModalProvider>
                 </LoginModalProvider>
                 <ToastManager />
               </ToastProvider>

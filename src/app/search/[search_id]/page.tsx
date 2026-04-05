@@ -7,6 +7,7 @@ import ConstituencyModal from '@/components/ui/ConstituencyModal';
 import ConstituencyListItem from '@/components/ui/ConstituencyListItem';
 import Map from '@/components/ui/Map';
 import { useAuth } from '@/contexts/AuthContext';
+import { useHomeDivePlusModal } from '@/contexts/HomeDivePlusModalContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { CONSTITUENCY_BLURBS } from '@/data/constituencies';
 import { useExtractFeatures } from '@/hooks/useExtractFeatures';
@@ -22,6 +23,7 @@ import { processSearchResults } from '../../../lib/utils';
 import {
   executeSearchRequest,
   cacheSearchResult,
+  isHomeDivePlusOfferError,
   isTierALoginRequiredError,
 } from '../../../lib/searchFlow';
 import {
@@ -41,6 +43,7 @@ export default function SearchResults() {
   const { showErrorToast } = useToast();
   const { user, loading: isAuthLoading } = useAuth();
   const { openLogin } = useLoginModal();
+  const { openHomeDivePlusModal } = useHomeDivePlusModal();
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPreparingSearch, setIsPreparingSearch] = useState(false);
@@ -163,13 +166,18 @@ export default function SearchResults() {
           openTierALoginGate();
           return;
         }
+        if (isHomeDivePlusOfferError(error)) {
+          setIsSearchLoading(false);
+          openHomeDivePlusModal();
+          return;
+        }
         logger.error('Search failed', error);
         setIsSearchLoading(false);
         showErrorToast('Search failed. Please try again.');
         redirectToError();
       }
     },
-    [showErrorToast],
+    [openHomeDivePlusModal, openTierALoginGate, showErrorToast, user],
   );
 
   // Load search results from sessionStorage or API when component mounts
@@ -388,6 +396,12 @@ export default function SearchResults() {
         openTierALoginGate();
         return;
       }
+      if (isHomeDivePlusOfferError(error)) {
+        setIsPreparingSearch(false);
+        setIsSearchLoading(false);
+        openHomeDivePlusModal();
+        return;
+      }
       setIsPreparingSearch(false);
       setIsSearchLoading(false);
       redirectToError();
@@ -399,6 +413,7 @@ export default function SearchResults() {
     isSearchLoading,
     isAuthLoading,
     getExtractedFeaturesForQuery,
+    openHomeDivePlusModal,
     openTierALoginGate,
     performSearch,
     user,

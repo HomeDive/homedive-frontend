@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Footer from '@/components/ui/Footer';
+import { HomeDivePlusModalProvider } from '@/contexts/HomeDivePlusModalContext';
 
 const mocks = vi.hoisted(() => ({
   openLogin: vi.fn(),
@@ -40,6 +41,19 @@ vi.mock('@/lib/logger', () => ({
   },
 }));
 
+vi.mock('@/lib/analytics', () => ({
+  captureAnalyticsEvent: vi.fn(),
+  captureAnalyticsError: vi.fn(),
+}));
+
+function renderFooter() {
+  return render(
+    <HomeDivePlusModalProvider>
+      <Footer />
+    </HomeDivePlusModalProvider>,
+  );
+}
+
 describe('Footer', () => {
   beforeEach(() => {
     authState = { user: null, userLevel: null, loading: false };
@@ -54,14 +68,14 @@ describe('Footer', () => {
   });
 
   it('opens the login modal when HomeDive+ is clicked by a signed-out user', () => {
-    render(<Footer />);
+    renderFooter();
 
     fireEvent.click(screen.getByRole('button', { name: 'HomeDive' }));
 
     expect(mocks.openLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('requests a billing session and redirects to Stripe for signed-in users', async () => {
+  it('opens the HomeDive+ upsell modal for tier A users; checkout runs from the modal CTA', async () => {
     authState = { user: { id: 'user-1' }, userLevel: 'tier_a', loading: false };
     const originalLocation = window.location;
     const assignSpy = vi.fn();
@@ -85,9 +99,17 @@ describe('Footer', () => {
       ),
     );
 
-    render(<Footer />);
+    renderFooter();
 
     fireEvent.click(screen.getByRole('button', { name: 'HomeDive' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Explore without limits' }),
+    ).toBeInTheDocument();
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Get HomeDive' }));
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith('/api/stripe/checkout-session', {
@@ -114,9 +136,12 @@ describe('Footer', () => {
       }),
     );
 
-    render(<Footer />);
+    renderFooter();
 
     fireEvent.click(screen.getByRole('button', { name: 'HomeDive' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Get HomeDive' }),
+    );
 
     await waitFor(() => {
       expect(mocks.showErrorToast).toHaveBeenCalledWith(
@@ -128,7 +153,7 @@ describe('Footer', () => {
   it('hides HomeDive+ for tier c users', () => {
     authState = { user: { id: 'user-1' }, userLevel: 'tier_c', loading: false };
 
-    render(<Footer />);
+    renderFooter();
 
     expect(
       screen.queryByRole('button', { name: 'HomeDive' }),
