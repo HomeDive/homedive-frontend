@@ -669,7 +669,7 @@ export default function LoginModal({
             </p>
           </div>
         )}
-        {searchLimitNotifVisible ? (
+        {searchLimitNotifVisible && signupSuccessPhase === 'idle' ? (
           <div className="search-limit-notif" role="status">
             <p className="label-small neutral-600">
               HomeDiver, you&apos;ve reached your search limit.

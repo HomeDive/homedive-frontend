@@ -227,7 +227,7 @@ const FEATURE_METHOD_DETAILS: Record<FeatureKey, FeatureMethodologyDetail> = {
   },
   violence_and_sexual_offences_p1k_py: {
     methodology:
-      'This combines police-recorded sexual offences and violence categories into a constituency-level rate per 1,000 residents. England and Wales are built from geocoded incidents spatially joined to constituencies, while Scotland and Northern Ireland are apportioned from published area-level totals into constituencies using Output Area population shares or postcode-share splits, so lower values indicate fewer recorded offences per 1,000 residents.',
+      'This combines police-recorded sexual offences and violence categories into a constituency-level rate per 1,000 residents. England and Wales are built from geocoded incidents spatially joined to constituencies, while Scotland and Northern Ireland are apportioned from published area-level totals into constituencies using Output Area population shares or postcode-share splits; where the latest Scottish source is a partial year, HomeDive annualises it to a 12-month equivalent so the published rate remains comparable across the UK.',
     sources: [
       SOURCE_LINKS.policeScotland,
       SOURCE_LINKS.scotlandGeography,
@@ -275,7 +275,7 @@ const FEATURE_METHOD_DETAILS: Record<FeatureKey, FeatureMethodologyDetail> = {
   },
   safety_level: {
     methodology:
-      'Safety level starts with police-recorded crime totals converted into constituency rates per 1,000 residents. England and Wales use spatially joined geocoded incidents, while Scotland and Northern Ireland are apportioned from area-level totals into constituencies using population or postcode-share intersections, and HomeDive then rescales those rates so higher values indicate relatively safer constituencies across the UK.',
+      'Safety level starts with a country-specific weighted crime index converted into constituency rates per 1,000 residents, so violent and sexual offences count more heavily than lower-severity property or nuisance offences. England and Wales use spatially joined geocoded incidents, Scotland and Northern Ireland are apportioned from area-level totals into constituencies using population or postcode-share intersections, partial-year Scottish source data is annualised to a 12-month equivalent, and HomeDive then converts the resulting rates into a UK-wide safety index and percentile-based HomeDive score so higher values indicate relatively safer constituencies.',
     sources: [
       SOURCE_LINKS.policeScotland,
       SOURCE_LINKS.scotlandGeography,
