@@ -11,15 +11,12 @@ import { ToastManager } from '../components/ui/ToastManager';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LoginModalProvider } from '../contexts/LoginModalContext';
 import { HomeDivePlusModalProvider } from '../contexts/HomeDivePlusModalContext';
-
-const metadataBaseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : 'http://localhost:3000');
+import { requireEnv } from '../lib/requiredEnv';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(metadataBaseUrl),
+  metadataBase: new URL(
+    requireEnv('NEXT_PUBLIC_SITE_URL', process.env.NEXT_PUBLIC_SITE_URL),
+  ),
   title: 'HomeDive',
   description: 'Find your perfect neighborhood in the UK',
   icons: {

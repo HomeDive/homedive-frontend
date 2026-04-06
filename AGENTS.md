@@ -20,7 +20,14 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 - Backend API base URL is configured via env (`API_BASE_URL`).
 - Tileserver base URL is configured via server env (`TILESERVER_INTERNAL_BASE_URL`).
 - Keep `.env.example` up to date with every env var the frontend uses. Keep Terraform variables and defaults aligned with those env vars wherever frontend infrastructure depends on them.
-- Read frontend env vars through `src/lib/requiredEnv.ts`; do not add new raw `process.env` reads for app config when that helper can be used.
+
+### Environment variable reads
+
+All environment variables must be read through the helpers in `src/lib/requiredEnv.ts`. Never use raw `process.env` reads for app config.
+
+- **Required string:** `requireEnv('VAR_NAME', process.env.VAR_NAME)` — throws if missing.
+- **Optional boolean:** `readOptionalBooleanEnv('VAR_NAME', process.env.VAR_NAME)` — returns `false` if unset, throws if value is not `'true'` or `'false'`.
+- **Optional group (all-or-nothing):** `requireOptionalEnvGroup({ VAR_A: process.env.VAR_A, VAR_B: process.env.VAR_B })` — returns typed object if any are set (and requires all), or `null` if none are set.
 
 ## UI/Behavior Conventions
 
