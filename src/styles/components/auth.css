@@ -408,6 +408,16 @@
   padding-top: 120px;
 }
 
+@media (max-width: 1512px) {
+  .login-modal-backdrop {
+    padding-top: 24px;
+  }
+
+  .login-modal-backdrop.login-modal-backdrop--check-email {
+    padding-top: 24px;
+  }
+}
+
 .login-modal {
   position: relative;
   display: flex;
