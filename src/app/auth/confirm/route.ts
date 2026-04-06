@@ -1,6 +1,6 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import { normaliseAuthRedirectOrigin } from '@/lib/auth';
+import { resolveOrigin } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 
 const DEFAULT_REDIRECT_PATH = '/';
@@ -16,7 +16,7 @@ function normaliseNextPath(nextPath: string | null) {
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
-  const origin = normaliseAuthRedirectOrigin(requestUrl.origin);
+  const origin = resolveOrigin(request);
   const nextPath = normaliseNextPath(requestUrl.searchParams.get('next'));
   const code = requestUrl.searchParams.get('code');
   const tokenHash = requestUrl.searchParams.get('token_hash');

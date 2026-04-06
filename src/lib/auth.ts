@@ -16,6 +16,20 @@ function normaliseAuthRedirectPath(path: string) {
   return path.startsWith('/') ? path : '/';
 }
 
+export function resolveOrigin(request: {
+  url: string;
+  headers: { get(name: string): string | null };
+}) {
+  const forwardedHost = request.headers.get('x-forwarded-host');
+  const forwardedProto = request.headers.get('x-forwarded-proto') ?? 'https';
+
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return normaliseAuthRedirectOrigin(new URL(request.url).origin);
+}
+
 export function normaliseAuthRedirectOrigin(origin: string) {
   const redirectOrigin = new URL(origin);
 
