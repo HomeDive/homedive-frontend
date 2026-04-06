@@ -678,7 +678,7 @@ export default function ConstituencyModal({
                     </div>
                     <div className="explainer-score-badge">
                       <span className="label-x-small brand-0">
-                        HomeDive Score
+                        {selectedFeatureDefinition.metricLabel}
                       </span>
                     </div>
                   </div>

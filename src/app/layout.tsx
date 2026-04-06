@@ -11,6 +11,7 @@ import { ToastManager } from '../components/ui/ToastManager';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LoginModalProvider } from '../contexts/LoginModalContext';
 import { HomeDivePlusModalProvider } from '../contexts/HomeDivePlusModalContext';
+import { SearchLoadingProvider } from '../contexts/SearchLoadingContext';
 import { requireEnv } from '../lib/requiredEnv';
 
 export const metadata: Metadata = {
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
   ),
   title: 'HomeDive',
   description: 'Find your perfect neighborhood in the UK',
+  alternates: {
+    canonical: '/',
+  },
   icons: {
     icon: [
       {
@@ -30,11 +34,17 @@ export const metadata: Metadata = {
     apple: '/favicon.svg',
   },
   openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'HomeDive',
     title: 'HomeDive',
     description: 'Find your perfect neighborhood in the UK',
     images: [
       {
-        url: '/homedive-og.png',
+        url: '/homedive-og.jpg',
+        width: 1200,
+        height: 630,
+        type: 'image/jpeg',
         alt: 'HomeDive',
       },
     ],
@@ -43,7 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'HomeDive',
     description: 'Find your perfect neighborhood in the UK',
-    images: ['/homedive-og.png'],
+    images: ['/homedive-og.jpg'],
   },
 };
 
@@ -111,11 +121,13 @@ export default async function RootLayout({
               <ToastProvider>
                 <LoginModalProvider>
                   <HomeDivePlusModalProvider>
-                    <IntroGate hasSeen={hasSeen}>
-                      <Nav />
-                      <div className="page-content-padded">{children}</div>
-                      <Footer />
-                    </IntroGate>
+                    <SearchLoadingProvider>
+                      <IntroGate hasSeen={hasSeen}>
+                        <Nav />
+                        <div className="page-content-padded">{children}</div>
+                        <Footer />
+                      </IntroGate>
+                    </SearchLoadingProvider>
                   </HomeDivePlusModalProvider>
                 </LoginModalProvider>
                 <ToastManager />

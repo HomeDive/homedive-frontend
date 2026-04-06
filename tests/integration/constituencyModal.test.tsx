@@ -128,6 +128,11 @@ describe('ConstituencyModal integration', () => {
       ),
     ).toBeInTheDocument();
     expect(
+      within(screen.getByLabelText('Feature explainer')).getByText(
+        'Distance Metric',
+      ),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText(/Displayed as a raw distance in kilometres\./),
     ).toBeInTheDocument();
     expect(
@@ -225,7 +230,7 @@ describe('ConstituencyModal integration', () => {
     });
   });
 
-  it('shows HomeDive Score explainer copy for scored features', async () => {
+  it('shows metric label and HomeDive score explainer copy for scored features', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -265,7 +270,7 @@ describe('ConstituencyModal integration', () => {
       }),
     );
 
-    expect(screen.getByText('HomeDive Score')).toBeInTheDocument();
+    expect(screen.getByText('Environmental Score')).toBeInTheDocument();
     expect(
       screen.getByText(/Displayed as a HomeDive score from 1 to 99\./),
     ).toBeInTheDocument();
@@ -312,6 +317,11 @@ describe('ConstituencyModal integration', () => {
     expect(
       within(screen.getByLabelText('Feature explainer')).getByText(
         'House Price',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Feature explainer')).getByText(
+        'Price Metric',
       ),
     ).toBeInTheDocument();
     expect(

@@ -6,8 +6,16 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useHomeDivePlusModal } from '@/contexts/HomeDivePlusModalContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { captureAnalyticsEvent } from '@/lib/analytics';
+import { useSearchLoadingOverlayOptional } from '@/contexts/SearchLoadingContext';
 
-export default function Footer() {
+type FooterProps = {
+  inSearchLoadingOverlay?: boolean;
+};
+
+export default function Footer({
+  inSearchLoadingOverlay = false,
+}: FooterProps) {
+  const searchLoadingOverlay = useSearchLoadingOverlayOptional();
   const { user, userLevel, loading } = useAuth();
   const { openLogin } = useLoginModal();
   const { openHomeDivePlusModal, redirectToStripeCheckout } =
@@ -35,6 +43,10 @@ export default function Footer() {
     captureAnalyticsEvent('checkout_started');
     await redirectToStripeCheckout();
   };
+
+  if (searchLoadingOverlay?.isOverlayActive && !inSearchLoadingOverlay) {
+    return null;
+  }
 
   return (
     <footer className="footer">
