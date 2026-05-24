@@ -1,6 +1,6 @@
 # HomeDive Frontend
 
-Next.js frontend for HomeDive. In normal development it is run from the platform root in containerised mode with the backend, tileserver, and redis.
+Next.js frontend for HomeDive. In normal development it is run from the platform root in containerised mode with the backend.
 
 ## Preferred workflow
 
@@ -14,7 +14,7 @@ From the platform root:
 
 The frontend is available at `http://localhost:3000`.
 
-`./scripts/run.sh` wires the frontend to the backend and tileserver containers. Set `FRONTEND_API_BASE_URL` explicitly before running it. If you disable the backend container, it should point at the host-accessible backend URL.
+`./scripts/run.sh` wires the frontend to the backend container. Set `FRONTEND_API_BASE_URL` explicitly before running it. If you disable the backend container, it should point at the host-accessible backend URL.
 
 ## Repo-local development
 
@@ -29,7 +29,7 @@ Open `http://localhost:3000`.
 
 `./scripts/setup.sh` creates `.env.local` from `.env.example` if it does not already exist.
 
-The frontend does not read data artefacts directly. It talks to backend APIs and tileserver endpoints via environment-based URLs.
+The frontend reads `constituencies.pmtiles` from the platform data build in local dev and from S3 in production. It talks to backend APIs via environment-based URLs.
 
 ## Checks
 

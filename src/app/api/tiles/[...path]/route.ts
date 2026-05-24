@@ -1,74 +1,197 @@
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { createReadStream, statSync } from 'fs';
+import { stat } from 'fs/promises';
+import { resolve } from 'path';
 import { logger } from '@/lib/logger';
+import { requireEnv } from '@/lib/requiredEnv';
 
-const PROXY_HEADERS = [
-  'cache-control',
-  'content-type',
-  'etag',
-  'expires',
-  'last-modified',
-  'vary',
+const PMTILES_FILENAME = 'constituencies.pmtiles';
+const LOCAL_PMTILES_PATHS = [
+  '/app/data/constituencies.pmtiles',
+  resolve(process.cwd(), '../data/build/constituencies.pmtiles'),
 ];
+const CONTENT_TYPE = 'application/vnd.pmtiles';
+const CACHE_CONTROL = 'public, max-age=3600';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+const s3Client = new S3Client({});
+
+type ByteRange = {
+  start: number;
+  end: number;
+};
+
+function isPmtilesPath(path: string[]): boolean {
+  return path.length === 1 && path[0] === PMTILES_FILENAME;
+}
+
+function parseRangeHeader(
+  rangeHeader: string | null,
+  fileSize: number,
+): ByteRange | null {
+  if (!rangeHeader) {
+    return null;
+  }
+
+  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader);
+  if (!match) {
+    return null;
+  }
+
+  const [, rawStart, rawEnd] = match;
+  if (!rawStart && !rawEnd) {
+    return null;
+  }
+
+  if (!rawStart) {
+    const suffixLength = Number(rawEnd);
+    if (!Number.isInteger(suffixLength) || suffixLength <= 0) {
+      return null;
+    }
+    return {
+      start: Math.max(fileSize - suffixLength, 0),
+      end: fileSize - 1,
+    };
+  }
+
+  const start = Number(rawStart);
+  const end = rawEnd ? Number(rawEnd) : fileSize - 1;
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end < start ||
+    start >= fileSize
+  ) {
+    return null;
+  }
+
+  return {
+    start,
+    end: Math.min(end, fileSize - 1),
+  };
+}
+
+function buildHeaders(
+  contentLength: number,
+  range?: ByteRange,
+  fileSize?: number,
+): Headers {
+  const headers = new Headers({
+    'accept-ranges': 'bytes',
+    'cache-control': CACHE_CONTROL,
+    'content-length': String(contentLength),
+    'content-type': CONTENT_TYPE,
+  });
+
+  if (range && fileSize !== undefined) {
+    headers.set(
+      'content-range',
+      `bytes ${range.start}-${range.end}/${fileSize}`,
+    );
+  }
+
+  return headers;
+}
+
+async function readLocalPmtiles(
+  path: string,
+  rangeHeader: string | null,
+): Promise<Response> {
+  const fileStats = await stat(path);
+  const byteRange = parseRangeHeader(rangeHeader, fileStats.size);
+  const streamOptions = byteRange
+    ? { start: byteRange.start, end: byteRange.end }
+    : undefined;
+  const body = createReadStream(path, streamOptions);
+  const contentLength = byteRange
+    ? byteRange.end - byteRange.start + 1
+    : fileStats.size;
+
+  return new Response(body as unknown as BodyInit, {
+    status: byteRange ? 206 : 200,
+    headers: buildHeaders(
+      contentLength,
+      byteRange ?? undefined,
+      fileStats.size,
+    ),
+  });
+}
+
+async function readS3Pmtiles(rangeHeader: string | null): Promise<Response> {
+  const bucket = requireEnv('PMTILES_S3_BUCKET', process.env.PMTILES_S3_BUCKET);
+  const key = requireEnv('PMTILES_S3_KEY', process.env.PMTILES_S3_KEY);
+  const response = await s3Client.send(
+    new GetObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      ...(rangeHeader ? { Range: rangeHeader } : {}),
+    }),
+  );
+
+  if (!response.Body) {
+    throw new Error('PMTiles S3 response did not include a body');
+  }
+
+  const headers = new Headers({
+    'accept-ranges': response.AcceptRanges ?? 'bytes',
+    'cache-control': CACHE_CONTROL,
+    'content-type': CONTENT_TYPE,
+  });
+  if (response.ContentLength !== undefined) {
+    headers.set('content-length', String(response.ContentLength));
+  }
+  if (response.ContentRange) {
+    headers.set('content-range', response.ContentRange);
+  }
+
+  return new Response(response.Body.transformToWebStream() as BodyInit, {
+    status: response.ContentRange ? 206 : 200,
+    headers,
+  });
+}
+
+function getLocalPmtilesPath(): string | null {
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+
+  for (const path of LOCAL_PMTILES_PATHS) {
+    try {
+      statSync(path);
+      return path;
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await params;
-  const baseUrl = process.env.TILESERVER_INTERNAL_BASE_URL;
-
-  if (!baseUrl) {
-    logger.error('Tiles API route missing TILESERVER_INTERNAL_BASE_URL');
-    return new Response(
-      JSON.stringify({ error: 'TILESERVER_INTERNAL_BASE_URL is not set' }),
-      {
-        status: 500,
-        headers: { 'content-type': 'application/json' },
-      },
-    );
-  }
-
-  if (!path.length) {
-    return new Response(JSON.stringify({ error: 'Tile path is required' }), {
-      status: 400,
+  if (!isPmtilesPath(path)) {
+    return new Response(JSON.stringify({ error: 'Tile path not found' }), {
+      status: 404,
       headers: { 'content-type': 'application/json' },
     });
   }
 
-  const requestUrl = new URL(req.url);
-  const joinedPath = path.join('/');
-  const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/${joinedPath}${requestUrl.search}`;
-
   try {
-    const res = await fetch(upstreamUrl, {
-      method: 'GET',
-      cache: 'no-store',
-      headers: {
-        ...(req.headers.get('if-none-match') && {
-          'if-none-match': req.headers.get('if-none-match') as string,
-        }),
-        ...(req.headers.get('if-modified-since') && {
-          'if-modified-since': req.headers.get('if-modified-since') as string,
-        }),
-      },
-    });
-
-    const headers = new Headers();
-    for (const header of PROXY_HEADERS) {
-      const value = res.headers.get(header);
-      if (value) {
-        headers.set(header, value);
-      }
+    const rangeHeader = req.headers.get('range');
+    const localPath = getLocalPmtilesPath();
+    if (!localPath) {
+      return await readS3Pmtiles(rangeHeader);
     }
-
-    return new Response(res.body, {
-      status: res.status,
-      headers,
-    });
+    return await readLocalPmtiles(localPath, rangeHeader);
   } catch (error) {
-    logger.error('Tiles API proxy failed', { upstreamUrl, error });
-    return new Response(JSON.stringify({ error: 'Tiles proxy failed' }), {
+    logger.error('PMTiles request failed', { error });
+    return new Response(JSON.stringify({ error: 'Tiles request failed' }), {
       status: 502,
       headers: { 'content-type': 'application/json' },
     });

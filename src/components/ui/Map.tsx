@@ -6,7 +6,8 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import {
   CONSTITUENCY_SOURCE_ID,
   CONSTITUENCY_SOURCE_LAYER,
-  loadTilesetSource,
+  getConstituencyTilesetSource,
+  registerPmtilesProtocol,
   type VectorSourceConfig,
 } from '@/lib/mapTiles';
 import {
@@ -901,7 +902,8 @@ export default function Map({
     };
 
     const initialiseMap = async () => {
-      const sourceConfig = await loadTilesetSource();
+      registerPmtilesProtocol();
+      const sourceConfig = getConstituencyTilesetSource();
 
       if (destroyed || mapRef.current !== map) {
         return;

@@ -15,14 +15,16 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1053.0",
     "@grafana/faro-web-sdk": "^2.3.1",
     "@grafana/faro-web-tracing": "^2.3.1",
     "@react-pdf/renderer": "^4.3.2",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.47.10",
     "lucide-react": "^0.577.0",
-    "mapbox-gl": "^3.16.0",
+    "mapbox-gl": "^3.24.0",
     "next": "^15.5.9",
+    "pmtiles": "^4.4.1",
     "posthog-js": "^1.364.6",
     "react": "19.1.0",
     "react-dom": "19.1.0"

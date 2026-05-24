@@ -1,52 +1,36 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  buildTilesetSource,
-  getFallbackTilesetSource,
-  loadTilesetSource,
-  toProxyTileUrl,
+  CONSTITUENCY_PMTILES_URL,
+  getConstituencyTilesetSource,
+  registerPmtilesProtocol,
 } from '@/lib/mapTiles';
 
+vi.mock('mapbox-gl', () => ({
+  default: {
+    addProtocol: vi.fn(),
+  },
+}));
+
 describe('mapTiles', () => {
-  const origin = window.location.origin;
-
-  it('rewrites absolute tileserver URLs through the frontend proxy', () => {
-    expect(
-      toProxyTileUrl(
-        'http://tileserver:8080/data/constituencies/{z}/{x}/{y}.pbf?foo=bar',
-      ),
-    ).toBe(`${origin}/api/tiles/data/constituencies/{z}/{x}/{y}.pbf?foo=bar`);
-  });
-
-  it('preserves existing proxied tile URLs', () => {
-    expect(
-      toProxyTileUrl('/api/tiles/data/constituencies/{z}/{x}/{y}.pbf'),
-    ).toBe(`${origin}/api/tiles/data/constituencies/{z}/{x}/{y}.pbf`);
-  });
-
-  it('builds a vector source from tileset metadata', () => {
-    expect(
-      buildTilesetSource({
-        tiles: ['http://tileserver:8080/data/constituencies/{z}/{x}/{y}.pbf'],
-        minzoom: 2,
-        maxzoom: 11,
-        bounds: [-8.65, 49.86, 1.76, 60.86],
-      }),
-    ).toEqual({
+  it('builds a PMTiles vector source from the same-origin route', () => {
+    expect(getConstituencyTilesetSource()).toEqual({
       type: 'vector',
-      tiles: [`${origin}/api/tiles/data/constituencies/{z}/{x}/{y}.pbf`],
-      minzoom: 2,
-      maxzoom: 11,
-      bounds: [-8.65, 49.86, 1.76, 60.86],
+      url: `pmtiles://${window.location.origin}${CONSTITUENCY_PMTILES_URL}`,
+      minzoom: 0,
+      maxzoom: 14,
     });
   });
 
-  it('falls back when the metadata request fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('boom')));
+  it('registers the PMTiles protocol once', async () => {
+    const mapboxgl = (await import('mapbox-gl')).default;
 
-    await expect(
-      loadTilesetSource('/api/tiles/data/missing.json'),
-    ).resolves.toEqual(getFallbackTilesetSource());
+    registerPmtilesProtocol();
+    registerPmtilesProtocol();
 
-    vi.unstubAllGlobals();
+    expect(mapboxgl.addProtocol).toHaveBeenCalledTimes(1);
+    expect(mapboxgl.addProtocol).toHaveBeenCalledWith(
+      'pmtiles',
+      expect.any(Function),
+    );
   });
 });
