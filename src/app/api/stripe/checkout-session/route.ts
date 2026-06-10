@@ -1,3 +1,4 @@
+import { backendFetch } from '@/lib/backendProxy';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 
@@ -30,7 +31,7 @@ export async function POST() {
     }
 
     const upstreamUrl = `${baseUrl.replace(/\/$/, '')}${STRIPE_CHECKOUT_SESSION_BACKEND_PATH}`;
-    const response = await fetch(upstreamUrl, {
+    const response = await backendFetch(upstreamUrl, {
       method: 'POST',
       headers: {
         authorization: `Bearer ${session.access_token}`,

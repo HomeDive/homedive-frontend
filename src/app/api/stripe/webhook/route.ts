@@ -1,3 +1,4 @@
+import { backendFetch } from '@/lib/backendProxy';
 import { logger } from '@/lib/logger';
 
 const STRIPE_WEBHOOK_BACKEND_PATH = '/stripe/webhook';
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
     const body = await req.text();
     const stripeSignature = req.headers.get('stripe-signature');
 
-    const response = await fetch(upstreamUrl, {
+    const response = await backendFetch(upstreamUrl, {
       method: 'POST',
       headers: {
         'content-type': req.headers.get('content-type') ?? 'application/json',

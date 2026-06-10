@@ -1,3 +1,4 @@
+import { backendFetch } from '@/lib/backendProxy';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 
@@ -17,7 +18,7 @@ export async function GET() {
     } = await supabase.auth.getSession();
     const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/user/likes`;
 
-    const res = await fetch(upstreamUrl, {
+    const res = await backendFetch(upstreamUrl, {
       method: 'GET',
       headers: {
         ...(session?.access_token && {

@@ -1,4 +1,5 @@
 import { getMockExtractFeatures } from '@/app/api/search/mock';
+import { backendFetch } from '@/lib/backendProxy';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
       issueGuestCookie: !session?.access_token,
     });
 
-    const res = await fetch(upstreamUrl, {
+    const res = await backendFetch(upstreamUrl, {
       method: 'POST',
       headers: {
         'content-type': req.headers.get('content-type') ?? 'application/json',

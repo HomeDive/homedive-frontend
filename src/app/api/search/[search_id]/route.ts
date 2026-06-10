@@ -1,3 +1,4 @@
+import { backendFetch } from '@/lib/backendProxy';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -34,7 +35,7 @@ export async function GET(
     const upstreamUrl = `${baseUrl.replace(/\/$/, '')}/search/${search_id}`;
     const { upstreamHeaders, issuedGuestId } = buildTierAUpstreamContext(req);
 
-    const res = await fetch(upstreamUrl, {
+    const res = await backendFetch(upstreamUrl, {
       method: 'GET',
       headers: {
         ...upstreamHeaders,
