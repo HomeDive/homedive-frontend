@@ -8,6 +8,11 @@ const maxSearchLengthChars = requireEnv(
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  output: 'export',
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
   env: {
     MAX_SEARCH_LENGTH_CHARS: maxSearchLengthChars,
   },

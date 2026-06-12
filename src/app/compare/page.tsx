@@ -18,6 +18,7 @@ import {
 } from '../../lib/utils';
 import { getFeatureIcon } from '../../components/icons/feature-icons';
 import { useToast } from '../../contexts/ToastContext';
+import { apiFetch } from '../../lib/api';
 import { logger } from '../../lib/logger';
 
 interface ConstituencyData {
@@ -90,7 +91,7 @@ export default function Compare() {
     const code = CONSTITUENCY_NAME_TO_CODE[constituencyName];
     if (!code) return null;
     try {
-      const response = await fetch(`/api/metadata/${code}`);
+      const response = await apiFetch(`/api/metadata/${code}`);
       if (!response.ok) {
         logger.warn('Compare metadata request failed', {
           constituencyName,

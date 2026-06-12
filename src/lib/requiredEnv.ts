@@ -25,6 +25,22 @@ export function readOptionalBooleanEnv(
   throw new Error(`${name} must be set to 'true' or 'false'`);
 }
 
+export function readOptionalStringEnv(
+  name: string,
+  value: string | undefined,
+): string | null {
+  if (value === undefined || value === '') {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    throw new Error(`${name} must not be blank`);
+  }
+
+  return trimmed;
+}
+
 export function requireOptionalEnvGroup<
   T extends Record<string, string | undefined>,
 >(values: T): { [K in keyof T]: string } | null {

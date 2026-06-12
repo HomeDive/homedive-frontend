@@ -16,6 +16,7 @@ import {
   getImagePath,
   getBucketClass,
 } from '../../lib/utils';
+import { apiFetch } from '../../lib/api';
 import { logger } from '../../lib/logger';
 import { useToast } from '../../contexts/ToastContext';
 import ConstituencySaveButton from './ConstituencySaveButton';
@@ -169,7 +170,7 @@ export default function ConstituencyModal({
       setMetadataError(null);
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/metadata/${encodeURIComponent(code)}`,
         );
         if (!response.ok)

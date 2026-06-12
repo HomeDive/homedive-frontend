@@ -6,6 +6,7 @@ import {
   clearExtractInFlight,
   setSearchResult,
 } from '@/lib/cache';
+import { apiFetch } from '@/lib/api';
 import { normaliseSearchQuery } from '@/lib/searchQuery';
 import {
   LOGIN_REQUIRED_HEADER,
@@ -121,7 +122,7 @@ export function fetchExtractFeatures(
     throw new Error('Query is empty');
   }
 
-  return fetch('/api/extract-features', {
+  return apiFetch('/api/extract-features', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userQuery: normalisedQuery }),
@@ -199,7 +200,7 @@ export async function executeSearchRequest(
   const normalisedQuery = normaliseSearchQuery(query);
   if (!normalisedQuery) throw new Error('Query is empty');
 
-  const response = await fetch('/api/search', {
+  const response = await apiFetch('/api/search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userQuery: normalisedQuery, extractedFeatures }),

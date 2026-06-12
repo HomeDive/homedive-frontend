@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { SearchLoadingOverlay } from '@/components/ui/SearchLoadingOverlay';
 import ConstituencyModal from '@/components/ui/ConstituencyModal';
@@ -19,27 +19,31 @@ import {
 import { canSubmitSearchQuery } from '@/lib/searchQuery';
 import { delay, getRequiredLoadingTimelineMs } from '@/lib/searchLoading';
 import { logger } from '@/lib/logger';
-import { processSearchResults } from '../../../lib/utils';
+import { processSearchResults } from '@/lib/utils';
 import {
   executeSearchRequest,
   cacheSearchResult,
   isHomeDivePlusOfferError,
   isTierALoginRequiredError,
-} from '../../../lib/searchFlow';
+} from '@/lib/searchFlow';
 import {
   getSearchResult,
   setSearchLoadingImages,
   setSearchResult,
-} from '../../../lib/cache';
-import { getRandomShuffleImages } from '../../../lib/utils';
-import { useToast } from '../../../contexts/ToastContext';
+} from '@/lib/cache';
+import { getRandomShuffleImages } from '@/lib/utils';
+import { useToast } from '@/contexts/ToastContext';
 import { isTierALoginRequired } from '@/lib/tierA';
 import { captureAnalyticsEvent } from '@/lib/analytics';
+import { apiFetch } from '@/lib/api';
 
 export default function SearchResults() {
-  const params = useParams();
+  const pathname = usePathname();
   const router = useRouter();
-  const searchId = params.search_id as string;
+  const searchId = useMemo(() => {
+    const parts = pathname.split('/').filter(Boolean);
+    return parts[0] === 'search' ? parts[1] : undefined;
+  }, [pathname]);
   const { showErrorToast } = useToast();
   const { user, loading: isAuthLoading } = useAuth();
   const { openLogin } = useLoginModal();
@@ -207,9 +211,7 @@ export default function SearchResults() {
       }
 
       try {
-        const res = await fetch(`/api/search/${searchId}`, {
-          credentials: 'include',
-        });
+        const res = await apiFetch(`/api/search/${searchId}`);
 
         if (!res.ok) {
           redirectToError();

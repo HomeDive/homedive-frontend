@@ -13,7 +13,7 @@ describe('Compare page integration', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
 
-      if (url === '/api/metadata/E14001086') {
+      if (url.endsWith('/api/metadata/E14001086')) {
         return {
           ok: true,
           json: async () => ({
@@ -33,7 +33,7 @@ describe('Compare page integration', () => {
         } as Response;
       }
 
-      if (url === '/api/metadata/E14001310') {
+      if (url.endsWith('/api/metadata/E14001310')) {
         return {
           ok: true,
           json: async () => ({
@@ -84,8 +84,20 @@ describe('Compare page integration', () => {
     fireEvent.click(await screen.findByText('Kensington and Bayswater'));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('/api/metadata/E14001086');
-      expect(fetchMock).toHaveBeenCalledWith('/api/metadata/E14001310');
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://localhost:8000/api/metadata/E14001086',
+        expect.objectContaining({
+          credentials: 'include',
+          headers: expect.any(Headers),
+        }),
+      );
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://localhost:8000/api/metadata/E14001310',
+        expect.objectContaining({
+          credentials: 'include',
+          headers: expect.any(Headers),
+        }),
+      );
     });
 
     expect(await screen.findByText('64')).toBeInTheDocument();
@@ -133,7 +145,13 @@ describe('Compare page integration', () => {
     fireEvent.click(await screen.findByText('Bethnal Green and Stepney'));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('/api/metadata/E14001086');
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://localhost:8000/api/metadata/E14001086',
+        expect.objectContaining({
+          credentials: 'include',
+          headers: expect.any(Headers),
+        }),
+      );
     });
 
     expect(

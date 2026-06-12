@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useToast } from '@/contexts/ToastContext';
 import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
+import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 
 const STRIPE_CHECKOUT_SESSION_API_PATH = '/api/stripe/checkout-session';
@@ -53,9 +54,8 @@ export function HomeDivePlusModalProvider({
     setIsOpeningBilling(true);
 
     try {
-      const response = await fetch(STRIPE_CHECKOUT_SESSION_API_PATH, {
+      const response = await apiFetch(STRIPE_CHECKOUT_SESSION_API_PATH, {
         method: 'POST',
-        credentials: 'include',
       });
 
       if (response.status === 401) {

@@ -16,6 +16,7 @@ import {
 } from '@/contexts/SavedItemsContext';
 import { useToast } from '@/contexts/ToastContext';
 import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
+import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 
 interface ConstituencySaveButtonProps {
@@ -127,11 +128,10 @@ export default function ConstituencySaveButton({
       setIsInFlight(true);
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/user/likes/${encodeURIComponent(code)}`,
           {
             method: wasSaved ? 'DELETE' : 'PUT',
-            credentials: 'include',
           },
         );
 
@@ -148,11 +148,10 @@ export default function ConstituencySaveButton({
 
           if (wasSaved) {
             showToast('unsave', result, async () => {
-              const undoResponse = await fetch(
+              const undoResponse = await apiFetch(
                 `/api/user/likes/${encodeURIComponent(code)}`,
                 {
                   method: 'PUT',
-                  credentials: 'include',
                 },
               );
 

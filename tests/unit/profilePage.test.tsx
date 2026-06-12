@@ -55,6 +55,9 @@ vi.mock('@/lib/supabase/client', () => ({
     auth: {
       signInWithPassword: mocks.signInWithPassword,
       updateUser: mocks.updateUser,
+      getSession: vi.fn().mockResolvedValue({
+        data: { session: { access_token: 'access-token' } },
+      }),
     },
   }),
 }));
@@ -117,9 +120,10 @@ describe('ProfilePage', () => {
 
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(
-        '/api/user/profile',
+        'http://localhost:8000/api/user/profile',
         expect.objectContaining({
           method: 'DELETE',
+          headers: expect.any(Headers),
           credentials: 'include',
         }),
       );

@@ -10,6 +10,7 @@ import {
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { apiFetch } from '@/lib/api';
 import { CONSTITUENCY_CODE_TO_NAME } from '@/lib/constants';
 import { logger } from '@/lib/logger';
 import { getImagePath } from '../../lib/utils';
@@ -137,9 +138,7 @@ export default function Saved() {
     '';
 
   const fetchMetadata = useCallback(async (code: string) => {
-    const res = await fetch(`/api/metadata/${code}`, {
-      credentials: 'include',
-    });
+    const res = await apiFetch(`/api/metadata/${code}`);
     if (!res.ok) throw new Error(`Failed to fetch metadata for ${code}`);
     return res.json();
   }, []);

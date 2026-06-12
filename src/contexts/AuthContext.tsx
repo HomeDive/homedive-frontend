@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
 import { identifyAnalyticsUser, resetAnalyticsUser } from '@/lib/analytics';
+import { apiFetch } from '@/lib/api';
 import { buildEmailVerificationRedirectUrl } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
@@ -69,14 +70,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let isActive = true;
 
-    const loadUserTier = async (accessToken: string) => {
+    const loadUserTier = async () => {
       try {
-        const response = await fetch('/api/user/tier', {
+        const response = await apiFetch('/api/user/tier', {
           method: 'GET',
-          headers: {
-            authorization: `Bearer ${accessToken}`,
-          },
-          credentials: 'include',
           cache: 'no-store',
         });
         if (!isActive) {
@@ -120,7 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLoading(false);
         return;
       }
-      await loadUserTier(s.access_token);
+      await loadUserTier();
       if (isActive) {
         setLoading(false);
       }
@@ -140,7 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUserLevel(null);
         return;
       }
-      void loadUserTier(s.access_token);
+      void loadUserTier();
     });
 
     return () => {

@@ -17,8 +17,9 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 
 ## Runtime Integration
 
-- Backend API base URL is configured via env (`API_BASE_URL`).
-- PMTiles S3 location is configured via server env (`PMTILES_S3_BUCKET`, `PMTILES_S3_KEY`).
+- Production backend API calls go through same-origin `/api/*` via CloudFront.
+- Local backend API base URL is configured via env (`NEXT_PUBLIC_API_BASE_URL`).
+- PMTiles are served from `/tiles/constituencies.pmtiles` via CloudFront/S3 in production.
 - Keep `.env.example` up to date with every env var the frontend uses. Keep Terraform variables and defaults aligned with those env vars wherever frontend infrastructure depends on them.
 
 ### Environment variable reads
@@ -43,9 +44,9 @@ All environment variables must be read through the helpers in `src/lib/requiredE
 - Create constants for repeated values (API paths, request body keys, shared config); avoid inlining them in multiple places.
 - Centralise API URLs and request/response shapes so there is a single source of truth and call sites stay consistent.
 
-### Request modifications at the route level
+### Request modifications in the API helper
 
-- Keep request modifications (auth headers, body forwarding, upstream proxying) in **route handlers** under `src/app/api/`. Callers (pages, components) should call `/api/...` with a simple request; the route adds session, forwards to upstream, etc.
+- Keep request modifications (auth headers, credentials, backend base URL handling) in `src/lib/api.ts`. Callers (pages, components) should call `/api/...` through `apiFetch`.
 
 ### Don't misuse endpoints
 
@@ -144,7 +145,7 @@ import FeatureIcons from './feature-icons';
 
 ## Data Expectations
 
-Frontend reads the PMTiles map artifact through its `/api/tiles/constituencies.pmtiles` route. It consumes backend APIs for application data.
+Frontend reads the PMTiles map artifact through `/tiles/constituencies.pmtiles`. It consumes backend APIs through `/api/*`.
 
 ## Commits and pre-commit hook
 

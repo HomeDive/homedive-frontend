@@ -5,16 +5,20 @@ import { usePathname } from 'next/navigation';
 import { PASSWORD_RESET_PATH } from '@/lib/auth';
 import { setIntroAnimationSeen } from '@/lib/cache';
 
-export default function IntroGate({
-  hasSeen,
-  children,
-}: {
-  hasSeen: boolean;
-  children: React.ReactNode;
-}) {
-  const [seen, setSeen] = useState(hasSeen);
+export default function IntroGate({ children }: { children: React.ReactNode }) {
+  const [seen, setSeen] = useState(false);
   const pathname = usePathname();
   const shouldSkipIntro = pathname === PASSWORD_RESET_PATH;
+
+  useEffect(() => {
+    try {
+      setSeen(
+        document.cookie
+          .split(';')
+          .some((part) => part.trim().startsWith('hd_seen_intro=')),
+      );
+    } catch {}
+  }, []);
 
   const markSeen = useCallback(() => {
     setSeen(true);
@@ -32,7 +36,7 @@ export default function IntroGate({
   return (
     <>
       {!seen && <IntroAnimation onDone={markSeen} />}
-      <div className={hasSeen ? 'page-content-fade-in' : ''}>{children}</div>
+      <div className={seen ? 'page-content-fade-in' : ''}>{children}</div>
     </>
   );
 }

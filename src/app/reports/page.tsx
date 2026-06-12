@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useToast } from '@/contexts/ToastContext';
+import { apiFetch } from '@/lib/api';
 import { CONSTITUENCY_CODE_TO_NAME } from '@/lib/constants';
 import { logger } from '@/lib/logger';
 import ReportModal from '@/components/ui/ReportModal';
@@ -30,9 +31,7 @@ export default function Reports() {
   }, [loading, user, openLogin]);
 
   const fetchMetadata = useCallback(async (code: string) => {
-    const res = await fetch(`/api/metadata/${code}`, {
-      credentials: 'include',
-    });
+    const res = await apiFetch(`/api/metadata/${code}`);
     if (!res.ok) throw new Error(`Failed to fetch metadata for ${code}`);
     return res.json();
   }, []);

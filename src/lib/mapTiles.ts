@@ -10,7 +10,7 @@ export interface VectorSourceConfig {
 
 export const CONSTITUENCY_SOURCE_ID = 'mytiles';
 export const CONSTITUENCY_SOURCE_LAYER = 'constituencies';
-export const CONSTITUENCY_PMTILES_URL = '/api/tiles/constituencies.pmtiles';
+export const CONSTITUENCY_PMTILES_URL = '/tiles/constituencies.pmtiles';
 
 const DEFAULT_MIN_ZOOM = 0;
 const DEFAULT_MAX_ZOOM = 14;

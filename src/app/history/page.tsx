@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { SearchHistoryItem } from '@/lib/constants';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { apiFetch } from '@/lib/api';
 import '../../styles/components/history.css';
 
 export default function History() {
@@ -46,9 +47,7 @@ export default function History() {
     const fetchSearches = async () => {
       try {
         setError(null);
-        const res = await fetch('/api/searches', {
-          credentials: 'include',
-        });
+        const res = await apiFetch('/api/searches');
 
         if (!res.ok) {
           throw new Error(`Failed to fetch searches: ${res.status}`);

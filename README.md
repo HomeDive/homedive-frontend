@@ -14,7 +14,7 @@ From the platform root:
 
 The frontend is available at `http://localhost:3000`.
 
-`./scripts/run.sh` wires the frontend to the backend container. Set `FRONTEND_API_BASE_URL` explicitly before running it. If you disable the backend container, it should point at the host-accessible backend URL.
+`./scripts/run.sh` exposes the backend to the browser through `NEXT_PUBLIC_API_BASE_URL`, defaulting to `http://localhost:8000`. Set `FRONTEND_API_BASE_URL` explicitly before running it if the backend is not available there.
 
 ## Repo-local development
 
@@ -29,7 +29,7 @@ Open `http://localhost:3000`.
 
 `./scripts/setup.sh` creates `.env.local` from `.env.example` if it does not already exist.
 
-The frontend reads `constituencies.pmtiles` from the platform data build in local dev and from S3 in production. It talks to backend APIs via environment-based URLs.
+The frontend reads `constituencies.pmtiles` from `/tiles/constituencies.pmtiles` in production through CloudFront. It talks to backend APIs through `/api/*` in production and through `NEXT_PUBLIC_API_BASE_URL` in local development when configured.
 
 ## Checks
 

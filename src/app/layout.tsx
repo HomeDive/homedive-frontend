@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import './globals.css';
@@ -57,14 +56,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const hasSeen = !!cookieStore.get('hd_seen_intro')?.value; // true if cookie exists
-
   return (
     <html lang="en">
       <head>
@@ -122,7 +118,7 @@ export default async function RootLayout({
                 <LoginModalProvider>
                   <HomeDivePlusModalProvider>
                     <SearchLoadingProvider>
-                      <IntroGate hasSeen={hasSeen}>
+                      <IntroGate>
                         <Nav />
                         <div className="page-content-padded">{children}</div>
                         <Footer />

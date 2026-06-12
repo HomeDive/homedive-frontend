@@ -76,10 +76,14 @@ describe('ConstituencySaveButton', () => {
     expect(mockSaveItem).toHaveBeenCalledWith(result);
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/user/likes/E14001334', {
-        method: 'PUT',
-        credentials: 'include',
-      });
+      expect(mockFetch).toHaveBeenCalledWith(
+        'http://localhost:8000/api/user/likes/E14001334',
+        {
+          method: 'PUT',
+          headers: expect.any(Headers),
+          credentials: 'include',
+        },
+      );
     });
 
     await waitFor(() => {
@@ -102,10 +106,14 @@ describe('ConstituencySaveButton', () => {
     expect(mockUnsaveItem).toHaveBeenCalledWith(result.constituency_code);
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/user/likes/E14001334', {
-        method: 'DELETE',
-        credentials: 'include',
-      });
+      expect(mockFetch).toHaveBeenCalledWith(
+        'http://localhost:8000/api/user/likes/E14001334',
+        {
+          method: 'DELETE',
+          headers: expect.any(Headers),
+          credentials: 'include',
+        },
+      );
     });
 
     await waitFor(() => {

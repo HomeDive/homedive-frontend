@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLoginModal } from '@/contexts/LoginModalContext';
 import { useToast } from '@/contexts/ToastContext';
 import { captureAnalyticsError, captureAnalyticsEvent } from '@/lib/analytics';
+import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
@@ -52,9 +53,8 @@ export default function ProfilePage() {
     setIsOpeningManagementPortal(true);
 
     try {
-      const response = await fetch(STRIPE_MANAGEMENT_PORTAL_API_PATH, {
+      const response = await apiFetch(STRIPE_MANAGEMENT_PORTAL_API_PATH, {
         method: 'POST',
-        credentials: 'include',
       });
 
       if (response.status === 401) {
@@ -102,9 +102,8 @@ export default function ProfilePage() {
     setIsDeletingProfile(true);
 
     try {
-      const response = await fetch(DELETE_PROFILE_API_PATH, {
+      const response = await apiFetch(DELETE_PROFILE_API_PATH, {
         method: 'DELETE',
-        credentials: 'include',
       });
 
       if (response.status === 401) {

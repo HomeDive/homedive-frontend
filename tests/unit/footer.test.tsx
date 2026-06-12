@@ -112,10 +112,14 @@ describe('Footer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Get HomeDive' }));
 
     await waitFor(() => {
-      expect(fetchSpy).toHaveBeenCalledWith('/api/stripe/checkout-session', {
-        method: 'POST',
-        credentials: 'include',
-      });
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'http://localhost:8000/api/stripe/checkout-session',
+        {
+          method: 'POST',
+          headers: expect.any(Headers),
+          credentials: 'include',
+        },
+      );
     });
     expect(assignSpy).toHaveBeenCalledWith(
       'https://billing.stripe.test/session/manage',

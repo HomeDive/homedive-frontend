@@ -8,6 +8,7 @@ import React, {
   useCallback,
 } from 'react';
 import { useAuth } from './AuthContext';
+import { apiFetch } from '../lib/api';
 import { logger } from '../lib/logger';
 
 export interface SavedResult {
@@ -72,9 +73,8 @@ export function SavedItemsProvider({
 
     setIsLoading(true);
     try {
-      const res = await fetch('/api/user/likes', {
+      const res = await apiFetch('/api/user/likes', {
         method: 'GET',
-        credentials: 'include',
       });
 
       if (res.status === 200) {
