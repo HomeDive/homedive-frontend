@@ -120,7 +120,7 @@ describe('ProfilePage', () => {
 
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(
-        'http://localhost:8000/api/user/profile',
+        expect.stringContaining('/api/user/profile'),
         expect.objectContaining({
           method: 'DELETE',
           headers: expect.any(Headers),
@@ -137,5 +137,50 @@ describe('ProfilePage', () => {
 
     expect(mocks.assign).toHaveBeenCalledWith('/');
     expect(mocks.openLogin).not.toHaveBeenCalled();
+  });
+
+  it('cancels subscription renewal from the profile page', async () => {
+    authState = {
+      ...authState,
+      userLevel: 'tier_c',
+    };
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(
+        Response.json({
+          userLevel: 'tier_c',
+          status: 'active',
+          cancelAtPeriodEnd: false,
+          accessExpiresAt: '2026-03-14T13:00:00+00:00',
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          userLevel: 'tier_c',
+          status: 'active',
+          cancelAtPeriodEnd: true,
+          accessExpiresAt: '2026-03-14T13:00:00+00:00',
+        }),
+      );
+
+    render(<ProfilePage />);
+
+    await screen.findByText('Renews on 14 Mar 2026');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel renewal' }));
+
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/api/stripe/subscription/cancel-renewal'),
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.any(Headers),
+          credentials: 'include',
+        }),
+      );
+    });
+    await screen.findByText('Access ends on 14 Mar 2026');
+
+    expect(mocks.showSuccessToast).toHaveBeenCalledWith(
+      'Subscription renewal cancelled',
+    );
   });
 });

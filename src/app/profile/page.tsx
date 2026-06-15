@@ -11,7 +11,17 @@ import { logger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/client';
 
 const STRIPE_MANAGEMENT_PORTAL_API_PATH = '/api/stripe/management-portal';
+const STRIPE_SUBSCRIPTION_API_PATH = '/api/stripe/subscription';
+const STRIPE_CANCEL_RENEWAL_API_PATH =
+  '/api/stripe/subscription/cancel-renewal';
 const DELETE_PROFILE_API_PATH = '/api/user/profile';
+
+type BillingStatus = {
+  userLevel: string;
+  status: string | null;
+  cancelAtPeriodEnd: boolean | null;
+  accessExpiresAt: string | null;
+};
 
 export default function ProfilePage() {
   const { user, loading, userLevel, signOut } = useAuth();
@@ -24,6 +34,11 @@ export default function ProfilePage() {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [isOpeningManagementPortal, setIsOpeningManagementPortal] =
     useState(false);
+  const [billingStatus, setBillingStatus] = useState<BillingStatus | null>(
+    null,
+  );
+  const [isLoadingBillingStatus, setIsLoadingBillingStatus] = useState(false);
+  const [isCancellingRenewal, setIsCancellingRenewal] = useState(false);
   const [isDeleteProfileModalOpen, setIsDeleteProfileModalOpen] =
     useState(false);
   const [isDeletingProfile, setIsDeletingProfile] = useState(false);
@@ -31,6 +46,9 @@ export default function ProfilePage() {
   const isRedirectingAfterDeleteRef = useRef(false);
 
   const canManageSubscription = userLevel === 'tier_c' || userLevel === 'admin';
+  const hasLinkedSubscription = Boolean(billingStatus?.status);
+  const isRenewalScheduledForCancellation =
+    billingStatus?.cancelAtPeriodEnd === true;
 
   useEffect(() => {
     if (
@@ -43,6 +61,46 @@ export default function ProfilePage() {
       openLogin(false);
     }
   }, [loading, user, openLogin]);
+
+  const loadBillingStatus = useCallback(async () => {
+    if (!canManageSubscription) {
+      setBillingStatus(null);
+      return;
+    }
+
+    setIsLoadingBillingStatus(true);
+    try {
+      const response = await apiFetch(STRIPE_SUBSCRIPTION_API_PATH, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+
+      if (response.status === 401) {
+        openLogin();
+        return;
+      }
+
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          payload?.detail ??
+            payload?.error ??
+            'Stripe subscription request failed',
+        );
+      }
+
+      setBillingStatus(payload as BillingStatus);
+    } catch (error) {
+      logger.error('Failed to load Stripe subscription status', error);
+      setBillingStatus(null);
+    } finally {
+      setIsLoadingBillingStatus(false);
+    }
+  }, [canManageSubscription, openLogin]);
+
+  useEffect(() => {
+    void loadBillingStatus();
+  }, [loadBillingStatus]);
 
   const handleManageSubscriptionClick = async () => {
     if (isOpeningManagementPortal) {
@@ -80,6 +138,45 @@ export default function ProfilePage() {
       showErrorToast('Unable to open billing right now');
     } finally {
       setIsOpeningManagementPortal(false);
+    }
+  };
+
+  const handleCancelRenewalClick = async () => {
+    if (isCancellingRenewal || isRenewalScheduledForCancellation) {
+      return;
+    }
+
+    captureAnalyticsEvent('billing_cancel_renewal_requested');
+    setIsCancellingRenewal(true);
+
+    try {
+      const response = await apiFetch(STRIPE_CANCEL_RENEWAL_API_PATH, {
+        method: 'POST',
+      });
+
+      if (response.status === 401) {
+        openLogin();
+        return;
+      }
+
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          payload?.detail ??
+            payload?.error ??
+            'Stripe cancel renewal request failed',
+        );
+      }
+
+      setBillingStatus(payload as BillingStatus);
+      captureAnalyticsEvent('billing_cancel_renewal_confirmed');
+      showSuccessToast('Subscription renewal cancelled');
+    } catch (error) {
+      captureAnalyticsError('billing_cancel_renewal_failed', error);
+      logger.error('Failed to cancel Stripe subscription renewal', error);
+      showErrorToast('Unable to cancel renewal right now');
+    } finally {
+      setIsCancellingRenewal(false);
     }
   };
 
@@ -206,6 +303,24 @@ export default function ProfilePage() {
 
   const displayName =
     user.user_metadata?.full_name || user.user_metadata?.nickname || '—';
+  const formattedAccessExpiresAt = billingStatus?.accessExpiresAt
+    ? new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(billingStatus.accessExpiresAt))
+    : null;
+  const billingStatusText = isLoadingBillingStatus
+    ? 'Loading subscription status...'
+    : !hasLinkedSubscription
+      ? 'No active subscription found'
+      : isRenewalScheduledForCancellation
+        ? formattedAccessExpiresAt
+          ? `Access ends on ${formattedAccessExpiresAt}`
+          : 'Renewal cancelled'
+        : formattedAccessExpiresAt
+          ? `Renews on ${formattedAccessExpiresAt}`
+          : 'Subscription active';
 
   return (
     <div className="page-wrapper is-fade-in">
@@ -316,20 +431,46 @@ export default function ProfilePage() {
                   Manage subscription
                 </div>
                 {canManageSubscription ? (
-                  <button
-                    type="button"
-                    className="signout-button"
-                    onClick={() => {
-                      void handleManageSubscriptionClick();
-                    }}
-                    disabled={isOpeningManagementPortal}
-                  >
-                    <span className="label-small neutral-950">
-                      {isOpeningManagementPortal
-                        ? 'Opening…'
-                        : 'Manage subscription'}
-                    </span>
-                  </button>
+                  <div className="flex-v-10 lhs full-width">
+                    <p className="body-small neutral-800">
+                      {billingStatusText}
+                    </p>
+                    <button
+                      type="button"
+                      className="signout-button"
+                      onClick={() => {
+                        void handleCancelRenewalClick();
+                      }}
+                      disabled={
+                        isCancellingRenewal ||
+                        isRenewalScheduledForCancellation ||
+                        isLoadingBillingStatus ||
+                        !hasLinkedSubscription
+                      }
+                    >
+                      <span className="label-small neutral-950">
+                        {isRenewalScheduledForCancellation
+                          ? 'Renewal cancelled'
+                          : isCancellingRenewal
+                            ? 'Cancelling...'
+                            : 'Cancel renewal'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="signout-button"
+                      onClick={() => {
+                        void handleManageSubscriptionClick();
+                      }}
+                      disabled={isOpeningManagementPortal}
+                    >
+                      <span className="label-small neutral-950">
+                        {isOpeningManagementPortal
+                          ? 'Opening...'
+                          : 'Manage subscription'}
+                      </span>
+                    </button>
+                  </div>
                 ) : (
                   <p className="body-small neutral-800">
                     Billing and subscription management are available on paid
