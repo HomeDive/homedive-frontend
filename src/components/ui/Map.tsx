@@ -14,8 +14,10 @@ import {
   buildResultPinFeatureCollection,
   createEmptyResultPinFeatureCollection,
   splitResultPinFeatureCollection,
+  type ConstituencySourceFeatureLike,
 } from '@/lib/mapPins';
 import { requireEnv } from '@/lib/requiredEnv';
+import { CONSTITUENCY_CENTROIDS } from '@/data/constituencies';
 
 const DEFAULT_FILL_LAYER_ID = 'default-fill';
 const RESULT_FILL_LAYER_ID = 'result-fill';
@@ -516,6 +518,7 @@ function getResultBounds(
   map: mapboxgl.Map,
   resultConstituencyCodes: string[],
 ): mapboxgl.LngLatBoundsLike | null {
+  const lookupCoordinates = getConstituencyCoordinates(resultConstituencyCodes);
   const features = map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
     sourceLayer: CONSTITUENCY_SOURCE_LAYER,
     filter: createResultFilter(resultConstituencyCodes),
@@ -540,7 +543,56 @@ function getResultBounds(
     return [[lon, lat] as [number, number]];
   });
 
+  return getBoundsFromCoordinates([...lookupCoordinates, ...coordinates]);
+}
+
+function getResultBoundsFromLookup(
+  resultConstituencyCodes: string[],
+): mapboxgl.LngLatBoundsLike | null {
+  const coordinates = getConstituencyCoordinates(resultConstituencyCodes);
+
+  if (coordinates.length !== resultConstituencyCodes.length) {
+    return null;
+  }
+
   return getBoundsFromCoordinates(coordinates);
+}
+
+function getConstituencyCoordinates(
+  constituencyCodes: string[],
+): [number, number][] {
+  return constituencyCodes.flatMap((code) => {
+    const centroid = CONSTITUENCY_CENTROIDS[code];
+
+    if (!centroid) {
+      return [];
+    }
+
+    return [[centroid.lon, centroid.lat] as [number, number]];
+  });
+}
+
+function getConstituencySourceFeatures(
+  constituencyCodes: string[],
+): ConstituencySourceFeatureLike[] {
+  return constituencyCodes.flatMap((code) => {
+    const centroid = CONSTITUENCY_CENTROIDS[code];
+
+    if (!centroid) {
+      return [];
+    }
+
+    return [
+      {
+        properties: {
+          PCON24CD: code,
+          PCON24NM: centroid.name,
+          LAT: centroid.lat,
+          LONG: centroid.lon,
+        },
+      },
+    ];
+  });
 }
 
 function getBoundsFromCoordinates(
@@ -959,9 +1011,7 @@ export default function Map({
     const map = mapRef.current;
     if (!map || !isMapReady) return;
 
-    if (!applyConstituencyFilters(map, resultConstituencyCodes)) {
-      return;
-    }
+    applyConstituencyFilters(map, resultConstituencyCodes);
 
     if (resultCodesKey.length === 0) {
       lastFittedCodesRef.current = '';
@@ -978,6 +1028,14 @@ export default function Map({
 
     const tryFitBounds = () => {
       if (cancelled) {
+        return;
+      }
+
+      const lookupBounds = getResultBoundsFromLookup(resultConstituencyCodes);
+      if (lookupBounds) {
+        map.resize();
+        map.fitBounds(lookupBounds, FIT_BOUNDS_OPTIONS);
+        lastFittedCodesRef.current = resultCodesKey;
         return;
       }
 
@@ -1042,6 +1100,19 @@ export default function Map({
         return;
       }
 
+      const lookupFeatures = getConstituencySourceFeatures(
+        resultConstituencyCodes,
+      );
+      if (lookupFeatures.length === resultConstituencyCodes.length) {
+        const featureCollection = buildResultPinFeatureCollection({
+          resultConstituencyCodes,
+          sourceFeatures: lookupFeatures,
+          selectedConstituencyCode,
+        });
+        setResultPinData(map, featureCollection);
+        return;
+      }
+
       if (
         !map.getSource(CONSTITUENCY_SOURCE_ID) ||
         !map.isSourceLoaded(CONSTITUENCY_SOURCE_ID)
@@ -1057,10 +1128,13 @@ export default function Map({
 
       const featureCollection = buildResultPinFeatureCollection({
         resultConstituencyCodes,
-        sourceFeatures: map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
-          sourceLayer: CONSTITUENCY_SOURCE_LAYER,
-          filter: createResultFilter(resultConstituencyCodes),
-        }),
+        sourceFeatures: [
+          ...getConstituencySourceFeatures(resultConstituencyCodes),
+          ...map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
+            sourceLayer: CONSTITUENCY_SOURCE_LAYER,
+            filter: createResultFilter(resultConstituencyCodes),
+          }),
+        ],
         selectedConstituencyCode,
       });
 
@@ -1104,6 +1178,19 @@ export default function Map({
         return;
       }
 
+      const lookupCoordinates = getConstituencyCoordinates([
+        selectedConstituencyCode,
+      ])[0];
+      if (lookupCoordinates) {
+        map.easeTo({
+          center: lookupCoordinates,
+          duration: 850,
+          essential: true,
+        });
+        lastCentredConstituencyCodeRef.current = selectedConstituencyCode;
+        return;
+      }
+
       if (
         !map.getSource(CONSTITUENCY_SOURCE_ID) ||
         !map.isSourceLoaded(CONSTITUENCY_SOURCE_ID)
@@ -1122,10 +1209,13 @@ export default function Map({
 
       const featureCollection = buildResultPinFeatureCollection({
         resultConstituencyCodes: [selectedConstituencyCode],
-        sourceFeatures: map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
-          sourceLayer: CONSTITUENCY_SOURCE_LAYER,
-          filter: ['==', ['get', 'PCON24CD'], selectedConstituencyCode],
-        }),
+        sourceFeatures: [
+          ...getConstituencySourceFeatures([selectedConstituencyCode]),
+          ...map.querySourceFeatures(CONSTITUENCY_SOURCE_ID, {
+            sourceLayer: CONSTITUENCY_SOURCE_LAYER,
+            filter: ['==', ['get', 'PCON24CD'], selectedConstituencyCode],
+          }),
+        ],
         selectedConstituencyCode,
       });
       const coordinates = featureCollection.features[0]?.geometry.coordinates;

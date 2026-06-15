@@ -25,9 +25,9 @@ export function registerPmtilesProtocol(): void {
 
   const protocol = new Protocol();
   const mapboxWithProtocol = mapboxgl as typeof mapboxgl & {
-    addProtocol: (name: string, handler: typeof protocol.tile) => void;
+    addProtocol?: (name: string, handler: typeof protocol.tile) => void;
   };
-  mapboxWithProtocol.addProtocol(PMTILES_PROTOCOL, protocol.tile);
+  mapboxWithProtocol.addProtocol?.(PMTILES_PROTOCOL, protocol.tile);
   pmtilesProtocolRegistered = true;
 }
 
