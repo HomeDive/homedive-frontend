@@ -475,7 +475,7 @@ export default function MethodologyPage() {
                     </div>
                     <div className="method-img-wrap">
                       <img
-                        src="/HQ-images/E14001081_HQ.webp"
+                        src="/images-src/constituencies/mini/E14001081.webp"
                         alt="Battersea"
                         className="method-img-wrap-image"
                       />

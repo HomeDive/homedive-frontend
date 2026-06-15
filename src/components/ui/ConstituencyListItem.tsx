@@ -17,7 +17,7 @@ export default function ConstituencyListItem({
   isSelected = false,
   onCardClick,
 }: ConstituencyListItemProps) {
-  const imagePath = getImagePath(result.constituency_code, 'hq');
+  const imagePath = getImagePath(result.constituency_code, 'card');
 
   const handleCardClick = () => {
     onCardClick();

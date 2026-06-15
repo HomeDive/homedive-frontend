@@ -131,14 +131,18 @@ const processSearchResults = (data: {
   };
 };
 
-// GSS Code mapping for constituency images
+export type ConstituencyImageVariant =
+  | 'mini'
+  | 'compare-mini'
+  | 'card'
+  | 'modal';
+
+// GSS Code mapping for generated constituency images
 const getImagePath = (
   constituencyName: string,
-  quality: 'hq' | 'lq' = 'hq',
+  variant: ConstituencyImageVariant = 'card',
 ) => {
-  return `/${
-    quality === 'hq' ? 'HQ-images' : 'LQ-images'
-  }/${constituencyName}_${quality.toUpperCase()}.webp`;
+  return `/images-src/constituencies/${variant}/${constituencyName}.webp`;
 };
 
 const getRandomShuffleImages = () => {

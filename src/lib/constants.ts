@@ -7,7 +7,7 @@ import { requireEnv } from './requiredEnv';
 export { CONSTITUENCY_CODE_TO_NAME, CONSTITUENCY_NAME_TO_CODE };
 export { FEATURE_LABELS };
 
-// All constituency codes that have images in public folders
+// All constituency codes that have generated images
 export const allImages = Object.keys(CONSTITUENCY_CODE_TO_NAME);
 
 // Figma-exact widths for each nav pill
@@ -37,7 +37,7 @@ export const ALL_CONSTITUENCY_NAMES = Object.values(
   CONSTITUENCY_CODE_TO_NAME,
 ).sort();
 
-// Random LQ images for card shuffle - restricted to files that exist in public/LQ-images
+// Random images for small card shuffles.
 export const allLQImageNames = [
   'E14001430',
   'E14001208',

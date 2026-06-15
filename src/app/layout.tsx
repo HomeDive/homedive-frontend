@@ -11,6 +11,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 import { LoginModalProvider } from '../contexts/LoginModalContext';
 import { HomeDivePlusModalProvider } from '../contexts/HomeDivePlusModalContext';
 import { SearchLoadingProvider } from '../contexts/SearchLoadingContext';
+import { getImagePath } from '../lib/utils';
 import { requireEnv } from '../lib/requiredEnv';
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     description: 'Find your perfect neighborhood in the UK',
     images: [
       {
-        url: '/homedive-og.jpg',
+        url: '/images-src/og/homedive-og.jpg',
         width: 1200,
         height: 630,
         type: 'image/jpeg',
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'HomeDive',
     description: 'Find your perfect neighborhood in the UK',
-    images: ['/homedive-og.jpg'],
+    images: ['/images-src/og/homedive-og.jpg'],
   },
 };
 
@@ -76,13 +77,19 @@ export default function RootLayout({
         <div className="mobile-message-wrapper">
           <div className="minis mobile-minis-top">
             <div className="mini-wrapper centre">
-              <img src="/LQ-images/E14001334_LQ.webp" alt="Mini Card" />
+              <img src={getImagePath('E14001334', 'mini')} alt="Mini Card" />
             </div>
             <div className="mini-wrapper left">
-              <img src="/LQ-images/E14001086_LQ.webp" alt="Mini Card Left" />
+              <img
+                src={getImagePath('E14001086', 'mini')}
+                alt="Mini Card Left"
+              />
             </div>
             <div className="mini-wrapper right">
-              <img src="/LQ-images/E14001310_LQ.webp" alt="Mini Card Right" />
+              <img
+                src={getImagePath('E14001310', 'mini')}
+                alt="Mini Card Right"
+              />
             </div>
           </div>
           <div className="flex-v-16">
@@ -101,13 +108,19 @@ export default function RootLayout({
           </div>
           <div className="minis">
             <div className="mini-wrapper centre">
-              <img src="/LQ-images/E14001081_LQ.webp" alt="Mini Card" />
+              <img src={getImagePath('E14001081', 'mini')} alt="Mini Card" />
             </div>
             <div className="mini-wrapper left">
-              <img src="/LQ-images/E14001085_LQ.webp" alt="Mini Card Left" />
+              <img
+                src={getImagePath('E14001085', 'mini')}
+                alt="Mini Card Left"
+              />
             </div>
             <div className="mini-wrapper right">
-              <img src="/LQ-images/E14001503_LQ.webp" alt="Mini Card Right" />
+              <img
+                src={getImagePath('E14001503', 'mini')}
+                alt="Mini Card Right"
+              />
             </div>
           </div>
         </div>

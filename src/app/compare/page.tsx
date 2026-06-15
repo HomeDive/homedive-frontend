@@ -166,13 +166,13 @@ export default function Compare() {
     // Actually preload the shuffled images
     initialPrefetch.forEach((imageName) => {
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(imageName, 'lq');
+      preloadImg.src = getImagePath(imageName, 'compare-mini');
     });
 
     // Also preload current display images for instant first hover
     currentDisplayImages.forEach((imageName) => {
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(imageName, 'lq');
+      preloadImg.src = getImagePath(imageName, 'compare-mini');
     });
   }, []);
 
@@ -341,7 +341,7 @@ export default function Compare() {
       const nextImage = prefetchedImages[0];
       // Reset display in case it was hidden from a previous failed load
       img.style.display = '';
-      img.src = getImagePath(nextImage, 'lq');
+      img.src = getImagePath(nextImage, 'compare-mini');
 
       // Remove used image from prefetch queue
       const remainingPrefetched = prefetchedImages.slice(1);
@@ -357,7 +357,7 @@ export default function Compare() {
 
       // Preload the new image
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(newImageToPrefetch, 'lq');
+      preloadImg.src = getImagePath(newImageToPrefetch, 'compare-mini');
 
       // Update state
       setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
@@ -394,7 +394,7 @@ export default function Compare() {
                   onMouseEnter={handleMiniHover}
                 >
                   <img
-                    src={getImagePath('E14001334', 'lq')}
+                    src={getImagePath('E14001334', 'compare-mini')}
                     alt="Mini Card Left"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
@@ -406,7 +406,7 @@ export default function Compare() {
                   onMouseEnter={handleMiniHover}
                 >
                   <img
-                    src={getImagePath('E14001086', 'lq')}
+                    src={getImagePath('E14001086', 'compare-mini')}
                     alt="Mini Card Right"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
@@ -561,7 +561,7 @@ export default function Compare() {
                         className="compare-image"
                         src={getImagePath(
                           selectedConstituency1.constituency_code,
-                          'hq',
+                          'mini',
                         )}
                         alt={selectedConstituency1.constituency_name}
                         onError={(e) => {
@@ -582,7 +582,7 @@ export default function Compare() {
                         className="compare-image"
                         src={getImagePath(
                           selectedConstituency2.constituency_code,
-                          'hq',
+                          'mini',
                         )}
                         alt={selectedConstituency2.constituency_name}
                         onError={(e) => {

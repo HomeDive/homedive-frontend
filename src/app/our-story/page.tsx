@@ -10,7 +10,7 @@ export default function OurStory() {
               <div className="our-story-img-wrapper">
                 <div className="our-story-img-frame is-left">
                   <img
-                    src="/assets/hen-img.png"
+                    src="/images-src/ui/portraits/hen.webp"
                     alt="Hen"
                     className="our-story-img"
                   />
@@ -24,7 +24,7 @@ export default function OurStory() {
                 </div>
                 <div className="our-story-img-frame is-right">
                   <img
-                    src="/assets/jack-img.png"
+                    src="/images-src/ui/portraits/jack.webp"
                     alt="Jack"
                     className="our-story-img"
                   />

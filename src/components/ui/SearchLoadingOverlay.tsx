@@ -238,7 +238,7 @@ export function SearchLoadingOverlay({
                     <img
                       src={getImagePath(
                         shuffleImages[cardIndex] ?? 'E14001334',
-                        'lq',
+                        'mini',
                       )}
                       alt=""
                       className="card-shuffle-image"

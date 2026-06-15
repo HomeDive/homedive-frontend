@@ -46,10 +46,14 @@ npm run test:coverage
 
 For the shared containerised path, prefer `./scripts/test.sh` from the platform root.
 
-## Utility script
+## Image assets
 
-Rename HQ images with:
+HD source rasters live in `image-masters/`. Generated frontend images live in
+`public/images-src/`, which is ignored and rebuilt by `npm run dev` and
+`npm run build`.
+
+To regenerate images directly:
 
 ```sh
-python3 scripts/rename_images.py
+npm run images:generate
 ```

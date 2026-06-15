@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "images:generate": "node scripts/generate-images.mjs",
+    "predev": "npm run images:generate",
     "dev": "next dev -H localhost",
+    "prebuild": "npm run images:generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
@@ -48,6 +51,7 @@
     "eslint-config-next": "15.4.6",
     "jsdom": "^26.1.0",
     "prettier": "^3.6.2",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^2.1.1"

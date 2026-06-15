@@ -1,10 +1,14 @@
+FROM mcr.microsoft.com/playwright:v1.58.2-noble AS playwright
+
 FROM node:20-bookworm-slim
 
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
 RUN npm ci
-RUN npx playwright install --with-deps chromium
+COPY --from=playwright /ms-playwright /ms-playwright
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npx playwright install-deps chromium
 
 COPY . .
 

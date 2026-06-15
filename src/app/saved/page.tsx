@@ -221,7 +221,7 @@ export default function Saved() {
   const heroSection = (
     <div className="flex-v-16">
       <Image
-        src="/assets/saved-file.png"
+        src="/images-src/ui/saved/saved-file.webp"
         alt="Saved areas"
         width={64}
         height={0}
@@ -255,7 +255,7 @@ export default function Saved() {
               <div className="saved-empty-wrapper">
                 <div className="no-saved-callout">
                   <Image
-                    src="/assets/empty-heart.png"
+                    src="/images-src/ui/saved/empty-heart.webp"
                     alt="No saved areas"
                     width={320}
                     height={0}
@@ -290,7 +290,7 @@ export default function Saved() {
                 {itemsToRender.map((result: SavedResult) => {
                   const imagePath = getImagePath(
                     result.constituency_code,
-                    'hq',
+                    'card',
                   );
                   const isExiting = exitingItems.has(result.constituency_code);
                   const isEntering = enteringItems.has(

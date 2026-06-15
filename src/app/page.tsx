@@ -188,13 +188,13 @@ export default function Home() {
     // Actually preload the shuffled images
     initialPrefetch.forEach((imageName) => {
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(imageName, 'lq');
+      preloadImg.src = getImagePath(imageName, 'mini');
     });
 
     // Also preload current display images for instant first hover
     currentDisplayImages.forEach((imageName) => {
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(imageName, 'lq');
+      preloadImg.src = getImagePath(imageName, 'mini');
     });
   }, []);
 
@@ -209,7 +209,7 @@ export default function Home() {
       const nextImage = prefetchedImages[0];
       // Reset display in case it was hidden from a previous failed load
       img.style.display = '';
-      img.src = getImagePath(nextImage, 'lq');
+      img.src = getImagePath(nextImage, 'mini');
 
       // Remove used image from prefetch queue
       const remainingPrefetched = prefetchedImages.slice(1);
@@ -225,7 +225,7 @@ export default function Home() {
 
       // Preload the new image
       const preloadImg = new window.Image();
-      preloadImg.src = getImagePath(newImageToPrefetch, 'lq');
+      preloadImg.src = getImagePath(newImageToPrefetch, 'mini');
 
       // Update state
       setPrefetchedImages([...remainingPrefetched, newImageToPrefetch]);
@@ -629,7 +629,7 @@ export default function Home() {
                 onMouseEnter={handleMiniHover}
               >
                 <img
-                  src={getImagePath('E14001334', 'lq')}
+                  src={getImagePath('E14001334', 'mini')}
                   alt="Mini Card"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
@@ -638,7 +638,7 @@ export default function Home() {
               </div>
               <div className="mini-wrapper left" onMouseEnter={handleMiniHover}>
                 <img
-                  src={getImagePath('E14001086', 'lq')}
+                  src={getImagePath('E14001086', 'mini')}
                   alt="Mini Card Left"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
@@ -650,7 +650,7 @@ export default function Home() {
                 onMouseEnter={handleMiniHover}
               >
                 <img
-                  src={getImagePath('E14001310', 'lq')}
+                  src={getImagePath('E14001310', 'mini')}
                   alt="Mini Card Right"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';

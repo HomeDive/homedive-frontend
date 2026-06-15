@@ -356,7 +356,7 @@ export default function ConstituencyModal({
     });
   }
 
-  const imagePath = getImagePath(constituency.constituency_code, 'hq');
+  const imagePath = getImagePath(constituency.constituency_code, 'modal');
   const selectedFeatureDefinition = selectedFeatureKey
     ? FEATURE_DEFINITIONS[selectedFeatureKey]
     : null;
