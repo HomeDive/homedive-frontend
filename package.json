@@ -31,7 +31,6 @@
     "lucide-react": "^0.577.0",
     "mapbox-gl": "^3.24.0",
     "next": "^15.5.9",
-    "pmtiles": "^4.4.1",
     "posthog-js": "^1.364.6",
     "react": "19.1.0",
     "react-dom": "19.1.0"

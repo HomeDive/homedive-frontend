@@ -1,36 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  CONSTITUENCY_PMTILES_URL,
+  CONSTITUENCY_TILES_URL,
   getConstituencyTilesetSource,
-  registerPmtilesProtocol,
 } from '@/lib/mapTiles';
 
-vi.mock('mapbox-gl', () => ({
-  default: {
-    addProtocol: vi.fn(),
-  },
-}));
-
 describe('mapTiles', () => {
-  it('builds a PMTiles vector source from the same-origin route', () => {
+  it('builds a vector source from the same-origin tile route', () => {
     expect(getConstituencyTilesetSource()).toEqual({
       type: 'vector',
-      url: `pmtiles://${window.location.origin}${CONSTITUENCY_PMTILES_URL}`,
+      tiles: [`${window.location.origin}${CONSTITUENCY_TILES_URL}`],
       minzoom: 0,
-      maxzoom: 14,
+      maxzoom: 11,
     });
   });
 
-  it('registers the PMTiles protocol once', async () => {
-    const mapboxgl = (await import('mapbox-gl')).default;
+  it('uses a tile template mapbox-gl can fetch natively', () => {
+    // mapbox-gl has no addProtocol, so the source must resolve over plain
+    // http(s) rather than a custom scheme such as pmtiles://.
+    const [tileUrl] = getConstituencyTilesetSource().tiles;
 
-    registerPmtilesProtocol();
-    registerPmtilesProtocol();
-
-    expect(mapboxgl.addProtocol).toHaveBeenCalledTimes(1);
-    expect(mapboxgl.addProtocol).toHaveBeenCalledWith(
-      'pmtiles',
-      expect.any(Function),
-    );
+    expect(tileUrl).toMatch(/^https?:\/\//);
+    expect(tileUrl).toContain('{z}/{x}/{y}');
   });
 });

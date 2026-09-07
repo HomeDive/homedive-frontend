@@ -19,7 +19,8 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 
 - Production backend API calls go through same-origin `/api/*` via CloudFront.
 - Local backend API base URL is configured via env (`NEXT_PUBLIC_API_BASE_URL`).
-- PMTiles are served from `/tiles/constituencies.pmtiles` via CloudFront/S3 in production.
+- Constituency vector tiles are served from `/tiles/{z}/{x}/{y}.pbf` via CloudFront/S3 in production.
+- The map uses `mapbox-gl`, which has no `addProtocol`. Map sources must resolve over plain http(s); custom schemes such as `pmtiles://` silently fail to load.
 - Keep `.env.example` up to date with every env var the frontend uses. Keep Terraform variables and defaults aligned with those env vars wherever frontend infrastructure depends on them.
 
 ### Environment variable reads
@@ -145,7 +146,7 @@ import FeatureIcons from './feature-icons';
 
 ## Data Expectations
 
-Frontend reads the PMTiles map artifact through `/tiles/constituencies.pmtiles`. It consumes backend APIs through `/api/*`.
+Frontend reads the constituency vector tiles through `/tiles/{z}/{x}/{y}.pbf`. It consumes backend APIs through `/api/*`.
 
 ## Commits and pre-commit hook
 

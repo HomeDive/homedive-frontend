@@ -7,7 +7,6 @@ import {
   CONSTITUENCY_SOURCE_ID,
   CONSTITUENCY_SOURCE_LAYER,
   getConstituencyTilesetSource,
-  registerPmtilesProtocol,
   type VectorSourceConfig,
 } from '@/lib/mapTiles';
 import {
@@ -953,15 +952,12 @@ export default function Map({
       });
     };
 
-    const initialiseMap = async () => {
-      registerPmtilesProtocol();
-      const sourceConfig = getConstituencyTilesetSource();
-
+    const initialiseMap = () => {
       if (destroyed || mapRef.current !== map) {
         return;
       }
 
-      ensureConstituencyLayers(map, sourceConfig);
+      ensureConstituencyLayers(map, getConstituencyTilesetSource());
       ensureResultPinLayers(map);
       resizeMap();
       setIsMapReady(true);
@@ -985,11 +981,11 @@ export default function Map({
       'top-right',
     );
     map.on('load', () => {
-      void initialiseMap();
+      initialiseMap();
     });
 
     if (map.loaded()) {
-      void initialiseMap();
+      initialiseMap();
     }
 
     return () => {

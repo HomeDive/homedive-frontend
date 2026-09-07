@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# map tiles bind-mounted from services/data/build for local development
+/public/tiles/

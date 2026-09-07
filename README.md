@@ -29,7 +29,7 @@ Open `http://localhost:3000`.
 
 `./scripts/setup.sh` creates `.env.local` from `.env.example` if it does not already exist.
 
-The frontend reads `constituencies.pmtiles` from `/tiles/constituencies.pmtiles` in production through CloudFront. It talks to backend APIs through `/api/*` in production and through `NEXT_PUBLIC_API_BASE_URL` in local development when configured.
+The frontend reads constituency vector tiles from `/tiles/{z}/{x}/{y}.pbf` in production through CloudFront. It talks to backend APIs through `/api/*` in production and through `NEXT_PUBLIC_API_BASE_URL` in local development when configured.
 
 ## Checks
 
