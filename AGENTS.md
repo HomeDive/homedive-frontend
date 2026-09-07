@@ -20,6 +20,10 @@ In platform workflow, frontend is normally run via `../scripts/run.sh` in contai
 - Production backend API calls go through same-origin `/api/*` via CloudFront.
 - Local backend API base URL is configured via env (`NEXT_PUBLIC_API_BASE_URL`).
 - Constituency vector tiles are served from `/tiles/{z}/{x}/{y}.pbf` via CloudFront/S3 in production.
+- `/search/<id>/` has no route: ids are created at runtime and CloudFront rewrites the path to
+  `/search/index.html`. `next dev` returns 404 there, so validate the results page and its map with
+  `node scripts/serve-static.mjs` in the platform repo after building the export.
+- Node 20 is the supported version (see `.nvmrc`); the test suite fails on newer runtimes.
 - The map uses `mapbox-gl`, which has no `addProtocol`. Map sources must resolve over plain http(s); custom schemes such as `pmtiles://` silently fail to load.
 - Keep `.env.example` up to date with every env var the frontend uses. Keep Terraform variables and defaults aligned with those env vars wherever frontend infrastructure depends on them.
 
