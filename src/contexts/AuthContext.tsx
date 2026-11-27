@@ -105,23 +105,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    supabase.auth.getSession().then(async ({ data: { session: s } }) => {
-      if (!isActive) {
-        return;
-      }
-      setSession(s);
-      setUser(s?.user ?? null);
-      if (!s?.access_token) {
-        syncPasswordRecoveryState(false);
-        setUserLevel(null);
-        setLoading(false);
-        return;
-      }
-      await loadUserTier();
-      if (isActive) {
-        setLoading(false);
-      }
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data: { session: s } }) => {
+        if (!isActive) {
+          return;
+        }
+        setSession(s);
+        setUser(s?.user ?? null);
+        if (!s?.access_token) {
+          syncPasswordRecoveryState(false);
+          setUserLevel(null);
+          return;
+        }
+        await loadUserTier();
+      })
+      .catch((error) => {
+        // Never leave the app stuck in the loading state: a rejected
+        // getSession() would otherwise keep auth-gated controls disabled.
+        if (isActive) {
+          logger.warn('Failed to restore auth session', error);
+          setUserLevel(null);
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setLoading(false);
+        }
+      });
 
     const {
       data: { subscription },
