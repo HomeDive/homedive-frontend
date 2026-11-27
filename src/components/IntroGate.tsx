@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { PASSWORD_RESET_PATH } from '@/lib/auth';
 import { setIntroAnimationSeen } from '@/lib/cache';
+import { loaderImages } from '@/generated/loaderImages';
 
 export default function IntroGate({ children }: { children: React.ReactNode }) {
   const [seen, setSeen] = useState(false);
@@ -57,24 +58,24 @@ function IntroAnimation({ onDone }: { onDone: () => void }) {
       <div className="loader-content">
         <div className="loader-container">
           <div className="loader-card loader-card-1">
-            <img src="/images-src/ui/loader/load1.webp" alt="Card 1" />
+            <img src={loaderImages[0]} alt="Card 1" />
           </div>
           <div className="loader-card loader-card-2">
-            <img src="/images-src/ui/loader/load2.webp" alt="Card 2" />
+            <img src={loaderImages[1]} alt="Card 2" />
           </div>
           <div className="loader-card-3-wrapper">
             <div className="loader-card loader-card-3">
-              <img src="/images-src/ui/loader/load3.webp" alt="Card 3" />
+              <img src={loaderImages[2]} alt="Card 3" />
             </div>
             <div className="loader-card-3-back">
               <img src="/loader/load-logo.svg" alt="HomeDive Logo" />
             </div>
           </div>
           <div className="loader-card loader-card-4">
-            <img src="/images-src/ui/loader/load4.webp" alt="Card 4" />
+            <img src={loaderImages[3]} alt="Card 4" />
           </div>
           <div className="loader-card loader-card-5">
-            <img src="/images-src/ui/loader/load5.webp" alt="Card 5" />
+            <img src={loaderImages[4]} alt="Card 5" />
           </div>
         </div>
         <div className="loader-text label-small">
