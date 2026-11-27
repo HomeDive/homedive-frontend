@@ -58,24 +58,24 @@ function IntroAnimation({ onDone }: { onDone: () => void }) {
       <div className="loader-content">
         <div className="loader-container">
           <div className="loader-card loader-card-1">
-            <img src={loaderImages[0]} alt="Card 1" />
+            <img src={loaderImages[0]} alt="Card 1" decoding="sync" />
           </div>
           <div className="loader-card loader-card-2">
-            <img src={loaderImages[1]} alt="Card 2" />
+            <img src={loaderImages[1]} alt="Card 2" decoding="sync" />
           </div>
           <div className="loader-card-3-wrapper">
             <div className="loader-card loader-card-3">
-              <img src={loaderImages[2]} alt="Card 3" />
+              <img src={loaderImages[2]} alt="Card 3" decoding="sync" />
             </div>
             <div className="loader-card-3-back">
               <img src="/loader/load-logo.svg" alt="HomeDive Logo" />
             </div>
           </div>
           <div className="loader-card loader-card-4">
-            <img src={loaderImages[3]} alt="Card 4" />
+            <img src={loaderImages[3]} alt="Card 4" decoding="sync" />
           </div>
           <div className="loader-card loader-card-5">
-            <img src={loaderImages[4]} alt="Card 5" />
+            <img src={loaderImages[4]} alt="Card 5" decoding="sync" />
           </div>
         </div>
         <div className="loader-text label-small">
