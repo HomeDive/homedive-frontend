@@ -120,4 +120,30 @@ describe('AuthContext', () => {
       expect(result.current.userLevel).toBe('tier_a');
     });
   });
+
+  it('clears loading for a signed-in user even when the tier request never settles', async () => {
+    // A hanging tier fetch must not keep auth-gated controls (e.g. the footer
+    // HomeDive+ button) disabled with a spinning cursor.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    mockGetSession.mockResolvedValue({
+      data: {
+        session: {
+          access_token: 'token-123',
+          user: {
+            id: 'user-1',
+          },
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+    expect(result.current.user).not.toBeNull();
+  });
 });

@@ -70,6 +70,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let isActive = true;
 
+    // Guarantee the app leaves the loading state even if session restore never
+    // settles (e.g. a stuck Supabase auth lock), so auth-gated controls can
+    // never be permanently disabled with a spinning cursor.
+    const loadingSafetyTimer = setTimeout(() => {
+      if (isActive) {
+        setLoading(false);
+      }
+    }, 5000);
+
     const loadUserTier = async () => {
       try {
         const response = await apiFetch('/api/user/tier', {
@@ -118,7 +127,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUserLevel(null);
           return;
         }
-        await loadUserTier();
+        // Load the tier in the background. Auth loading must not depend on a
+        // secondary request, or a stalled tier fetch keeps auth-gated controls
+        // (e.g. the footer HomeDive+ button) disabled with a spinning cursor.
+        void loadUserTier();
       })
       .catch((error) => {
         // Never leave the app stuck in the loading state: a rejected
@@ -130,6 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
       .finally(() => {
         if (isActive) {
+          clearTimeout(loadingSafetyTimer);
           setLoading(false);
         }
       });
@@ -148,11 +161,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUserLevel(null);
         return;
       }
-      void loadUserTier();
+      // Defer out of the callback: Supabase holds its auth lock while invoking
+      // onAuthStateChange, and loadUserTier() -> apiFetch() re-enters
+      // getSession(), which deadlocks on that lock and hangs the UI.
+      setTimeout(() => {
+        if (isActive) {
+          void loadUserTier();
+        }
+      }, 0);
     });
 
     return () => {
       isActive = false;
+      clearTimeout(loadingSafetyTimer);
       subscription.unsubscribe();
     };
   }, [supabase, syncPasswordRecoveryState]);
